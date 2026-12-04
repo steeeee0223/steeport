@@ -86,12 +86,12 @@ export function workshopVisuals(
   props?: Object3D,
 ) {
   const room = workshopRoom(Boolean(props))
-  const { root, box } = room
+  const { root, interior, box } = room
   if (props) {
     props.traverse((part) => {
       if (part instanceof Mesh) part.castShadow = part.receiveShadow = true
     })
-    root.add(props)
+    interior.add(props)
   }
   const safe = props?.getObjectByName('Steel_office_safe')
   const safeDoor = safe?.getObjectByName('Workshop_safe_door')
@@ -134,20 +134,20 @@ export function workshopVisuals(
 
   function fallbackScreens() {
     for (const { x, z, width, depth } of workshopDesks) {
-      box(root, wood, [x, 0.76, z], [width, 0.075, depth])
+      box(interior, wood, [x, 0.76, z], [width, 0.075, depth])
       for (const dx of [-1, 1])
         for (const dz of [-1, 1])
           box(
-            root,
+            interior,
             metal,
             [x + dx * (width / 2 - 0.1), 0.36, z + dz * 0.29],
             [0.07, 0.72, 0.07],
           )
-      box(root, metal, [x + 0.33, 0.815, z - 0.23], [0.09, 0.035, 0.11])
+      box(interior, metal, [x + 0.33, 0.815, z - 0.23], [0.09, 0.035, 0.11])
     }
     return workshopMonitors.map(({ x, y, z }) => {
       const monitor = new Group()
-      root.add(monitor)
+      interior.add(monitor)
       box(monitor, metal, [x, y, z + 0.085], [0.82, 0.52, 0.18])
       box(monitor, metal, [x, 0.93, z + 0.1], [0.11, 0.29, 0.11])
       box(monitor, metal, [x, 0.81, z + 0.06], [0.36, 0.033, 0.24])
@@ -195,7 +195,7 @@ export function workshopVisuals(
         if (part instanceof Mesh && !part.name.endsWith('_display'))
           part.castShadow = part.receiveShadow = true
       })
-      root.add(station)
+      interior.add(station)
       return station
     })
     return (
@@ -412,6 +412,7 @@ export function workshopVisuals(
 
   return {
     root,
+    interior,
     roof: room.roof,
     front: room.front,
     back: room.back,

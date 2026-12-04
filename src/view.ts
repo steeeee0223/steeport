@@ -1192,6 +1192,22 @@ export async function loadView(
     void renderer.compileAsync(cutaways.warmup(), pixel, scene)
   })
 
+  let workshopWarmed = false
+  function warmWorkshop() {
+    if (workshopWarmed || workshop.interior.visible) return
+    workshopWarmed = true
+    // Opening the door adds the studio lights to the shader programs.
+    const workshopVisible = workshop.root.visible
+    workshop.root.visible = true
+    workshop.interior.visible = true
+    try {
+      void renderer.compileAsync(scene, activeCamera)
+    } finally {
+      workshop.interior.visible = false
+      workshop.root.visible = workshopVisible
+    }
+  }
+
   function dispose() {
     if (shaderWarmup !== undefined) window.cancelIdleCallback(shaderWarmup)
     canvas.removeEventListener('webglcontextlost', onFailure)
@@ -1220,6 +1236,7 @@ export async function loadView(
     pick,
     pickWorkshop,
     nearWorkshopSafe: workshop.nearSafe,
+    warmWorkshop,
     updateWorkshopScreen: workshop.updateScreen,
     pickBuildTarget,
     buildGround,

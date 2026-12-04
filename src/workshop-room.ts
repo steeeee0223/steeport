@@ -84,13 +84,15 @@ function concrete() {
 
 export function workshopRoom(hasModeledProps: boolean) {
   const root = new Group()
+  const interior = new Group()
+  interior.visible = false
   const roof = new Group()
   const front = new Group()
   const back = new Group()
   const left = new Group()
   const right = new Group()
   const pavement = new Group()
-  root.add(roof, front, back, left, right)
+  root.add(roof, front, back, left, right, interior)
   const unit = new BoxGeometry()
   const face = new PlaneGeometry()
   const shade = new CylinderGeometry(0.085, 0.14, 0.075, 16)
@@ -121,7 +123,7 @@ export function workshopRoom(hasModeledProps: boolean) {
     mesh.position.set(x, 0.003, z)
     mesh.scale.set(width, depth, 1)
     mesh.rotation.x = -Math.PI / 2
-    root.add(mesh)
+    interior.add(mesh)
     return mesh
   }
 
@@ -174,7 +176,7 @@ export function workshopRoom(hasModeledProps: boolean) {
     mesh.scale.set(width, depth, 1)
     mesh.rotation.set(-Math.PI / 2, 0, rotation)
     mesh.receiveShadow = true
-    root.add(mesh)
+    interior.add(mesh)
   }
 
   const { left: x0, right: x1, front: z0, back: z1 } = workshopBounds
@@ -185,7 +187,7 @@ export function workshopRoom(hasModeledProps: boolean) {
   const doorWidth = workshopDoor.right - workshopDoor.left
   const doorX = (workshopDoor.left + workshopDoor.right) / 2
   const plaster = '#a49a8a'
-  const interior = '#3e4748'
+  const interiorPaint = '#3e4748'
   const steel = '#393d39'
   const wood = '#7b644d'
   const diffuser = new MeshStandardMaterial({
@@ -195,7 +197,7 @@ export function workshopRoom(hasModeledProps: boolean) {
   })
 
   function facadePanel(x: number, y: number, span: number, height: number) {
-    box(front, interior, [x, y, z0], [span, height, 0.24])
+    box(front, interiorPaint, [x, y, z0], [span, height, 0.24])
     const panel = face.clone()
     const uv = panel.getAttribute('uv')
     for (let i = 0; i < uv.count; i++) {
@@ -224,9 +226,9 @@ export function workshopRoom(hasModeledProps: boolean) {
   box(back, plaster, [midX, 1.43, z1], [width, 2.86, 0.18])
   box(left, plaster, [x0, 1.43, midZ], [0.18, 2.86, depth])
   box(right, plaster, [x1, 1.43, midZ], [0.18, 2.86, depth])
-  box(back, interior, [midX, 1.43, z1 - 0.09], [width, 2.86, 0.025])
-  box(left, interior, [x0 + 0.09, 1.43, midZ], [0.025, 2.86, depth])
-  box(right, interior, [x1 - 0.09, 1.43, midZ], [0.025, 2.86, depth])
+  box(back, interiorPaint, [midX, 1.43, z1 - 0.09], [width, 2.86, 0.025])
+  box(left, interiorPaint, [x0 + 0.09, 1.43, midZ], [0.025, 2.86, depth])
+  box(right, interiorPaint, [x1 - 0.09, 1.43, midZ], [0.025, 2.86, depth])
   for (const [from, to] of [
     [x0, workshopDoor.left],
     [workshopDoor.right, x1],
@@ -369,36 +371,42 @@ export function workshopRoom(hasModeledProps: boolean) {
   box(roof, steel, [midX, 2.8, midZ], [1.22, 0.07, 0.19])
   box(roof, diffuser, [midX, 2.757, midZ], [1.13, 0.02, 0.145]).castShadow =
     false
-  const ceilingLight = new PointLight(0xffe7ca, 0, 5)
+  const ceilingLight = new PointLight(0xffe7ca, 16, 5)
   ceilingLight.position.set(midX, 2.56, midZ)
-  root.add(ceilingLight)
+  interior.add(ceilingLight)
 
   const { x, z, width: benchWidth, depth: benchDepth } = workshopBench
   contactShadow(x, z, 1.07, 1.83)
   if (!hasModeledProps) {
-    box(root, wood, [x, 0.86, z], [benchWidth, 0.083, benchDepth])
+    box(interior, wood, [x, 0.86, z], [benchWidth, 0.083, benchDepth])
     for (const legX of [x - 0.28, x + 0.28])
       for (const legZ of [z - 0.69, z + 0.69])
-        box(root, steel, [legX, 0.43, legZ], [0.055, 0.86, 0.055])
+        box(interior, steel, [legX, 0.43, legZ], [0.055, 0.86, 0.055])
   }
 
   function deskLamp([x, y, z]: Dimensions, target: Dimensions) {
-    box(root, steel, [x, y + 0.018, z], [0.21, 0.033, 0.19])
-    box(root, steel, [x, y + 0.206, z], [0.031, 0.39, 0.031])
-    box(root, steel, [x, y + 0.396, z - 0.065], [0.032, 0.03, 0.16])
+    box(interior, steel, [x, y + 0.018, z], [0.21, 0.033, 0.19])
+    box(interior, steel, [x, y + 0.206, z], [0.031, 0.39, 0.031])
+    box(interior, steel, [x, y + 0.396, z - 0.065], [0.032, 0.03, 0.16])
     const hood = new Mesh(shade, solid(steel))
     hood.position.set(x, y + 0.376, z - 0.14)
-    root.add(hood)
+    interior.add(hood)
     box(
-      root,
+      interior,
       diffuser,
       [x, y + 0.338, z - 0.14],
       [0.15, 0.012, 0.15],
     ).castShadow = false
-    spot(root, [x, y + 0.325, z - 0.14], target, 2.1, 1.4)
+    spot(interior, [x, y + 0.325, z - 0.14], target, 2.1, 1.4)
   }
   if (hasModeledProps)
-    spot(root, [x + 0.045, 1.67, z + 0.59], [x + 0.02, 0.9, z + 0.17], 3.8, 1.8)
+    spot(
+      interior,
+      [x + 0.045, 1.67, z + 0.59],
+      [x + 0.02, 0.9, z + 0.17],
+      3.8,
+      1.8,
+    )
   else deskLamp([x - 0.18, 0.903, z + 0.58], [x + 0.06, 0.9, z + 0.08])
   deskLamp([-8.24, 0.79, 0.96], [-7.97, 0.78, 0.56])
 
@@ -435,30 +443,35 @@ export function workshopRoom(hasModeledProps: boolean) {
   painted.push(keyboard)
 
   function deskEquipment(x: number, z: number) {
-    box(root, '#363831', [x + 0.11, 0.792, z - 0.16], [0.72, 0.008, 0.38])
+    box(interior, '#363831', [x + 0.11, 0.792, z - 0.16], [0.72, 0.008, 0.38])
     if (!hasModeledProps) {
-      box(root, '#383835', [x + 0.14, 0.816, z - 0.17], [0.52, 0.043, 0.21])
+      box(interior, '#383835', [x + 0.14, 0.816, z - 0.17], [0.52, 0.043, 0.21])
       tabletopPaint(keyboard, [x + 0.14, 0.838, z - 0.17], 0.52, 0.21, Math.PI)
     }
-    box(root, steel, [x - 0.77, 0.295, z + 0.13], [0.27, 0.54, 0.45])
-    box(root, '#595a50', [x - 0.77, 0.295, z - 0.103], [0.24, 0.5, 0.025])
+    box(interior, steel, [x - 0.77, 0.295, z + 0.13], [0.27, 0.54, 0.45])
+    box(interior, '#595a50', [x - 0.77, 0.295, z - 0.103], [0.24, 0.5, 0.025])
     for (let row = 0; row < 5; row++)
       box(
-        root,
+        interior,
         '#343732',
         [x - 0.77, 0.141 + row * 0.022, z - 0.117],
         [0.18, 0.008, 0.006],
       )
-    box(root, '#8c9569', [x - 0.688, 0.45, z - 0.117], [0.019, 0.013, 0.006])
-    box(root, '#3a3a33', [x, 0.701, z + 0.31], [1.53, 0.075, 0.13])
-    box(root, '#4a4b42', [x - 0.77, 0.6, z + 0.32], [0.041, 0.2, 0.041])
+    box(
+      interior,
+      '#8c9569',
+      [x - 0.688, 0.45, z - 0.117],
+      [0.019, 0.013, 0.006],
+    )
+    box(interior, '#3a3a33', [x, 0.701, z + 0.31], [1.53, 0.075, 0.13])
+    box(interior, '#4a4b42', [x - 0.77, 0.6, z + 0.32], [0.041, 0.2, 0.041])
   }
   for (const { x, z } of workshopDesks) deskEquipment(x, z)
 
   function deskChair(x: number, z: number) {
     const chair = new Group()
     chair.position.set(x, 0, z)
-    root.add(chair)
+    interior.add(chair)
     const fabric = solid('#4c4d43')
     const seat = new Mesh(upholstery, fabric)
     seat.position.y = 0.47
@@ -505,7 +518,8 @@ export function workshopRoom(hasModeledProps: boolean) {
     const status = unlocked ? '#78b28a' : '#c55d41'
     accessLight.color.set(status)
     accessLight.emissive.set(status)
-    ceilingLight.intensity = inside || doorAngle < 0 ? 16 : 0
+    // The opaque shell and closed door hide these meshes and lights from the street.
+    interior.visible = inside || doorAngle < 0
   }
 
   function dispose() {
@@ -528,6 +542,7 @@ export function workshopRoom(hasModeledProps: boolean) {
 
   return {
     root,
+    interior,
     roof,
     front,
     back,

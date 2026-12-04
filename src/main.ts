@@ -678,6 +678,9 @@ async function start() {
       keypadCode.value = ''
       keypadStatus.textContent = ''
       keypad.showModal()
+      window.requestIdleCallback?.(() => {
+        if (!failed && keypad.open) view.warmWorkshop()
+      })
       // The keypad buttons work without bringing up the software keyboard.
       if (touch.matches) keypad.querySelector('button')?.focus()
       else keypadCode.focus()

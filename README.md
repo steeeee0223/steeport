@@ -166,7 +166,7 @@ CAFE_RUNS=1 node scripts/measure-cafe.mjs
 
 - `ready` is the second animation-frame timestamp after the camera switch becomes enabled, in milliseconds since navigation.
 - `firstPerson` and `pixel` report median (`p50`) and 95th-percentile (`p95`) frame intervals during movement. The `switch` field measures from the click that leaves that view to the second animation-frame callback. All three values are in milliseconds.
-- `glbBytes` totals the encoded response sizes for `.glbz` and `.glb` files. The current run counts the café, the selected street, Leo, and both studio model bundles. The light atlas, JavaScript, and media are separate downloads.
+- `glbBytes` totals the encoded response sizes for `.glb`, `.glbz`, and `.glbbr` files. It counts the café, the selected street, Leo, the replacement props, and both studio model bundles. The light atlas, JavaScript, and media are separate downloads.
 
 Use the same browser, hardware, and network settings when comparing revisions. The [performance review](docs/m4-review.md) records the asset sizes, camera switch timings, and street comparison.
 

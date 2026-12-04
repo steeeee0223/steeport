@@ -75,7 +75,7 @@ try {
         const glbBytes = await page.evaluate(() =>
           performance
             .getEntriesByType('resource')
-            .filter(({ name }) => /\.glbz?$/.test(name))
+            .filter(({ name }) => /\.glb(?:z|br)?$/.test(name))
             .reduce((bytes, asset) => bytes + asset.encodedBodySize, 0),
         )
         runs.push({

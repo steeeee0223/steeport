@@ -32,10 +32,29 @@ def place(obj, name, position, scale, turn=0):
     parts.append(obj)
 
 
-def export_model(name):
+def reduce_mesh(obj, ratio):
+    modifier = obj.modifiers.new("Web mesh detail", "DECIMATE")
+    modifier.ratio = ratio
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+
+def clip_leaf_alpha(material, cutoff):
+    tree = material.node_tree
+    alpha = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"]
+    # The glTF exporter reads the cutoff from the shader graph.
+    source = alpha.links[0].from_socket
+    clip = tree.nodes.new("ShaderNodeMath")
+    clip.operation = "GREATER_THAN"
+    clip.inputs[1].default_value = cutoff
+    tree.links.new(source, clip.inputs[0])
+    tree.links.new(clip.outputs[0], alpha)
+
+
+def export_model(name, max_texture_size):
     for image in bpy.data.images:
-        if max(image.size) > 1024:
-            ratio = 1024 / max(image.size)
+        if max(image.size) > max_texture_size:
+            ratio = max_texture_size / max(image.size)
             image.scale(*(max(1, round(d * ratio)) for d in image.size))
     bpy.ops.object.select_all(action="DESELECT")
     for obj in parts:
@@ -52,17 +71,16 @@ def export_model(name):
 main_tree = import_meshes(next(models.glob("ginkgo_-*.glb")))
 for obj in main_tree:
     foliage = "Yellow" in obj.material_slots[0].name
-    modifier = obj.modifiers.new("Near-tree detail", "DECIMATE")
-    modifier.ratio = 0.38 if foliage else 0.12
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    reduce_mesh(obj, 0.18 if foliage else 0.045)
     place(obj, "Ginkgo canopy" if foliage else "Window ginkgo branches",
           (-3.91, 5.18, 0), (0.72, 0.63, 0.84))
 
 for obj in import_meshes(models / "ginkgo_tree_autumnfall.glb"):
     foliage = "Leaves" in obj.name
     if foliage:
-        obj.active_material.alpha_threshold = 0.45
+        clip_leaf_alpha(obj.active_material, 0.45)
+    else:
+        reduce_mesh(obj, 0.18)
     other = obj.copy()
     other.data = obj.data.copy()
     bpy.context.collection.objects.link(other)
@@ -71,11 +89,11 @@ for obj in import_meshes(models / "ginkgo_tree_autumnfall.glb"):
         place(tree, "Ginkgo canopy" if foliage else "Autumn ginkgo trunk", pos,
               (scale * 0.81, scale * 0.81, scale), turn)
 
-export_model("ginkgos.glbbr")
+export_model("ginkgos.glbbr", 768)
 
-for filename, name, height, max_width in [
-    ("palm_plant.glb", "Palm", 1.30, 1.05),
-    ("rhyzome_plant.glb", "Rhyzome", 0.38, 0.44),
+for filename, name, height, max_width, detail, texture_size in [
+    ("palm_plant.glb", "Palm", 1.30, 1.05, 0.42, 768),
+    ("rhyzome_plant.glb", "Rhyzome", 0.38, 0.44, 0.50, 512),
 ]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     meshes = import_meshes(models / filename)
@@ -88,4 +106,6 @@ for filename, name, height, max_width in [
     for obj in meshes:
         obj.data.transform(Matrix.Translation(-center))
         place(obj, name + " " + obj.name, (0, 0, 0), (scale, scale, scale))
-    export_model(name.lower() + ".glbbr")
+        if len(obj.data.polygons) > 1000:
+            reduce_mesh(obj, detail)
+    export_model(name.lower() + ".glbbr", texture_size)

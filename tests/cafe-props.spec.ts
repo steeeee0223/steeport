@@ -414,7 +414,7 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
   ).toBeVisible()
   const shelfIndex = await frameHash(page)
   expect(shelfIndex).not.toBe(open)
-  await view(page).click({ position: { x: 600, y: 648 } })
+  await view(page).click({ position: { x: 720, y: 681 } })
   await expect(
     page.getByRole('button', { name: 'Trail journal' }),
   ).toHaveAttribute('aria-pressed', 'true')

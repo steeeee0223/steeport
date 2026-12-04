@@ -63,7 +63,7 @@ for group in (base, cover):
 
 # Keep the keyboard and lid detail. Reduce the dense chassis and undersurface.
 modifier = shell.modifiers.new("Chassis detail", "DECIMATE")
-modifier.ratio = 0.35
+modifier.ratio = 0.14
 bpy.context.view_layer.objects.active = shell
 bpy.ops.object.modifier_apply(modifier=modifier.name)
 
@@ -87,8 +87,8 @@ for obj in (shell, keys, lid):
     mesh.free()
 
 for image in bpy.data.images:
-    if max(image.size) > 2048:
-        ratio = 2048 / max(image.size)
+    if max(image.size) > 1024:
+        ratio = 1024 / max(image.size)
         image.scale(*(max(1, round(size * ratio)) for size in image.size))
 
 bpy.ops.object.select_all(action="DESELECT")
