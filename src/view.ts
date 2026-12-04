@@ -79,20 +79,36 @@ export async function loadView(
   const base = import.meta.env.BASE_URL
   const useDepthStreet =
     new URLSearchParams(location.search).get('street') === 'depth'
-  const [gltf, exterior, irradiance, leoAsset, workshopAsset, workshopProps] =
-    await Promise.all([
-      loadModel(loader, base + 'cafe.glbz'),
-      loadModel(
-        loader,
-        base + (useDepthStreet ? 'studies/street-depth.glbz' : 'street.glbz'),
-      ).catch(() => null),
-      new TextureLoader()
-        .loadAsync(base + 'room-irradiance.png')
-        .catch(() => null),
-      loadModel(loader, base + 'models/leo.glbz'),
-      loadModel(loader, base + 'models/workshop-setup.glbz').catch(() => null),
-      loadModel(loader, base + 'models/workshop-props.glbz').catch(() => null),
-    ])
+  const [
+    gltf,
+    exterior,
+    irradiance,
+    leoAsset,
+    workshopAsset,
+    workshopProps,
+    ginkgos,
+    palm,
+    rhyzome,
+    macbook,
+    charger,
+  ] = await Promise.all([
+    loadModel(loader, base + 'cafe.glbz'),
+    loadModel(
+      loader,
+      base + (useDepthStreet ? 'studies/street-depth.glbz' : 'street.glbz'),
+    ).catch(() => null),
+    new TextureLoader()
+      .loadAsync(base + 'room-irradiance.png')
+      .catch(() => null),
+    loadModel(loader, base + 'models/leo.glbz'),
+    loadModel(loader, base + 'models/workshop-setup.glbz').catch(() => null),
+    loadModel(loader, base + 'models/workshop-props.glbz').catch(() => null),
+    loadModel(loader, base + 'models/ginkgos.glbbr'),
+    loadModel(loader, base + 'models/palm.glbbr'),
+    loadModel(loader, base + 'models/rhyzome.glbbr'),
+    loadModel(loader, base + 'models/macbook.glbbr'),
+    loadModel(loader, base + 'models/charger.glbbr'),
+  ])
   const room = gltf.scene
   const catRoot = new Group()
   catRoot.name = 'Leo'
@@ -133,6 +149,27 @@ export async function loadView(
     })
   }
   if (exterior) street.add(exterior.scene)
+  street.add(ginkgos.scene)
+  node('Rear_floor_plant').add(palm.scene)
+  node('Table_plant').add(rhyzome.scene)
+
+  const looseCable = charger.scene.getObjectByName('DeskCableLoose')
+  const pluggedCable = charger.scene.getObjectByName('DeskCablePlugged')
+  if (!looseCable || !pluggedCable)
+    throw new Error('Missing charger cable poses')
+  node('CableLoose').add(looseCable)
+  node('CablePlugged').add(pluggedCable)
+  node('Charger').add(charger.scene)
+
+  const hinge = node('LaptopHinge')
+  const baseMesh = macbook.scene.getObjectByName('MacBookBase')
+  const lid = macbook.scene.getObjectByName('MacBookLid')
+  if (!baseMesh || !lid) throw new Error('Missing MacBook base or lid')
+  node('Laptop').add(baseMesh)
+  baseMesh.position.y = -0.021
+  hinge.position.y = baseMesh.position.y + 0.012
+  hinge.position.z += 0.00272
+  hinge.add(lid)
 
   const avatar = visitorVisuals(node)
   const visitor = avatar.root
@@ -142,11 +179,12 @@ export async function loadView(
   const tvSpot = layout.props.television
   television.root.position.set(tvSpot.x, tvSpot.y, tvSpot.z)
   television.root.rotation.y = MathUtils.degToRad(20)
-  node('Window_plant').removeFromParent()
   room.add(television.root)
   const targets = { ...props.targets, television: television.root }
   const screen = laptopScreen()
-  node('LaptopHinge').add(screen.mesh)
+  screen.mesh.position.set(0, -0.001, 0.13434)
+  screen.mesh.scale.set(0.353 / 0.343, 1.0177, 1)
+  hinge.add(screen.mesh)
   const animated = new Set(props.dynamic)
   const ring = new Mesh(
     new CircleGeometry(0.32, 16),
@@ -377,7 +415,7 @@ export async function loadView(
     laptop: [0, 0.085, 0.16],
     television: [0, 0.17, 0],
     notebook: [0.1, 0.08, 0],
-    charger: [-0.1, 0.06, -0.06],
+    charger: [-0.11, 0.019, -0.357],
     shelf: [0, 0.065, 0],
     journal: [0, 0.065, 0],
     water: [0, 0.12, 0],

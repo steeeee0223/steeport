@@ -15,7 +15,8 @@ from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from cafe_geometry import blade, mesh_object, tube
+from cafe_geometry import mesh_object, tube
+from cafe_replacements import add_replacements
 from cafe_lighting import bake_room_bounce
 from cafe_surfaces import apply_surfaces
 
@@ -63,17 +64,11 @@ bronze = material("Brass", "bd8952", 0.36)
 teal = material("Counter tile", "567b70")
 teal_edge = material("Dark green", "354f49")
 olive = material("Olive cloth", "8b9062")
-pot = material("Earthenware", "c17857")
-leaves = [material(f"Foliage {i}", color) for i, color in enumerate(
-    ["56724e", "73884d", "385b4d"])]
 paper = material("Paper", "f6dcb4")
 books = [material(f"Book cloth {i}", color) for i, color in enumerate(
     ["b2705f", "748b77", "d8a764", "607387", "e4c5a1"])]
-case = material("Graphite laptop", "45484a", 0.54)
-keys = material("Keyboard", "242d2d")
 key_top = material("Keycaps", "65686b")
 display = material("Display glass", "102d2d", 0.4, 0.25)
-ink = material("Screen phosphor", "acf0bd", glow=1.6)
 lamp = material("Opal glass", "fff0c8", glow=1.3)
 street = material("Street", "9d9f9b")
 facades = [material(f"Street facade {i}", color) for i, color in enumerate(
@@ -118,31 +113,6 @@ def cylinder(name, x, y, z, radius, height, mat, parent=None, top=None, sides=16
         depth=height, location=coords(x, y, z),
     )
     return finish(bpy.context.object, name, mat, parent)
-
-
-def plant(name, x, y, z, scale, parent=None):
-    group = empty(name, x, y, z, parent)
-    cylinder("Pot", 0, 0.16 * scale, 0, 0.18 * scale, 0.32 * scale, pot, group, top=0.24 * scale)
-    cylinder("Soil", 0, 0.323 * scale, 0, 0.21 * scale, 0.02 * scale, oak_edge, group)
-    vertices, faces = [], []
-    for i in range(15):
-        angle = i * 2.39996
-        dx, dz = math.cos(angle), math.sin(angle)
-        height = (0.48 + i % 5 * 0.115) * scale
-        spread = (0.11 + i % 4 * 0.048) * scale
-        start = coords(0, 0.30 * scale, 0)
-        middle = coords(dx * spread * 0.45, 0.45 * scale + (height - 0.45 * scale) * 0.52,
-                        dz * spread * 0.45)
-        tip = coords(dx * spread, height, dz * spread)
-        tube("Plant petiole", group, (start, middle, tip),
-             (0.009 * scale, 0.007 * scale, 0.003 * scale), leaves[2], 5)
-        blade(vertices, faces, tip, coords(dx, 0.14 + (i % 5) * 0.12, dz),
-              scale * (0.19 + (i % 4) * 0.039), scale * (0.052 + (i % 3) * 0.015),
-              twist=0.18 * math.sin(i * 1.9))
-    foliage = mesh_object("Indoor leaf blades", group, vertices, faces, leaves)
-    for face in foliage.data.polygons:
-        face.material_index = (face.index // 8) % len(leaves)
-        face.use_smooth = True
 
 
 room = LAYOUT["room"]
@@ -796,9 +766,8 @@ for index, (name, color, contour) in enumerate((
     obj = bpy.data.objects.new(name, mesh)
     SCENE.collection.objects.link(obj)
     finish(obj, name, material(name, color), art)
-plant("Rear floor plant", LAYOUT["plant"]["x"], 0, LAYOUT["plant"]["z"], 1.28)
-plant("Window plant", 1.73, 0.8, -3.21, 0.49)
-plant("Table plant", -0.22, 0.77, 0.44, 0.4)
+empty("Rear floor plant", LAYOUT["plant"]["x"], 0, LAYOUT["plant"]["z"])
+empty("Table plant", -0.22, 0.77, 0.44)
 
 enamel = material("Charcoal pendant enamel", "272927", 0.31)
 reflector = material("Pendant enamel lining", "e6d5b3", 0.38, glow=0.18)
@@ -971,59 +940,11 @@ finish(bpy.context.object, "Mug handle", sand, None)
 
 laptop = props["laptop"]
 computer = empty("Laptop", laptop["x"], laptop["y"], laptop["z"])
-box("Machined laptop base", 0, -0.015, 0.137, 0.377, 0.017, 0.275,
-    case, computer, 0.006)
-box("Recessed keyboard deck", 0, -0.0055, 0.099, 0.318, 0.004, 0.141,
-    keys, computer, 0.003)
-for row in range(5):
-    for column in range(14):
-        if row == 4 and 3 <= column <= 10:
-            continue
-        box("Keycap", (column - 6.5) * 0.022, -0.001, 0.047 + row * 0.026,
-            0.019, 0.003, 0.020, key_top, computer, 0.001, bevel_segments=1)
-box("Space bar", 0, -0.001, 0.151, 0.17, 0.003, 0.020, key_top, computer, 0.001, bevel_segments=1)
-box("Trackpad edge", 0, -0.006, 0.217, 0.147, 0.002, 0.085, keys, computer, 0.003)
-box("Glass trackpad", 0, -0.0048, 0.217, 0.143, 0.002, 0.081,
-    case, computer, 0.003)
-for z in (0.032, 0.059, 0.086):
-    box("Port opening", -0.188, -0.014, z, 0.002, 0.004, 0.011, keys, computer, 0.001)
 hinge = empty("LaptopHinge", 0, 0.004, 0, computer)
-box("Hinge barrel", 0, -0.004, 0.009, 0.306, 0.011, 0.017, case, computer, 0.004)
-box("Lid", 0, 0, 0.135, 0.377, 0.009, 0.27, case, hinge, 0.004)
-box("Display bezel", 0, -0.0055, 0.135, 0.369, 0.002, 0.263, keys, hinge, 0.002)
-box("Display glass", 0, -0.0066, 0.133, 0.343, 0.001, 0.235, display, hinge, 0.002)
-for row, widths in enumerate(((0.033, 0.047, 0.031), (0.055, 0.071),
-                              (0.024, 0.050, 0.013), (0.061, 0.027), (0.022,))):
-    x = -0.147
-    for width in widths:
-        box("Terminal text", x + width / 2, -0.0073, 0.221 - row * 0.016,
-            width, 0.0005, 0.003, ink, hinge)
-        x += width + 0.006
-
 p = props["charger"]
 charger = empty("Charger", p["x"], p["y"], p["z"])
-box("Power brick", -0.11, 0.019, -0.08, 0.12, 0.045, 0.073, espresso, charger, 0.006)
-box("Charge indicator", -0.106, 0.044, -0.08, 0.026, 0.008, 0.012, ink, charger)
-for name, points in (
-    ("CableLoose", [(-0.11, 0.024, -0.05), (-0.10, 0.017, 0.05), (-0.07, 0.017, 0.091),
-                    (0.009, 0.02, 0.079), (0.028, 0.023, 0.041)]),
-    ("CablePlugged", [(-0.11, 0.024, -0.05), (-0.09, 0.016, 0.03), (-0.027, 0.015, 0.073),
-                       (0.06, 0.015, 0.036), (0.144, 0.013, -0.091), (0.211, -0.017, -0.134)]),
-):
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = 0.008
-    curve.bevel_resolution = 2
-    spline = curve.splines.new("BEZIER")
-    spline.bezier_points.add(len(points) - 1)
-    for point, position in zip(spline.bezier_points, points):
-        point.co = coords(*position)
-        point.handle_left_type = point.handle_right_type = "AUTO"
-    group = empty(name, parent=charger)
-    obj = bpy.data.objects.new("Charging cable", curve)
-    SCENE.collection.objects.link(obj)
-    finish(obj, "Charging cable", espresso, group)
-    box("Connector", *points[-1], 0.026, 0.018, 0.038, espresso, group, 0.004)
+empty("CableLoose", parent=charger)
+empty("CablePlugged", parent=charger)
 
 p = props["cat"]
 cat = empty("Leo preview", p["x"], p["y"], p["z"])
@@ -1243,80 +1164,6 @@ for (x1, z1, y1), (x2, z2, y2) in (
                          z1 + (z2 - z1) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
         tube("Sagging aerial cable", far_street, points, [0.009] * len(points), wire, sides=5)
 
-bark = material("Plane tree bark", "594536", 0.82)
-tree_rng = random.Random(479)
-autumn = [material(f"Autumn leaf {i}", color, 0.70) for i, color in enumerate(
-    ["6b7137", "877b3d", "a79046", "686c3b", "8f7438", "5e6437"])]
-
-
-def plane_tree(x, z, scale, lean, density, low_canopy=False):
-    def tree_point(px, py, pz):
-        return coords(x + px * scale, py * scale, z + pz * scale)
-
-    stem = [(-0.08, -0.03, 0), (0.03, 0.48, 0.035), (0.10, 0.96, 0.09),
-            (lean * 0.38, 1.57, 0.15), (lean * 0.71, 2.27, 0.24),
-            (lean, 3.03, 0.31), (lean * 1.18, 3.76, 0.30), (lean * 1.39, 4.50, 0.27)]
-    tube("Curved plane tree trunk", street_group, [tree_point(*point) for point in stem],
-         [scale * radius for radius in (0.26, 0.196, 0.165, 0.144, 0.113, 0.080, 0.046, 0.016)],
-         bark, sides=14, flutes=0.16)
-
-    for i in range(5):
-        angle = 0.72 + i * 2.39996
-        dx, dz = math.cos(angle), math.sin(angle)
-        tube("Exposed plane tree root", street_group, [
-            tree_point(0.0, 0.27, 0), tree_point(dx * 0.21, 0.085, dz * 0.21),
-            tree_point(dx * 0.44, 0.01, dz * 0.44), tree_point(dx * 0.67, -0.018, dz * 0.67),
-        ], [0.106 * scale, 0.078 * scale, 0.039 * scale, 0.006 * scale], bark, sides=7, flutes=0.10)
-
-    vertices, faces = [], []
-    for i in range(13):
-        lower = low_canopy and i in (0, 3, 5)
-        origin = Vector(stem[3 if lower else 4 + i % 3])
-        rise = 0.66 if lower else 1
-        angle = i * 2.39996 + tree_rng.uniform(-0.23, 0.23)
-        direction = Vector((math.cos(angle), 0, math.sin(angle)))
-        length = tree_rng.uniform(1.08, 2.55) * (1 - 0.07 * (i % 3))
-        middle = origin + direction * (length * 0.41) + Vector((0, 0.39 * rise, 0))
-        elbow = origin + direction * (length * 0.77) + Vector((0, 0.76 * rise, 0))
-        end = origin + direction * length + Vector((0, (1.16 + (i % 4) * 0.12) * rise, 0))
-        points = [origin, middle, elbow, end]
-        tube("Swept scaffold branch", street_group, [tree_point(*point) for point in points],
-             [scale * radius for radius in (0.074, 0.049, 0.026, 0.005)], bark, sides=9, flutes=0.13)
-        for j in range(4):
-            twig_root = points[1 + j // 2].lerp(points[2 + j // 2], 0.18 + 0.52 * (j % 2))
-            fork_angle = angle + (-1 if j % 2 else 1) * tree_rng.uniform(0.54, 1.42)
-            twig = Vector((math.cos(fork_angle), 0, math.sin(fork_angle)))
-            twig_len = tree_rng.uniform(0.42, 0.94)
-            tip = twig_root + twig * twig_len + Vector((0, 0.39 + j * 0.07, 0))
-            joint = twig_root.lerp(tip, 0.56) + Vector((0, -0.09, 0))
-            tube("Forked plane tree twig", street_group,
-                 [tree_point(*point) for point in (twig_root, joint, tip)],
-                 [scale * radius for radius in (0.021, 0.011, 0.0027)], bark, sides=6, flutes=0.10)
-            for _ in range(density):
-                leaf_angle = tree_rng.uniform(0, math.tau)
-                spread = math.sqrt(tree_rng.random()) * (0.43 + 0.15 * (j % 2))
-                delta = Vector((math.cos(leaf_angle) * spread, tree_rng.gauss(0, 0.15),
-                                math.sin(leaf_angle) * spread))
-                location = tip.lerp(joint, tree_rng.uniform(-0.18, 0.43)) + delta
-                heading = leaf_angle + tree_rng.uniform(-1.4, 1.4)
-                axis = coords(math.cos(heading), tree_rng.uniform(-0.58, 0.46), math.sin(heading))
-                length = scale * tree_rng.uniform(0.092, 0.191)
-                blade(vertices, faces, tree_point(*location), axis, length,
-                      length * tree_rng.uniform(0.31, 0.49), tree_rng.uniform(-0.56, 0.56), bend=0.18)
-
-    canopy = mesh_object("Plane tree canopy", street_group, vertices, faces, autumn)
-    hues = [tree_rng.choices(range(len(autumn)), weights=[3, 3, 3, 3, 2, 4])[0]
-            for _ in range(len(vertices) // 11)]
-    for face in canopy.data.polygons:
-        face.material_index = hues[face.index // 8]
-        face.use_smooth = True
-
-
-plane_tree(-3.91, -5.18, 1.00, 0.87, 26, low_canopy=True)
-plane_tree(0.96, -8.70, 0.70, -0.42, 11)
-plane_tree(8.29, -8.73, 0.78, -0.48, 13)
-
-
 avatar = empty("Visitor")
 torso = empty("VisitorTorso", parent=avatar)
 box("Sweater", 0, 0.94, 0, 0.33, 0.42, 0.23, shirt, torso, 0.025)
@@ -1414,7 +1261,7 @@ studies = {
 hidden_in_stills = [avatar, *avatar.children_recursive, carried, *carried.children_recursive,
                     left_pages, *left_pages.children_recursive, leaf, *leaf.children_recursive,
                     bpy.data.objects["CablePlugged"], *bpy.data.objects["CablePlugged"].children_recursive,
-                    bpy.data.objects["Charge indicator"], bpy.data.objects["PourStream"]]
+                    bpy.data.objects["PourStream"]]
 for obj in hidden_in_stills:
     obj.hide_render = True
 
@@ -1464,6 +1311,7 @@ bake_room_bounce(OUTPUT / "room-irradiance.png", sun, (
     bpy.data.objects["CableLoose"], bpy.data.objects["CablePlugged"],
     bpy.data.objects["ShelfAtlas"],
 ))
+replacements = add_replacements(ROOT / "public/models")
 SCENE.camera = studies["window-seat"]
 SCENE.render.filepath = "//../public/studies/window-seat.jpg"
 # Avoid saving machine-specific file browser state in the editable source.
@@ -1534,7 +1382,7 @@ remove_unused_export_uvs()
 batch_meshes()
 bpy.ops.object.select_all(action="DESELECT")
 far_members = {far_street, *far_street.children_recursive}
-preview_members = {cat, *cat.children_recursive}
+preview_members = {cat, *cat.children_recursive, *replacements}
 for obj in SCENE.objects:
     if obj.type not in {"LIGHT", "CAMERA"} and obj not in far_members | preview_members:
         obj.select_set(True)

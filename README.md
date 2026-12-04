@@ -124,12 +124,12 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/build_cafe.py
 The command overwrites the following files.
 
 - `scene/cafe.blend` is the editable scene.
-- `public/cafe.glbz` and `public/street.glbz` contain the room and the default street exterior.
+- `public/cafe.glbz` and `public/street.glbz` contain the base interior and street. The editable scene and the browser also use the individual replacement models under `public/models/`. To regenerate them from the Sketchfab source files, run `blender -b -P scripts/build_cafe_plants.py`, `blender -b -P scripts/build_macbook.py`, and `blender -b --disable-autoexec -P scripts/build_charger.py` with Node.js on your PATH before running the café generator. See [café model credits](public/models/cafe-credits.txt).
 - `public/room-irradiance.png` stores the diffuse light bake.
 - `public/studies/street-depth.glbz` contains the alternate street exterior.
 - `public/studies/window-seat.jpg` and `public/studies/standing-turn.jpg` are the reference stills.
 
-Serve `.glbz` as a binary asset. After the browser decodes any HTTP content encoding, the response body must still contain the gzip-compressed GLB. The scene loader decompresses that file before parsing it.
+Serve `.glbz` and `.glbbr` as binary assets. The scene loader expects a gzip stream for `.glbz` and a Brotli stream for `.glbbr` after any HTTP content decoding.
 
 To keep the existing JPEGs when you rebuild, pass `--skip-stills`.
 

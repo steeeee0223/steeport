@@ -27,6 +27,7 @@
     "format:fix": "prettier --write ."
   },
   "dependencies": {
+    "brotli-dec-wasm": "2.3.2",
     "lucide": "^1.76.0",
     "three": "^0.187.0"
   },

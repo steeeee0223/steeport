@@ -31,10 +31,7 @@ export function windowBreeze(street: Object3D) {
     return canopy
   }
   street.traverse((object) => {
-    if (
-      !(object instanceof Mesh) ||
-      !object.name.startsWith('Plane_tree_canopy')
-    )
+    if (!(object instanceof Mesh) || !object.name.startsWith('Ginkgo_canopy'))
       return
     const material: unknown = object.material
     if (Array.isArray(material)) {

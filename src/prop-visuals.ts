@@ -68,7 +68,6 @@ export function propVisuals(node: (name: string) => Object3D) {
   const streamAxis = new Vector3(0, 1, 0)
   const loose = node('CableLoose')
   const plugged = node('CablePlugged')
-  const indicator = node('Charge_indicator')
   const door = node('EntryDoor')
   const placedItems = new Object3D()
   carried.parent?.add(placedItems)
@@ -217,7 +216,7 @@ export function propVisuals(node: (name: string) => Object3D) {
       }
     }
 
-    plugged.visible = indicator.visible = props.pluggedIn
+    plugged.visible = props.pluggedIn
     loose.visible = !props.pluggedIn
 
     const book = props.shelfBook

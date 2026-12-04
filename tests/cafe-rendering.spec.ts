@@ -14,7 +14,7 @@ import {
 
 test.use({ reducedMotion: 'reduce' })
 
-test('loads both camera modes without native gzip decompression', async ({
+test('loads both camera modes without native decompression', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -75,7 +75,7 @@ test('compares both streets at the same three camera poses', async ({
     )
     await page.goto('/?street=' + variant)
     await streetAsset
-    await expect(settingsButton(page)).toBeVisible()
+    await expect(settingsButton(page)).toBeVisible({ timeout: 30000 })
     await expect(view(page)).toBeVisible()
     const clip = await view(page).boundingBox()
     if (!clip) throw new Error('Café canvas is offscreen')

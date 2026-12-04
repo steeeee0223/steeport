@@ -1,0 +1,37 @@
+Café model credits
+
+Ginkgo - Ginkgo biloba L. - 银杏, by UESReseach
+https://sketchfab.com/3d-models/ginkgo-ginkgo-biloba-l-1078277a57a94bf99b1bd568e00d0bf8
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Reduced mesh density and fitted to the window-side planting position.
+
+Ginkgo Tree Autumn/Fall, by PuzzledPapaya
+https://sketchfab.com/3d-models/ginkgo-tree-autumnfall-b3313ffda86a46a8b16a83de1bdb155a
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Scaled and oriented for the two far sidewalk planting positions.
+
+Rhyzome Plant, by Blizzy (https://sketchfab.com/jeffbas)
+https://sketchfab.com/3d-models/rhyzome-plant-7191a1b935ac452987866573713e4da5
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Scaled for the café and optimized for web delivery.
+
+Palm Plant, by SomeKevin (https://sketchfab.com/SomeKevin)
+https://sketchfab.com/3d-models/palm-plant-fc5680053bb54ff6bacae64be12200ad
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Scaled for the café and optimized for web delivery.
+
+MacBook, by M I H (https://sketchfab.com/imamulhasan)
+https://sketchfab.com/3d-models/macbook-289c013e6c0541f498d4c6b40045db88
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Rescaled, optimized the chassis and textures, and separated the lid for the live reading display.
+
+Apple USB Power Adapter, by Evan (https://sketchfab.com/deecypher)
+https://sketchfab.com/3d-models/apple-usb-power-adapter-4d1a6f2cac664567a94a2c724980fe74
+CC BY-NC-ND 4.0 — https://creativecommons.org/licenses/by-nc-nd/4.0/
+Placed in the window-frame outlet with the original folding prongs posed open.
+Removed collapsed hinge triangles during export.
+
+USB-C Charging Cable (Type-C – Type-C), by alessandroparca
+https://sketchfab.com/3d-models/usb-c-charging-cable-type-c-type-c-39cb1374a9c24cfa815f8efe86a14f61
+CC BY — https://creativecommons.org/licenses/by/4.0/
+Fitted the USB-C connectors and rerouted the cord for two desk poses.
