@@ -93,12 +93,19 @@
 
       <section class="room-card" aria-label="Interactive café">
         <div id="viewport" class="viewport" aria-label="Café scene">
-          <img
-            id="preview"
-            class="preview"
-            src="/studies/window-seat.jpg"
-            alt="Afternoon light at the open café window, with a laptop, mug and notebooks on the oak desk."
-          />
+          <picture>
+            <source
+              media="(aspect-ratio < 11/10)"
+              srcset="/studies/window-seat-preview-narrow.webp"
+            />
+            <img
+              id="preview"
+              class="preview"
+              src="/studies/window-seat-preview.webp"
+              alt="The oak window desk and the street outside, seen from the café window seat."
+              fetchpriority="high"
+            />
+          </picture>
           <div class="scene-header">
             <span id="view-label">01 / FIRST PERSON</span>
             <span id="location"

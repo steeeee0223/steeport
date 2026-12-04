@@ -252,7 +252,7 @@ function showFallback() {
   settingsToggle.setAttribute('aria-expanded', 'false')
   viewSwitch.disabled = true
   viewport.querySelector('canvas')?.remove()
-  viewLabel.textContent = '01 / BLENDER STUDY'
+  viewLabel.textContent = '01 / SCENE PREVIEW'
   locationText.textContent = 'Window seat'
   sceneNotice.hidden = fallbackActions.hidden = false
   message.textContent = 'The interactive room is unavailable.'
