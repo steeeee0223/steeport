@@ -27,12 +27,28 @@
     "format:fix": "prettier --write ."
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@notion-kit/table-view": "1.3.0",
+    "@notion-kit/ui": "^1.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "brotli-dec-wasm": "2.3.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "lucide": "^1.76.0",
-    "three": "^0.187.0"
+    "lucide-react": "1.92.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "simple-icons": "^11.15.0",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.187.0",
+    "tw-animate-css": "^1.5.0",
+    "winbox": "^0.2.82"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@trivago/prettier-plugin-sort-imports": "^6.0.2",
     "@types/node": "^26.6.6",
     "@types/three": "^0.187.0",
@@ -40,6 +56,7 @@
     "js-yaml": "^5.5.0",
     "markdown-it": "^15.0.3",
     "prettier": "^3.9.10",
+    "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "8.3.0"

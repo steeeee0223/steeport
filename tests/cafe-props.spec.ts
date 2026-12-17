@@ -1,7 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
 import {
-  frameHash,
   journalTitle,
   journalUrl,
   leoTitle,
@@ -75,9 +74,7 @@ test('handles the window props by direct click, keyboard and toolbar', async ({
   })
   await expect(page.getByRole('button', { name: 'Close laptop' })).toBeVisible()
   await page.getByRole('button', { name: 'Look at laptop' }).click()
-  await expect(
-    page.getByRole('button', { name: 'Back to the café' }),
-  ).toBeVisible()
+  await expect(page.locator('#desktop')).not.toHaveAttribute('inert', '')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Close laptop' }).click()
   await expect(page.getByRole('button', { name: 'Open laptop' })).toBeVisible()
@@ -396,7 +393,7 @@ test('places the cup and Leo book on the window desk and picks them back up', as
 
 test('home fills the viewport and can focus the laptop from both camera modes', async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 1440, height: 940 })
   await openCafe(page)
   await pauseAmbientFilm(page)
@@ -407,36 +404,52 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
     height: 940,
   })
   await page.getByRole('button', { name: 'Open laptop' }).click()
-  const open = await frameHash(page)
+
   await view(page).click({ position: { x: 690, y: 484 } })
-  await expect(
-    page.getByRole('button', { name: 'Back to the café' }),
-  ).toBeVisible()
-  const shelfIndex = await frameHash(page)
-  expect(shelfIndex).not.toBe(open)
-  await view(page).click({ position: { x: 720, y: 681 } })
-  await expect(
-    page.getByRole('button', { name: 'Trail journal' }),
-  ).toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(() => frameHash(page)).not.toBe(shelfIndex)
-  const indexButton = page.getByRole('button', { name: 'Shelf index' })
-  await indexButton.click()
-  await expect(indexButton).toHaveAttribute('aria-pressed', 'true')
-  await page.mouse.move(500, 360)
+  await expect(page.locator('#desktop')).not.toHaveAttribute('inert', '')
+  const desktop = page.frameLocator('#desktop')
+  await desktop.getByRole('checkbox').check()
+  const display = page.locator('#desktop')
+  const original = await desktop.locator('.welcome').boundingBox()
+  const title = await desktop.locator('.wb-title').boundingBox()
+  if (!original || !title) throw new Error('Missing welcome window')
+  await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2)
   await page.mouse.down()
-  await page.mouse.move(80, 220, { steps: 8 })
+  await page.mouse.move(
+    title.x + title.width / 2 + 70,
+    title.y + title.height / 2 + 20,
+    { steps: 5 },
+  )
   await page.mouse.up()
+  await expect
+    .poll(async () => (await desktop.locator('.welcome').boundingBox())?.x)
+    .toBeGreaterThan(original.x + 30)
+  await expect(display).toHaveJSProperty('inert', false)
+  await page.screenshot({ path: info.outputPath('laptop.png') })
+  await desktop.getByTitle('Launchpad').click()
+  await desktop.getByRole('searchbox').fill('mine')
+  await expect(desktop.locator('.launch button:visible')).toHaveCount(1)
+  await desktop.getByRole('searchbox').fill('')
+  await page.screenshot({ path: info.outputPath('launch.png') })
+  await page.keyboard.press('Escape')
+  await expect(desktop.getByRole('searchbox')).toBeHidden()
+  await desktop.getByText('Explore →').click()
+  await desktop.getByText('Notion Kit', { exact: true }).first().click()
+  await desktop.getByText('Try table view').click()
   await expect(
-    page.getByRole('button', { name: 'Back to the café' }),
-  ).toBeVisible()
-  await view(page).click({ position: { x: 80, y: 220 } })
-  await expect(
-    page.getByRole('button', { name: 'Look at laptop' }),
-  ).toBeVisible()
+    desktop.frameLocator('iframe').getByText('Parkour Videos').first(),
+  ).toBeVisible({ timeout: 20000 })
+  await desktop.getByText('Back to café').click()
   await expect(page.getByRole('button', { name: 'Close laptop' })).toBeVisible()
+  await expect(display).toHaveJSProperty('inert', true)
   await switchView(page, true)
   await page.getByRole('button', { name: 'Look at laptop' }).click()
-  await view(page).click({ position: { x: 80, y: 220 } })
+  await expect(display).toHaveJSProperty('inert', false)
+  await expect(
+    desktop.getByText('Parkour Videos', { exact: true }),
+  ).toBeVisible()
+  await page.mouse.click(40, 430)
+  await expect(display).toHaveJSProperty('inert', true)
   await expect(pixelButton(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('link', { name: 'Scene study' })).toHaveCount(0)
 })

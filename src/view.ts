@@ -181,9 +181,7 @@ export async function loadView(
   television.root.rotation.y = MathUtils.degToRad(20)
   room.add(television.root)
   const targets = { ...props.targets, television: television.root }
-  const screen = laptopScreen()
-  screen.mesh.position.set(0, -0.001, 0.13434)
-  screen.mesh.scale.set(0.353 / 0.343, 1.0177, 1)
+  const screen = laptopScreen(viewport)
   hinge.add(screen.mesh)
   const animated = new Set(props.dynamic)
   const ring = new Mesh(
@@ -197,7 +195,7 @@ export async function loadView(
   )
   ring.rotation.x = -Math.PI / 2
 
-  const renderer = new WebGLRenderer({ antialias: true, alpha: false })
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
@@ -383,6 +381,7 @@ export async function loadView(
   let shadowPose = ''
   let seatBlend = 1
   let crouchBlend = 0
+  const laptopFov = 51
   let laptopBlend = 0
   let televisionBlend = 0
   const televisionCenter = television.root.localToWorld(
@@ -401,11 +400,8 @@ export async function loadView(
   first.position.copy(televisionEye)
   first.lookAt(televisionCenter)
   televisionRotation.copy(first.rotation)
-  const screenView = new Vector3(
-    layout.props.laptop.x,
-    0.99,
-    layout.props.laptop.z + 0.38,
-  )
+  const screenView = new Vector3()
+  const screenNormal = new Vector3()
   // The points sit just above small props so the supporting surface does not
   // block the ray. The door's point follows the moving door leaf.
   const sightOffsets: Record<
@@ -811,11 +807,28 @@ export async function loadView(
           (reduce ? 0 : elevation),
         p.z,
       )
-      first.position.lerp(screenView, laptopBlend)
+      if (laptopBlend > 0) {
+        const { width: displayWidth, height: displayHeight } =
+          screen.mesh.geometry.parameters
+        const distance =
+          Math.max(
+            displayHeight / 0.81,
+            displayWidth / (width / height) / 0.91,
+          ) /
+          (2 * Math.tan(MathUtils.degToRad(laptopFov / 2)))
+        screen.mesh.getWorldPosition(screenView)
+        screen.mesh.getWorldDirection(screenNormal)
+        screenView.addScaledVector(screenNormal, distance)
+        first.position.lerp(screenView, laptopBlend)
+      }
       const yaw = cafe.visitor.yaw
       const angle = Math.atan2(Math.sin(yaw), Math.cos(yaw))
       first.rotation.set(
-        cafe.visitor.pitch * (1 - laptopBlend),
+        MathUtils.lerp(
+          cafe.visitor.pitch,
+          -Math.asin(screenNormal.y),
+          laptopBlend,
+        ),
         angle * (1 - laptopBlend),
         0,
       )
@@ -844,7 +857,7 @@ export async function loadView(
       first.aspect = width / height
       first.fov = MathUtils.lerp(
         width / height < 1.1 ? 85 : immersive ? 76 : 62,
-        51,
+        laptopFov,
         laptopBlend,
       )
       first.fov = MathUtils.lerp(first.fov, televisionFov, televisionBlend)
@@ -903,6 +916,13 @@ export async function loadView(
       (!retro && propsMoving)
     shadowPose = nextShadowPose
     renderer.render(scene, activeCamera)
+    screen.project(
+      activeCamera,
+      width,
+      height,
+      cafe.props.laptopOpen,
+      !!targetLaptop,
+    )
 
     // Ignore distant animation and changes to the render camera when nearby
     // geometry has stayed put.
@@ -1138,14 +1158,6 @@ export async function loadView(
     return true
   }
 
-  function useScreen(event: PointerEvent) {
-    ray.setFromCamera(aim(event), activeCamera)
-    const hit = firstHit(ray)
-    if (hit?.object !== screen.mesh) return false
-    if (hit.uv) screen.choose(hit.uv)
-    return true
-  }
-
   function findPlacement(cafe: Cafe, item: Placeable, event?: PointerEvent) {
     const halfX = item === 'cup' ? 0.058 : 0.086
     const halfZ = item === 'cup' ? 0.058 : 0.124
@@ -1244,10 +1256,8 @@ export async function loadView(
     panBuild,
     zoomBuild,
     revealBuildPoint,
-    useScreen,
+    desktop: screen.frame,
     useTelevision,
-    readScreen: screen.draw,
-    screenSelection: screen.selected,
     findPlacement,
     dispose,
     animate: (id: 'cat' | 'water', now: number) =>

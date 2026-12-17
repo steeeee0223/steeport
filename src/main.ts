@@ -26,7 +26,7 @@ import {
   turnFurniture,
 } from './annex'
 import { type AnnexFixture } from './annex-visuals'
-import { books, isBookSlot, screenBooks } from './books'
+import { books, isBookSlot } from './books'
 import {
   type Cafe,
   type ScreenFocus,
@@ -176,7 +176,6 @@ for (const [tool, item] of Object.entries(catalog)) {
 }
 const crouchButton = element('crouch', HTMLButtonElement)
 const laptopFocusButton = element('laptop-focus', HTMLButtonElement)
-const screenControls = element('screen-controls', HTMLElement)
 const seatButton = element('seat', HTMLButtonElement)
 const workshopEntry = element('workshop-entry', HTMLButtonElement)
 const workshopSafe = element('workshop-safe', HTMLButtonElement)
@@ -427,18 +426,15 @@ async function start() {
   }
   const view = await loadView(viewport, showFallback, requestDraw)
   if (failed) return
-  const screenButtons = new Map<Book | null, HTMLButtonElement>()
-  for (const title of [null, ...screenBooks]) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = title ? (books[title]?.title ?? '') : 'Shelf index'
-    prompts.add(button, () => {
-      view.readScreen(title)
-      requestDraw()
-    })
-    screenControls.append(button)
-    screenButtons.set(title, button)
-  }
+  window.addEventListener('message', (event) => {
+    if (
+      event.origin === window.location.origin &&
+      event.source === view.desktop.contentWindow &&
+      event.data === 'leave-desktop' &&
+      cafe.screenFocus?.kind === 'laptop'
+    )
+      leaveScreen()
+  })
   const fixtureActions: {
     button: HTMLButtonElement
     fixture?: AnnexFixture
@@ -596,6 +592,10 @@ async function start() {
     if (!focus) return
     cafe.screenFocus = undefined
     cafe.view = focus.returnView
+    if (focus.kind === 'laptop') {
+      syncControls()
+      laptopFocusButton.focus({ preventScroll: true })
+    }
     if (focus.kind === 'workshop') workshop.dismiss()
     if (focus.kind === 'television') {
       view.television.returnToAmbient()
@@ -816,16 +816,6 @@ async function start() {
       view.television.video.paused ? 'Play film' : 'Pause film',
     )
     prompts.show(nextFilmButton, watching ? 'KeyN' : undefined)
-    screenControls.hidden = !readingLaptop
-    const selected = readingLaptop ? view.screenSelection() : null
-    let screenKey = 1
-    for (const [book, button] of screenButtons) {
-      prompts.show(button, readingLaptop ? `Digit${screenKey++}` : undefined)
-      const pressed = String(book === selected)
-      if (button.getAttribute('aria-pressed') !== pressed)
-        button.setAttribute('aria-pressed', pressed)
-    }
-
     viewport.classList.toggle('placing', placing !== undefined)
     const pressed = String(pixel)
     if (viewSwitch.getAttribute('aria-pressed') !== pressed)
@@ -1156,6 +1146,7 @@ async function start() {
     if (cafe.screenFocus || !cafe.props.laptopOpen || !canUseProp('laptop'))
       return
     focusScreen({ kind: 'laptop' })
+    syncControls()
     requestDraw()
   }
 
@@ -1553,7 +1544,7 @@ async function start() {
     if (
       cafe.screenFocus?.kind === 'laptop' &&
       target !== view.canvas &&
-      !screenControls.contains(target) &&
+      target !== view.desktop &&
       !laptopFocusButton.contains(target)
     )
       leaveScreen()
@@ -1664,6 +1655,11 @@ async function start() {
   }
 
   window.addEventListener('keydown', (event) => {
+    if (cafe.screenFocus?.kind === 'laptop' && event.key === 'Escape') {
+      event.preventDefault()
+      leaveScreen()
+      return
+    }
     if (controlsDialog.open || workshop.open || keypad.open) return
     if (!settingsMenu.hidden && event.code === 'Escape') {
       event.preventDefault()
@@ -1981,8 +1977,7 @@ async function start() {
       if (cafe.screenFocus?.kind === 'television') {
         if (!view.useTelevision(event)) leaveScreen()
       } else if (cafe.screenFocus?.kind === 'laptop') {
-        if (view.useScreen(event)) requestDraw()
-        else leaveScreen()
+        leaveScreen()
       } else if (placing) place(event)
       else {
         const hit = view.pick(event, canUseWorkbench())

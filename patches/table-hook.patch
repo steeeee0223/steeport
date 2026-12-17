@@ -1,0 +1,8 @@
+diff --git a/dist/index.d.mts b/dist/index.d.mts
+--- a/dist/index.d.mts
++++ b/dist/index.d.mts
+@@ -140,3 +140,3 @@
+   toComparable: (data: Data, row: Row, context: PluginMethodContext<Config>) => ComparableValue$1;
+-  compare: NonNullable<SortingMethod<Data_1, Config_1>["compare"]>;
++  compare: NonNullable<SortingMethod<Data, Config>["compare"]>;
+ })[];

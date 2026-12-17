@@ -1,103 +1,93 @@
 import {
-  CanvasTexture,
+  type Camera,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
+  NoBlending,
   PlaneGeometry,
-  SRGBColorSpace,
-  type Vector2,
 } from 'three'
 
-import { books, screenBooks } from './books'
-import { type Book } from './props'
-
-export function laptopScreen() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1024
-  canvas.height = 700
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('Could not draw the laptop display')
-  const ctx = context
-
-  const map = new CanvasTexture(canvas)
-  map.colorSpace = SRGBColorSpace
-  const material = new MeshBasicMaterial({ map, toneMapped: false })
-  const mesh = new Mesh(new PlaneGeometry(0.343, 0.235), material)
+export function laptopScreen(viewport: HTMLElement) {
+  // Write transparent pixels only where the display passes the scene depth test.
+  // The live document sits behind WebGL, including videos and cross-origin frames.
+  const material = new MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    blending: NoBlending,
+  })
+  const mesh = new Mesh(new PlaneGeometry(0.353, 0.235 * 1.0177), material)
   mesh.rotation.x = Math.PI / 2
-  mesh.position.set(0, -0.0087, 0.133)
-  let selected: Book | null = null
-
-  function draw(book: Book | null) {
-    selected = book
-    ctx.fillStyle = '#142520'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.fillStyle = '#22372e'
-    ctx.fillRect(0, 0, canvas.width, 80)
-    ctx.fillStyle = '#c7dfaf'
-    ctx.font = '26px monospace'
-    ctx.fillText('STEEPORT  /  READING ROOM', 70, 51)
-    ctx.fillStyle = '#fff2d7'
-    ctx.font = '54px Georgia'
-    const content = book && books[book]
-    ctx.fillText(content ? content.title : 'From the shelves', 70, 164, 884)
-    if (content) {
-      ctx.font = '32px Georgia'
-      let y = 231
-      for (const chapter of content.chapters.slice(0, 3)) {
-        let line = ''
-        const passage = chapter.title ?? chapter.text
-        for (const { segment } of new Intl.Segmenter(content.language, {
-          granularity: 'word',
-        }).segment(passage)) {
-          if (ctx.measureText(line + segment).width > 880) {
-            ctx.fillText(line, 70, y)
-            line = segment.trimStart()
-            y += 44
-          } else line += segment
-          if (y > 535) break
-        }
-        if (y > 535) break
-        ctx.fillText(line, 70, y, 880)
-        y += 74
+  mesh.position.set(0, -0.001, 0.13434)
+  const frame = document.createElement('iframe')
+  frame.id = 'desktop'
+  frame.title = 'MacBook'
+  frame.hidden = true
+  frame.inert = true
+  viewport.prepend(frame)
+  const transform = new Matrix4()
+  const pixels = new Matrix4()
+  const local = new Matrix4()
+  const { width: w, height: h } = mesh.geometry.parameters
+  let lastTransform: Matrix4 | undefined
+  function project(
+    camera: Camera,
+    width: number,
+    height: number,
+    open: boolean,
+    focused: boolean,
+  ) {
+    if (!open) {
+      if (!frame.hidden) {
+        frame.hidden = true
+        frame.removeAttribute('src')
       }
-      ctx.fillStyle = '#c7dfaf'
-      ctx.font = '27px monospace'
-      ctx.fillText('←  BACK TO SHELF INDEX', 70, 637)
-    } else {
-      for (const [index, title] of screenBooks.entries()) {
-        const y = 235 + index * 103
-        ctx.fillStyle = '#263e34'
-        ctx.fillRect(70, y, 884, 76)
-        ctx.fillStyle = '#fff2d7'
-        ctx.font = '34px Georgia'
-        ctx.fillText(books[title]?.title ?? '', 108, y + 49, 735)
-        ctx.fillStyle = '#c7dfaf'
-        ctx.font = '30px monospace'
-        ctx.fillText('→', 886, y + 49)
-      }
+      return
     }
-    map.needsUpdate = true
+    if (frame.hidden) {
+      frame.src = './desktop.html'
+      frame.hidden = false
+    }
+    if (frame.inert === focused) {
+      frame.inert = !focused
+      if (!focused) frame.src = './desktop.html'
+    }
+    const cols = Math.min(
+      1200,
+      Math.max(660, Math.round(Math.min(width, (height * w) / h) * 0.85)),
+    )
+    const rows = Math.round((cols * h) / w)
+    if (frame.width !== String(cols)) {
+      frame.width = String(cols)
+      frame.height = String(rows)
+    }
+    // Map the iframe's top-left pixel origin to the plane's centered Y-up coordinates.
+    local.makeScale(w / cols, -h / rows, 1).setPosition(-w / 2, h / 2, 0)
+    pixels
+      .makeScale(width / 2, -height / 2, 1)
+      .setPosition(width / 2, height / 2, 0)
+    transform
+      .copy(pixels)
+      .multiply(camera.projectionMatrix)
+      .multiply(camera.matrixWorldInverse)
+      .multiply(mesh.matrixWorld)
+      .multiply(local)
+    // Preserve perspective division but flatten CSS depth behind the WebGL canvas.
+    const m = transform.elements
+    m[2] = m[6] = m[14] = 0
+    m[10] = 1
+    if (lastTransform?.equals(transform)) return
+    frame.style.transform = 'matrix3d(' + m.join(',') + ')'
+    lastTransform ??= new Matrix4()
+    lastTransform.copy(transform)
   }
-
-  draw(null)
   return {
     mesh,
-    draw,
-    selected: () => selected,
-    choose(uv: Vector2) {
-      const x = uv.x * canvas.width
-      const y = (1 - uv.y) * canvas.height
-      if (selected) {
-        if (y >= 581 && x < 610) draw(null)
-        return
-      }
-      const index = Math.floor((y - 235) / 103)
-      const book = screenBooks[index]
-      if (book && x >= 70 && x <= 954 && (y - 235) % 103 <= 76) draw(book)
-    },
+    frame,
+    project,
     dispose() {
+      frame.remove()
       mesh.geometry.dispose()
       material.dispose()
-      map.dispose()
     },
   }
 }

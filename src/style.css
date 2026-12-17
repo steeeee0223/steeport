@@ -838,3 +838,15 @@ h1 {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+#desktop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  max-width: none;
+  background: #193c33;
+}
+.viewport:has(#desktop:not([inert])) > canvas {
+  pointer-events: none;
+}

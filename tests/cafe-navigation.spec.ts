@@ -16,6 +16,17 @@ import {
 
 test.use({ reducedMotion: 'reduce' })
 
+async function waitForLaptopDisplay(page: Page) {
+  // Keep Chrome's raster scale stable as the projected screen changes size.
+  await page.addStyleTag({ content: '#desktop {will-change:transform}' })
+  const desktop = page.frameLocator('#desktop')
+  await expect(desktop.locator('.welcome')).toBeVisible()
+  await desktop.locator('body').evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all(Array.from(document.images, (image) => image.decode()))
+  })
+}
+
 async function holdTouch(
   page: Page,
   control: Locator,
@@ -92,10 +103,13 @@ test('walks to the bar and back, keeping pose and laptop state through camera ch
   )
   await sit.click()
 
+  // Keep the menu bar clock identical across both screenshots.
+  await page.clock.setFixedTime(new Date())
   const closed = await frameHash(page)
   await page.getByRole('button', { name: 'Open laptop' }).click()
   const closeLaptop = page.getByRole('button', { name: 'Close laptop' })
   await expect(closeLaptop).toBeVisible()
+  await waitForLaptopDisplay(page)
   const opened = await frameHash(page)
   expect(opened).not.toEqual(closed)
   await page.screenshot({ path: info.outputPath('desktop-laptop-open.png') })
@@ -218,6 +232,7 @@ test.describe('touch viewport', () => {
     )
     await expect(sit).toBeVisible()
     await sit.tap()
+    await page.clock.setFixedTime(new Date())
     await page.getByRole('button', { name: 'Open laptop' }).tap()
     await switchView(page, true)
     await expect(
@@ -237,6 +252,7 @@ test.describe('touch viewport', () => {
     await page.touchscreen.tap(2, 2)
     await expect(reader).toBeHidden()
     await page.screenshot({ path: info.outputPath('phone-pixel-window.png') })
+    await waitForLaptopDisplay(page)
     const wide = await frameHash(page)
     await openControls(page)
     const zoomIn = guide.getByRole('button', { name: 'Zoom in' })

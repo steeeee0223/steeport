@@ -1,0 +1,186 @@
+.projects .wb-body {
+  container-type: inline-size;
+  background: var(--mac-window);
+}
+.finder {
+  display: flex;
+  height: 100%;
+  color: var(--mac-label);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.finder svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.finder-side {
+  width: 148px;
+  flex: none;
+  padding: 10px 8px;
+  background: #eff2f5;
+  border-right: 1px solid var(--mac-separator);
+  overflow: auto;
+}
+.finder-side strong {
+  display: block;
+  margin: 12px 9px 6px;
+  font-size: 11px;
+  color: #73777e;
+}
+.finder-side button,
+.finder-tools button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+}
+.finder-side button {
+  width: 100%;
+  box-sizing: border-box;
+}
+.finder-side svg,
+.finder-status svg {
+  color: #1682eb;
+}
+.finder button:is(:hover, :focus-visible) {
+  text-decoration: none;
+  background: #e8f2ff;
+}
+.finder-side button[aria-pressed='true'] {
+  background: #dce3eb;
+  font-weight: 600;
+}
+.finder-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.finder-tools,
+.finder-status {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--mac-separator);
+  gap: 3px;
+}
+.finder-tools strong {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.finder-tools button[aria-pressed='true'] {
+  background: #e9eaec;
+}
+.finder-scroll {
+  flex: 1;
+  overflow: auto;
+}
+.finder-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+  padding: 16px;
+}
+.finder-files button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 9px;
+  border-radius: 12px;
+  gap: 12px;
+  text-align: left;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.55;
+  overflow: hidden;
+  border-radius: 9px;
+  box-shadow: 0 1px 4px #0002;
+}
+.preview.kit {
+  background:
+    linear-gradient(#b8c7da44 1px, transparent 1px),
+    linear-gradient(90deg, #b8c7da44 1px, transparent 1px), #f1f5fa;
+  background-size: 14px 14px;
+}
+.kit img {
+  width: 30%;
+  transform: rotate(-7deg);
+  background: white;
+}
+.films img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.file-info {
+  display: grid;
+  gap: 4px;
+}
+.file-info span,
+.finder-status {
+  font-size: 12px;
+  color: #676b73;
+}
+.finder-files.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rows button {
+  flex-direction: row;
+  align-items: center;
+}
+.rows .preview {
+  width: 64px;
+  flex: none;
+}
+.finder-status {
+  gap: 8px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--mac-separator);
+  background: #fafafa;
+}
+.finder-status svg {
+  width: 14px;
+}
+.finder article {
+  padding: 18px 24px;
+  line-height: 1.75;
+}
+.finder article footer button {
+  background: #1676de;
+  color: white;
+}
+@container (max-width: 575px) {
+  .finder {
+    flex-direction: column;
+  }
+  .finder-side {
+    display: flex;
+    width: auto;
+    overflow: auto;
+    padding: 5px;
+  }
+  .finder-side strong,
+  .finder-side [data-app] {
+    display: none;
+  }
+  .finder-side button {
+    width: auto;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .finder-files {
+    padding: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  }
+}
