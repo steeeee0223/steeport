@@ -4,5 +4,24 @@
   "plugins": ["@trivago/prettier-plugin-sort-imports"],
   "importOrder": ["<THIRD_PARTY_MODULES>", "^[.]"],
   "importOrderSeparation": true,
-  "importOrderSortSpecifiers": true
+  "importOrderSortSpecifiers": true,
+  "overrides": [
+    {
+      "files": ["desktop.html", "table.html", "src/desktop/**/*.tsx"],
+      "options": {
+        "plugins": [
+          "@trivago/prettier-plugin-sort-imports",
+          "prettier-plugin-tailwindcss"
+        ],
+        "tailwindStylesheet": "./src/desktop/desktop.css",
+        "tailwindFunctions": ["cn", "cva"]
+      }
+    },
+    {
+      "files": ["table.html", "src/desktop/apps/playground.tsx"],
+      "options": {
+        "tailwindStylesheet": "./src/desktop/apps/playground.css"
+      }
+    }
+  ]
 }

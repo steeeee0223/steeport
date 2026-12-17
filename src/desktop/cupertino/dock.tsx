@@ -129,7 +129,7 @@ function Dock({
         role="toolbar"
         aria-label="Dock"
         className={cn(
-          'flex h-[calc(var(--dock-size)+9px)] w-fit items-end gap-0.5 rounded-[17px] px-[7px] pt-[3px] pb-[6px] text-mac-label shadow-mac-dock mac-material-dock transition-[translate,opacity] duration-300 ease-out data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-[calc(100%+24px)] data-[state=hidden]:opacity-0',
+          'flex h-[calc(var(--dock-size)+9px)] w-fit items-end gap-0.5 rounded-[17px] mac-material-dock px-[7px] pt-[3px] pb-[6px] text-mac-label shadow-mac-dock transition-[translate,opacity] duration-300 ease-out data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-[calc(100%+24px)] data-[state=hidden]:opacity-0',
           className,
         )}
         style={
@@ -171,7 +171,7 @@ function DockItem({
     <button
       type="button"
       aria-label={typeof label === 'string' ? label : undefined}
-      className="absolute inset-0 hover:before:absolute hover:before:inset-x-0 hover:before:bottom-full hover:before:h-(--dock-lift) cursor-default rounded-[22%] outline-none focus-visible:mac-focus-ring"
+      className="absolute inset-0 cursor-default rounded-[22%] outline-none hover:before:absolute hover:before:inset-x-0 hover:before:bottom-full hover:before:h-(--dock-lift) focus-visible:mac-focus-ring"
       {...props}
     />
   )
@@ -209,7 +209,7 @@ function DockItem({
             >
               <TooltipPrimitive.Popup
                 role="tooltip"
-                className="flex h-[26px] items-center rounded-full px-3.5 text-[14px] text-mac-label shadow-mac-dock-label mac-material-dock-label dark:text-white/90"
+                className="flex h-[26px] items-center rounded-full mac-material-dock-label px-3.5 text-[14px] text-mac-label shadow-mac-dock-label dark:text-white/90"
               >
                 {label}
                 <TooltipPrimitive.Arrow className="top-full block h-1.5 w-4 mac-material-dock-label [clip-path:polygon(0_0,100%_0,59%_100%,41%_100%)]" />

@@ -1,0 +1,157 @@
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-600.css'
+import {
+  type ReactElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import { createRoot } from 'react-dom/client'
+
+import { Browser } from './apps/browser'
+import { Finder } from './apps/finder'
+import { Mines } from './apps/mines'
+import { Notes, TV, Welcome } from './apps/notes'
+import { Settings } from './apps/settings'
+import './desktop.css'
+import { Launchpad } from './launchpad'
+import { saveWallpaper, savedWallpaper, shouldSkipWelcome } from './preferences'
+import { type AppId, type WindowId } from './registry'
+import { Shell } from './shell'
+import { AppWindow, type Windows } from './window'
+
+function exit() {
+  if (parent === window) location.assign('./')
+  else parent.postMessage('leave-desktop', location.origin)
+}
+
+function Desktop() {
+  const host = useRef<HTMLDivElement>(null)
+  const windows = useRef<Windows>(new Map())
+  const docs = useRef<(() => void) | null>(null)
+  const [running, setRunning] = useState<WindowId[]>(() => [
+    shouldSkipWelcome() ? 'projects' : 'welcome',
+  ])
+  const [active, setActive] = useState<WindowId>()
+  const [launch, setLaunch] = useState(false)
+  const [wallpaper, setWallpaper] = useState(savedWallpaper)
+
+  useLayoutEffect(() => {
+    document.body.dataset.wallpaper = wallpaper.id
+  }, [wallpaper])
+  useEffect(() => {
+    function keydown(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (launch) setLaunch(false)
+      else if (window !== parent) exit()
+    }
+    window.addEventListener('keydown', keydown)
+    return () => window.removeEventListener('keydown', keydown)
+  }, [launch])
+
+  function open(id: AppId) {
+    if (id === 'launch') {
+      setLaunch(!launch)
+      return
+    }
+    setLaunch(false)
+    const box = windows.current.get(id)
+    if (!box) {
+      setRunning((ids) => (ids.includes(id) ? ids : [...ids, id]))
+      return
+    }
+    if (box.min) {
+      box.show()
+      box.restore()
+    }
+    box.focus()
+  }
+  function close(id: WindowId) {
+    setRunning((ids) => ids.filter((other) => other !== id))
+    setActive((current) => (current === id ? undefined : current))
+  }
+  function content(id: WindowId): ReactElement {
+    switch (id) {
+      case 'welcome':
+        return (
+          <Welcome
+            explore={() => {
+              close(id)
+              open('projects')
+            }}
+          />
+        )
+      case 'notes':
+        return <Notes open={open} />
+      case 'tv':
+        return <TV />
+      case 'mines':
+        return <Mines />
+      case 'play':
+        return (
+          <iframe className="size-full" title="Notion Kit" src="./table.html" />
+        )
+      case 'settings':
+        return (
+          <Settings
+            wallpaper={wallpaper}
+            onWallpaper={(item) => {
+              setWallpaper(item)
+              saveWallpaper(item)
+            }}
+          />
+        )
+      case 'browser':
+        return <Browser ref={docs} />
+      case 'projects':
+        return (
+          <Finder
+            open={(target) => {
+              open(target)
+              if (target === 'browser') docs.current?.()
+            }}
+          />
+        )
+    }
+  }
+  function focused() {
+    return active && windows.current.get(active)
+  }
+  return (
+    <>
+      <Shell
+        active={active}
+        running={running}
+        launch={launch}
+        open={open}
+        exit={exit}
+        close={() => {
+          if (active) close(active)
+        }}
+        minimize={() => focused()?.minimize()}
+        zoom={() => {
+          const box = focused()
+          if (box?.max) box.restore()
+          else box?.maximize()
+        }}
+      />
+      <div ref={host} className="isolate inert:invisible" inert={launch} />
+      {running.map((id) => (
+        <AppWindow
+          key={id}
+          id={id}
+          host={host}
+          windows={windows}
+          focus={setActive}
+          close={() => close(id)}
+        >
+          {content(id)}
+        </AppWindow>
+      ))}
+      {launch && <Launchpad open={open} close={() => setLaunch(false)} />}
+    </>
+  )
+}
+
+createRoot(document.getElementById('shell')!).render(<Desktop />)

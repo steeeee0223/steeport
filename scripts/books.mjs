@@ -69,6 +69,7 @@ markdown.core.ruler.after('inline', 'book_figures', ({ tokens, env }) => {
     )
       continue
     const caption = image.attrGet('title')
+    env.figure ??= { src: image.attrGet('src'), caption }
     open.tag = close.tag = 'figure'
     open.hidden = close.hidden = false
     if (caption) {
@@ -82,6 +83,7 @@ markdown.core.ruler.after('inline', 'book_figures', ({ tokens, env }) => {
 
 function compileBooks() {
   const catalog = {}
+  const gallery = []
   const books = []
   const images = new Map()
   for (const entry of readdirSync(root, { withFileTypes: true }).sort((a, b) =>
@@ -115,9 +117,6 @@ function compileBooks() {
       throw new Error(
         `${index}: ${placement} already holds ${catalog[slot].title}`,
       )
-    function render(file, content) {
-      return markdown.render(content, { file, slug, images })
-    }
     const chapters = readdirSync(join(root, slug), { withFileTypes: true })
       .filter(
         (file) =>
@@ -131,7 +130,7 @@ function compileBooks() {
         const file = `${slug}/${name}`
         const id = name.slice(0, -3)
         const {
-          meta: { title, date },
+          meta: { title, date, gallery: feature },
           body,
         } = readMarkdown(file)
         if (
@@ -145,7 +144,28 @@ function compileBooks() {
           throw new Error(
             `${file}: use a slug filename, a chapter body, and an optional title and YYYY-MM-DD date`,
           )
-        return { id, title, date, html: render(file, body), text: body }
+        const env = { file, slug, images }
+        const html = markdown.render(body, env)
+        if (feature) {
+          if (
+            !title ||
+            !date ||
+            !env.figure?.caption ||
+            typeof feature.title !== 'string' ||
+            typeof feature.caption !== 'string'
+          )
+            throw new Error(
+              `${file}: gallery entries need a title, date, captioned figure and English title and caption`,
+            )
+          gallery.push({
+            ...env.figure,
+            title,
+            date,
+            english: feature,
+            url: `/books/${slug}/#${id}`,
+          })
+        }
+        return { id, title, date, html, text: body }
       })
     if (!chapters.length)
       throw new Error(`${index}: add at least one chapter Markdown file`)
@@ -154,13 +174,13 @@ function compileBooks() {
       label,
       language,
       url: `/books/${slug}/`,
-      intro: render(index, body),
+      intro: markdown.render(body, { file: index, slug, images }),
       chapters,
     }
     books.push(book)
     if (slot) catalog[slot] = book
   }
-  return { catalog, books, images }
+  return { catalog, books, images, gallery }
 }
 
 function htmlPage(title, language, content) {
@@ -221,7 +241,7 @@ export function booksPlugin() {
     load(source) {
       if (source !== resolved) return
       compiled ??= compileBooks()
-      return `export default ${JSON.stringify(compiled.catalog)}`
+      return `export const gallery = ${JSON.stringify(compiled.gallery)}; export default ${JSON.stringify(compiled.catalog)}`
     },
     configureServer(server) {
       server.watcher.add(root)

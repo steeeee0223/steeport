@@ -1,6 +1,9 @@
 ---
 title: 從一張平面圖開始
 date: 2026-11-08
+gallery:
+  title: Floor plan
+  caption: I sketched the café furniture layout before taking any measurements.
 ---
 
 平面圖上，我先畫了窗邊那排座位。進來時就坐在那裡，想逛店再起身。長桌放中間，右邊留給吧台，書架貼後牆。桌子擺好後，我就能沿著走道試走一遍，看看從窗邊繞到吧台順不順。

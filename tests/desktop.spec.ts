@@ -167,7 +167,7 @@ test('Dock magnifies artwork without shifting click targets', async ({
   const dock = page.getByRole('toolbar', { name: 'Dock' })
   const icons = dock.locator('img')
   const targets = dock.getByRole('button')
-  await expect(targets).toHaveCount(7)
+  await expect(targets).toHaveCount(8)
   const bounds = await dock.boundingBox()
   if (!bounds) throw new Error('Dock missing')
   const targetBounds = () =>
@@ -322,5 +322,256 @@ test('chording a number opens only unflagged neighbors once the count matches', 
   await chord()
   await expect(cells.nth(1)).toHaveText('🚩')
   for (const index of [9, 10])
-    await expect(cells.nth(index)).toHaveClass('revealed')
+    await expect(cells.nth(index)).toContainClass('revealed')
+})
+
+test('System Settings applies wallpaper immediately and shares the menu language preference', async ({
+  page,
+}, info) => {
+  await page.goto('/desktop.html')
+  const desktop = page.locator('body')
+  await expect(desktop).toHaveCSS('background-image', /coffee\.svg/)
+  await page.locator('.welcome .wb-close').click()
+  await page.screenshot({ path: info.outputPath('coffee.png') })
+  await page.getByTitle('System Settings').click()
+  const settings = page.locator('.settings')
+  await expect(
+    settings.getByRole('button', { name: 'Coffee Break' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await settings.getByRole('button', { name: 'Lazy Leo' }).click()
+  await expect(desktop).toHaveCSS('background-image', /leo\.svg/)
+  await page.mouse.move(0, 0)
+  await page.screenshot({ path: info.outputPath('settings.png') })
+  await settings.locator('.wb-close').click()
+  await page.screenshot({ path: info.outputPath('leo.png') })
+  await page.getByTitle('Launchpad').click()
+  await page
+    .locator('.launch')
+    .getByRole('button', { name: 'System Settings' })
+    .click()
+  await settings.getByRole('button', { name: 'Language' }).click()
+  await settings.getByRole('button', { name: '繁體中文' }).click()
+  await expect(page.getByText('開始探索 →')).toBeVisible()
+  await expect(desktop).toHaveCSS('background-image', /leo\.svg/)
+  await page.getByRole('menubar').getByText('English').click()
+  await expect(page.getByText('Explore →')).toBeVisible()
+  await page.getByTitle('System Settings').click()
+  await expect(
+    settings.getByRole('button', { name: 'Lazy Leo' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Steeport gallery opens each original image and matching journal chapter', async ({
+  page,
+  browser,
+}, info) => {
+  await page.goto('/desktop.html')
+  await page.getByText('Explore →').click()
+  const finder = page.locator('.finder')
+  await finder.getByRole('button', { name: 'Development' }).click()
+  await finder.getByText('Steeport', { exact: true }).click()
+  const photos = finder.locator('.finder-files button')
+  await expect(photos).toHaveCount(6)
+  await page.mouse.move(0, 0)
+  await expect
+    .poll(() =>
+      photos.evaluateAll((items) =>
+        items.every((item) => item.querySelector('img')!.naturalWidth > 0),
+      ),
+    )
+    .toBe(true)
+  await page.screenshot({ path: info.outputPath('gallery.png') })
+  await finder.getByLabel('List view').click()
+  const journal = await browser.newPage({ javaScriptEnabled: false })
+  try {
+    for (const photo of await photos.all()) {
+      await photo.press('Enter')
+      const dialog = page.getByRole('dialog')
+      const link = dialog.getByRole('link', { name: /Read journal entry/ })
+      const href = await link.evaluate((el: HTMLAnchorElement) => el.href)
+      await journal.goto(href)
+      const section = journal.locator('section:target')
+      await expect(section).toBeInViewport()
+      await expect(section.locator('time')).toHaveText(
+        (await photo.locator('.file-info span').innerText()).replaceAll(
+          '-',
+          '.',
+        ),
+      )
+      await expect(dialog.getByRole('img')).toHaveAttribute(
+        'src',
+        (await section.locator('img').getAttribute('src'))!,
+      )
+      await expect
+        .poll(() =>
+          dialog
+            .locator('img')
+            .evaluate((img: HTMLImageElement) => img.naturalWidth),
+        )
+        .toBeGreaterThan(0)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await expect(photo).toBeFocused()
+    }
+  } finally {
+    await journal.close()
+  }
+  await finder.getByLabel('Back to projects').click()
+  await expect(finder.getByLabel('List view')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+test('mobile settings and gallery support touch and Chinese captions', async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 375, height: 720 },
+    locale: 'zh-TW',
+    reducedMotion: 'reduce',
+  })
+  try {
+    await page.goto('/desktop.html')
+    await page.getByTitle('系統設定').tap()
+    await page.getByRole('button', { name: '雷歐午睡中' }).tap()
+    await page.screenshot({ path: info.outputPath('mobile-settings.png') })
+    await page.locator('.settings .wb-close').tap()
+    await page.getByText('開始探索 →').tap()
+    await page.getByText('Steeport', { exact: true }).tap()
+    await page.getByText('雷歐搬進咖啡廳').tap()
+    const dialog = page.getByRole('dialog')
+    await expect(
+      dialog.getByText('雷歐從墊子上起身前會伸一次懶腰。'),
+    ).toBeVisible()
+    await expect(dialog.getByRole('link')).toHaveAttribute(
+      'href',
+      '/books/steeport-devlog/#11-leo',
+    )
+    await page.screenshot({ path: info.outputPath('mobile-leo.png') })
+    await page.getByLabel('關閉預覽').tap()
+    await expect(dialog).toBeHidden()
+  } finally {
+    await page.close()
+  }
+})
+
+test('embedded browser pages show delayed skeletons and recover from slow loads', async ({
+  page,
+}, info) => {
+  await page.clock.install()
+  let releasePending!: () => void
+  const pending = new Promise<void>((resolve) => {
+    releasePending = resolve
+  })
+  await page.route('https://notion-ui.vercel.app/**', async (route) => {
+    await pending
+    await route.fulfill({ body: 'Docs', contentType: 'text/html' })
+  })
+  let releaseNotion!: () => void
+  const notion = new Promise<void>((resolve) => {
+    releaseNotion = resolve
+  })
+  await page.route('https://steeeee.notion.site/**', async (route) => {
+    await notion
+    await route.fulfill({ body: 'Notion', contentType: 'text/html' })
+  })
+  await page.goto('/desktop.html')
+  await page.getByTitle('Browser').click()
+  const skeleton = page.locator('.browser-skeleton')
+  await expect(skeleton).toBeVisible()
+  await page.screenshot({ path: info.outputPath('skeleton.png') })
+  await page.getByRole('combobox').click()
+  await page.getByRole('option', { name: /^Notion https/ }).click()
+  releasePending()
+  await expect(
+    page.getByRole('status', { name: 'Loading Notion', exact: true }),
+  ).toBeVisible()
+  await page.setViewportSize({ width: 760, height: 510 })
+  await page.clock.fastForward(13000)
+  const slow = page.locator('.browser-slow')
+  await expect(slow.getByRole('link')).toHaveAttribute(
+    'href',
+    /notion.site\/Shih-Wen/,
+  )
+  await slow.getByRole('button').click()
+  await expect(skeleton).toBeVisible()
+  releaseNotion()
+  await expect(page.locator('.browser-loading')).toHaveCount(0)
+  await expect(
+    page.frameLocator('.browser iframe').getByText('Notion'),
+  ).toBeVisible()
+  await page.getByTitle('Back', { exact: true }).click()
+  await expect(
+    page.frameLocator('.browser iframe').getByText('Docs'),
+  ).toBeVisible()
+  await expect(skeleton).toHaveCount(0)
+})
+
+test('settings search and navigation preserve the selected pane after minimizing', async ({
+  page,
+}, info) => {
+  await page.goto('/desktop.html')
+  await page.getByTitle('System Settings').click()
+  const app = page.locator('.settings')
+  const search = app.getByRole('searchbox')
+  await search.fill('English')
+  await expect(app.getByRole('button', { name: 'Wallpaper' })).toHaveCount(0)
+  await search.press('Enter')
+  await expect(search).toHaveValue('')
+  await expect(app.getByRole('button', { name: 'English' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.screenshot({ path: info.outputPath('language.png') })
+  await app.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(app.getByRole('button', { name: 'Coffee Break' })).toBeVisible()
+  await app.getByRole('button', { name: 'Forward', exact: true }).click()
+  await expect(
+    app.getByRole('heading', { name: 'Language', exact: true }),
+  ).toBeVisible()
+  await search.fill('unknown')
+  await expect(app.getByText('No results')).toBeVisible()
+  await search.press('Escape')
+  await expect(app.getByRole('button', { name: 'Wallpaper' })).toBeVisible()
+  await app.locator('.wb-min').click()
+  await page
+    .getByRole('toolbar', { name: 'Dock' })
+    .getByTitle('System Settings')
+    .click()
+  await expect(
+    app.getByRole('heading', { name: 'Language', exact: true }),
+  ).toBeVisible()
+})
+
+test('Launchpad restores keyboard focus and Finder reuses the open browser for Docs', async ({
+  page,
+}) => {
+  await page.route('https://notion-ui.vercel.app/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'Kit docs' }),
+  )
+  await page.route('https://steeeee.notion.site/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'Profile' }),
+  )
+  await page.goto('/desktop.html')
+  const launch = page.getByTitle('Launchpad')
+  await launch.click()
+  await page.getByRole('searchbox').press('Escape')
+  await expect(launch).toBeFocused()
+  await page.getByText('Explore →').click()
+  await page.getByText('Notion Kit', { exact: true }).click()
+  const docs = page.getByRole('button', { name: 'Docs', exact: true })
+  await docs.click()
+  const address = page.getByRole('combobox')
+  await address.fill('steeeee.notion.site')
+  await address.press('Enter')
+  const frame = page.frameLocator('.browser iframe')
+  await expect(frame.getByText('Profile')).toBeVisible()
+  await page.getByTitle('Projects', { exact: true }).click()
+  await docs.click()
+  await expect(page.locator('.browser iframe')).toHaveCount(1)
+  await expect(frame.getByText('Kit docs')).toBeVisible()
+  await page.getByTitle('Back', { exact: true }).click()
+  await expect(frame.getByText('Profile')).toBeVisible()
 })

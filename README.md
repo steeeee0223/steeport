@@ -68,6 +68,8 @@ Walk into a freestanding chair to slide it if there's room. You can open and clo
 | Path                                                                 | Responsibility                                                                                                           |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `src/main.ts`, `src/cafe.ts`, `src/view.ts`                          | Connect the HTML controls, visitor and room state, and Three.js renderer. Both camera modes read the same visitor state. |
+| `src/desktop/`                                                       | Run the laptop desktop in `desktop.html`. React renders apps into WinBox frames. The Playground opens in `table.html`.   |
+| `src/desktop/apps/`, `src/desktop/cupertino/`                        | Keep app screens separate from shared macOS components and Tailwind theme tokens.                                        |
 | `src/annex.ts`, `src/annex-visuals.ts`                               | Validate, save, and render the Build mode plot.                                                                          |
 | `src/workshop.ts`, `src/workshop-demo.ts`, `src/workshop-visuals.ts` | Present the terminal, simulate its responses in the browser, and render the studio.                                      |
 | `scene/`, `scripts/`, `public/`                                      | Store the Blender sources, build scripts, and assets served to the browser.                                              |
@@ -101,6 +103,8 @@ Put each chapter in a numbered Markdown file, such as `01-floor-plan.md`. Includ
 ```
 
 The café reader and the shareable page use the same chapter files. The reader's **Open shareable page** link opens the current chapter by its filename. Keep filenames stable once their links are shared.
+
+To feature a development journal chapter in Finder’s **Steeport** gallery, add `gallery.title` and `gallery.caption` in English to its front matter. Finder uses the chapter date, title, and first standalone image with its Chinese caption. See [the floor plan chapter](content/books/steeport-devlog/01-floor-plan.md).
 
 ## Rebuild the music
 

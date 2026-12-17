@@ -1,0 +1,88 @@
+@layer theme, base, vendor, components, utilities;
+@import 'tailwindcss' source(none);
+@import 'winbox/dist/css/winbox.min.css' layer(vendor);
+@import 'tw-animate-css';
+@import './cupertino/macos.css';
+@source './';
+@source '../../desktop.html';
+
+@theme {
+  --font-desktop: 'IBM Plex Mono', monospace;
+}
+
+@layer base {
+  button:enabled,
+  select {
+    @apply cursor-pointer;
+  }
+}
+
+/* WinBox supplies the frame markup outside the React tree. */
+@layer components {
+  .winbox {
+    @apply overflow-hidden rounded-mac-window bg-mac-window text-mac-label shadow-mac-window-inactive motion-reduce:transition-none;
+  }
+  .winbox.max {
+    @apply rounded-none;
+  }
+  .winbox.focus {
+    @apply shadow-mac-window;
+  }
+  .wb-header {
+    @apply border-b border-mac-separator bg-mac-titlebar;
+  }
+  .wb-title {
+    @apply pr-[72px] text-center font-desktop text-[13px] leading-[inherit] font-semibold text-mac-label;
+  }
+  .wb-control {
+    @apply float-left flex h-full flex-row-reverse items-center gap-[7px] px-3;
+  }
+  .wb-control span {
+    @apply size-3.5 rounded-full bg-(--mac-traffic-close) bg-none text-center font-desktop text-xs leading-[14px] font-semibold text-black/60 shadow-(--mac-traffic-edge);
+  }
+  .wb-control .wb-min {
+    @apply order-1 bg-(--mac-traffic-minimize);
+  }
+  .wb-control .wb-close {
+    @apply order-2;
+  }
+  .wb-control .wb-max {
+    @apply bg-(--mac-traffic-zoom);
+  }
+  .winbox:not(.focus) .wb-control:not(:hover) span {
+    @apply bg-(--mac-traffic-inactive) shadow-none;
+  }
+  .wb-control:hover .wb-close:before {
+    content: '×';
+  }
+  .wb-control:hover .wb-min:before {
+    content: '−';
+  }
+  .wb-control:hover .wb-max:before {
+    content: '⤢';
+  }
+  .welcome .wb-body {
+    @apply bg-[#fffdf7];
+  }
+  .mines .wb-body {
+    @apply bg-[#c0c0c0] [--cell:clamp(23px,5vw,29px)];
+  }
+  .projects .wb-body {
+    @apply @container;
+  }
+  .settings {
+    @apply @container bg-transparent;
+  }
+  .settings .wb-header {
+    @apply w-[232px] border-none bg-transparent @max-[580px]:w-[86px];
+  }
+  .settings .wb-title {
+    @apply invisible;
+  }
+  .settings .wb-control {
+    @apply gap-[9px] px-5 @max-[580px]:px-3;
+  }
+  .settings .wb-body {
+    @apply top-0! bg-transparent;
+  }
+}

@@ -465,3 +465,35 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
   await expect(pixelButton(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('link', { name: 'Scene study' })).toHaveCount(0)
 })
+
+test('laptop keeps the wallpaper and gallery when returning to the café', async ({
+  page,
+}, info) => {
+  await openCafe(page)
+  await page.getByRole('button', { name: 'Open laptop' }).click()
+  const focus = page.getByRole('button', { name: 'Look at laptop' })
+  await focus.click()
+  const desktop = page.frameLocator('#desktop')
+  await desktop.getByTitle('System Settings').click()
+  await desktop.getByRole('button', { name: 'Lazy Leo' }).click()
+  await desktop.locator('.settings .wb-close').click()
+  await desktop.getByText('Explore →').click()
+  await desktop.getByText('Steeport', { exact: true }).click()
+  await desktop.getByText('Floor plan', { exact: true }).click()
+  const preview = desktop.getByRole('dialog')
+  await expect(preview.getByRole('link')).toHaveAttribute(
+    'href',
+    journalUrl + '#01-floor-plan',
+  )
+  await page.keyboard.press('Escape')
+  await expect(preview).toBeHidden()
+  await expect(page.locator('#desktop')).toHaveJSProperty('inert', false)
+  await desktop.getByText('Back to café').click()
+  await focus.click()
+  await expect(desktop.locator('body')).toHaveCSS(
+    'background-image',
+    /leo\.svg/,
+  )
+  await expect(desktop.getByText('Floor plan', { exact: true })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('laptop-gallery.png') })
+})

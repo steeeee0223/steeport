@@ -1,11 +1,19 @@
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
 import { booksPlugin } from './scripts/books.mjs'
 
+const desktop = /\/src\/desktop\/.*\.tsx?$/
 export default defineConfig({
-  plugins: [booksPlugin(), tailwindcss()],
+  plugins: [
+    booksPlugin(),
+    react({ include: desktop }),
+    babel({ include: desktop, presets: [reactCompilerPreset()] }),
+    tailwindcss(),
+  ],
   build: {
     rolldownOptions: {
       input: [

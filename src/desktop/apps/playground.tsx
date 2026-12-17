@@ -7,20 +7,26 @@ import {
 } from '@notion-kit/table-view'
 import { TooltipProvider } from '@notion-kit/ui/primitives'
 import '@notion-kit/ui/style.css'
-import { createElement as h, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { projects, t } from './projects'
+import { t } from '../preferences'
+import { projects } from '../projects'
+import './playground.css'
 
-document.body.style.fontFamily = '"IBM Plex Mono",monospace'
 const key = 'mac.table.v1'
 const ongoing = t('Ongoing', '進行中')
-const projectSource: DatabaseState['dataSources'][number] = {
+type DataSource = DatabaseState['dataSources'][number]
+const projectTimestamp = Date.parse('2026-12-17T12:00:00+08:00')
+const defaultColumns: DataSource['properties'] = [
+  { id: 'title', name: t('Name', '名稱'), type: 'title', width: '175' },
+  { id: 'kind', name: t('Type', '類型'), type: 'text', width: '130' },
+]
+const projectSource: DataSource = {
   id: 'projects',
   name: t('Projects', '專案'),
   properties: [
-    { id: 'title', name: t('Name', '名稱'), type: 'title', width: '175' },
-    { id: 'kind', name: t('Type', '類型'), type: 'text', width: '130' },
+    ...defaultColumns,
     {
       id: 'status',
       name: t('Status', '狀態'),
@@ -55,8 +61,8 @@ const projectSource: DatabaseState['dataSources'][number] = {
       kind: { id: id + '-type', value: type },
       status: { id: id + '-status', value: ongoing },
     },
-    createdAt: Date.parse('2026-12-17T12:00:00+08:00'),
-    lastEditedAt: Date.parse('2026-12-17T12:00:00+08:00'),
+    createdAt: projectTimestamp,
+    lastEditedAt: projectTimestamp,
     lastEditedBy: { id: 'steve', name: 'Steve Yu' },
   })),
 }
@@ -80,6 +86,24 @@ function withProjects(state: DatabaseState): DatabaseState {
   }
 }
 
+function forkProjectViews(next: DatabaseState): DatabaseState {
+  const dataSources = [...next.dataSources]
+  const views = next.views.map((view) => {
+    if (view.id === 'projects' || view.dataSourceId !== 'projects') return view
+    const dataSourceId = 'copy-' + view.id
+    dataSources.push({
+      ...structuredClone(projectSource),
+      id: dataSourceId,
+    })
+    return {
+      ...view,
+      dataSourceId,
+      view: { ...view.view, locked: false },
+    }
+  })
+  return withProjects({ dataSources, views })
+}
+
 function loadDatabase(): DatabaseState {
   const raw = localStorage.getItem(key)
   const state: DatabaseState = raw
@@ -97,7 +121,7 @@ function loadDatabase(): DatabaseState {
           {
             id: 'items',
             name: t('Items', '項目'),
-            properties: projectSource.properties.slice(0, 2),
+            properties: [...defaultColumns],
             data: [],
           },
         ],
@@ -116,51 +140,30 @@ function Playground() {
       setFailed(true)
     }
   }, [database])
-  return h(
-    TooltipProvider,
-    null,
-    h(
-      'header',
-      { style: { padding: 'clamp(20px, 7vh, 52px) min(96px, 9vw) 20px' } },
-      h(
-        'h1',
-        { style: { fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 600 } },
-        t('Notion Kit Playground', 'Notion Kit 實驗室'),
-      ),
-      h(
-        'p',
-        { style: { marginTop: 6, fontSize: 14, color: '#686865' } },
-        t(
-          'Sort and filter my projects, or create a view of your own.',
-          '用排序和篩選探索我的專案，或新增自己的檢視。',
-        ),
-      ),
-    ),
-    failed && t('Could not save', '無法儲存'),
-    h(Database, {
-      database,
-      onDatabaseChange: (update) =>
-        setDatabase((old) => {
-          const next = update(old)?.next
-          if (!next) return old
-          const dataSources = [...next.dataSources]
-          const views = next.views.map((view) => {
-            if (view.id === 'projects' || view.dataSourceId !== 'projects')
-              return view
-            const dataSourceId = 'copy-' + view.id
-            dataSources.push({
-              ...structuredClone(projectSource),
-              id: dataSourceId,
-            })
-            return {
-              ...view,
-              dataSourceId,
-              view: { ...view.view, locked: false },
-            }
+  return (
+    <TooltipProvider>
+      <header className="px-[min(96px,9vw)] pt-[clamp(20px,7vh,52px)] pb-5">
+        <h1 className="text-[clamp(22px,3vw,32px)] font-semibold">
+          {t('Notion Kit Playground', 'Notion Kit 實驗室')}
+        </h1>
+        <p className="mt-1.5 text-sm text-[#686865]">
+          {t(
+            'Sort and filter my projects, or create a view of your own.',
+            '用排序和篩選探索我的專案，或新增自己的檢視。',
+          )}
+        </p>
+      </header>
+      {failed && t('Could not save', '無法儲存')}
+      <Database
+        database={database}
+        onDatabaseChange={(update) =>
+          setDatabase((old) => {
+            const next = update(old)?.next
+            return next ? forkProjectViews(next) : old
           })
-          return withProjects({ dataSources, views })
-        }),
-    }),
+        }
+      />
+    </TooltipProvider>
   )
 }
-createRoot(document.querySelector('main')!).render(h(Playground))
+createRoot(document.querySelector('main')!).render(<Playground />)

@@ -1,6 +1,9 @@
 ---
 title: 窗邊多了一台老電視
 date: 2026-11-12
+gallery:
+  title: Vintage TV
+  caption: Playing Tokyo 2026 on the wooden TV by the window.
 ---
 
 我把窗邊桌上的盆栽換成一台木殼電視。它平常靜音播片。走近選 **Watch film**，鏡頭就會移到螢幕前，店裡的音樂也會停下來，這時才聽得到影片的聲音。

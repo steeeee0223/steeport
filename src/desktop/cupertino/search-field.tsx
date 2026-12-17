@@ -10,7 +10,7 @@ import { cn } from './utils'
 // is the sidebar search field of System Settings. FilterField has the same
 // styles with a filter symbol, for narrowing a list in place.
 const searchFieldVariants = cva(
-  'group/search-field relative flex min-w-0 shrink-0 items-center gap-0.5 rounded-full text-mac-body text-mac-label has-[input:focus-visible]:mac-focus-ring has-[input:disabled]:opacity-50',
+  'group/search-field relative flex min-w-0 shrink-0 items-center gap-0.5 rounded-full text-mac-body text-mac-label has-[input:disabled]:opacity-50 has-[input:focus-visible]:mac-focus-ring',
   {
     variants: {
       variant: {

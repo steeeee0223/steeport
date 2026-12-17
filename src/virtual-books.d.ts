@@ -15,6 +15,15 @@ declare module 'virtual:books' {
     chapters: Chapter[]
   }
 
+  export const gallery: {
+    title: string
+    date: string
+    caption: string
+    src: string
+    url: string
+    english: { title: string; caption: string }
+  }[]
+
   const catalog: Partial<Record<import('./props').Book, BookContent>>
   export default catalog
 }

@@ -5,7 +5,6 @@ declare module 'winbox/src/js/winbox.js' {
       onfocus: () => void
       title: string
       header: number
-      html: string
       class: string[]
       width: number
       height: number
@@ -15,7 +14,7 @@ declare module 'winbox/src/js/winbox.js' {
       y: number
       minwidth: number
       minheight: number
-      onclose: () => void
+      onclose: (force?: boolean) => boolean
       onminimize: (this: WinBox) => void
     })
     body: HTMLElement
@@ -29,6 +28,6 @@ declare module 'winbox/src/js/winbox.js' {
     focus(): void
     hide(): void
     show(): void
-    close(): void
+    close(force?: boolean): void
   }
 }

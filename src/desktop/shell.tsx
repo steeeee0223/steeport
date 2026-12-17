@@ -1,5 +1,5 @@
 import { Coffee, LogOut, Wifi, WifiOff } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Dock, DockItem } from './cupertino/dock'
 import {
@@ -13,22 +13,10 @@ import {
   MenubarMenu,
   MenubarTrigger,
 } from './cupertino/menubar'
-import { t } from './projects'
+import { cn } from './cupertino/utils'
+import { switchLanguage, t } from './preferences'
+import { type AppId, type OpenApp, apps } from './registry'
 
-export const apps = [
-  { id: 'projects', name: t('Projects', '專案'), icon: './mac/Finder.png' },
-  { id: 'browser', name: t('Browser', '瀏覽器'), icon: './mac/Safari.png' },
-  { id: 'notes', name: t('Notes', '備忘錄'), icon: './mac/Notes.png' },
-  { id: 'play', name: t('Playground', '實驗室'), icon: './mac/Playground.svg' },
-  { id: 'tv', name: 'TV', icon: './mac/TV.svg' },
-  {
-    id: 'mines',
-    name: t('Minesweeper', '踩地雷'),
-    icon: './mac/Minesweeper.svg',
-  },
-  { id: 'launch', name: 'Launchpad', icon: './mac/Apps.png' },
-  { id: 'welcome', name: t('Welcome', '歡迎'), icon: './mac/Tips.png' },
-]
 const dockApps = apps.filter((app) => app.id !== 'welcome')
 
 interface BatteryManager extends EventTarget {
@@ -110,7 +98,7 @@ function DeviceStatus() {
     <>
       <MenubarMenu>
         <MenubarTrigger
-          className="gap-1 whitespace-nowrap px-1.5"
+          className="gap-1 px-1.5 whitespace-nowrap"
           aria-label={charge}
         >
           <svg
@@ -163,26 +151,26 @@ function DeviceStatus() {
   )
 }
 
+function currentTime() {
+  return new Date().toLocaleTimeString(t('en-US', 'zh-TW'), {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
 function Clock() {
-  const [now, setNow] = useState(() => new Date())
+  const [time, setTime] = useState(currentTime)
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 10000)
+    const timer = setInterval(() => setTime(currentTime()), 10000)
     return () => clearInterval(timer)
   }, [])
-  return (
-    <time className="hidden min-[740px]:block px-2">
-      {now.toLocaleTimeString(t('en-US', 'zh-TW'), {
-        hour: 'numeric',
-        minute: '2-digit',
-      })}
-    </time>
-  )
+  return <time className="hidden px-2 min-[740px]:block">{time}</time>
 }
 
 interface ShellProps {
-  active?: string
-  running: string[]
-  open: (id: string) => void
+  active?: AppId
+  running: readonly AppId[]
+  open: OpenApp
   close: () => void
   minimize: () => void
   zoom: () => void
@@ -200,6 +188,11 @@ export function Shell({
   launch,
 }: ShellProps) {
   const app = apps.find((a) => a.id === active)
+  const launcher = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const button = launcher.current
+    if (launch) return () => button?.focus()
+  }, [launch])
   const [width, setWidth] = useState(innerWidth)
   useEffect(() => {
     const resize = () => setWidth(innerWidth)
@@ -209,7 +202,12 @@ export function Shell({
   const size = Math.min(44, Math.floor((width - 44) / dockApps.length))
   return (
     <>
-      <header>
+      <header
+        className={cn(
+          'relative z-10 bg-[#142c27a8] backdrop-blur-[18px] max-[540px]:[&_[data-slot=menubar-extra]]:px-1! max-[540px]:[&_[data-slot=menubar-trigger]]:px-1! max-[540px]:[&_button]:text-[11px]! max-[540px]:[&_button]:whitespace-nowrap',
+          launch && 'invisible',
+        )}
+      >
         <Menubar>
           <MenubarMenu>
             <MenubarTrigger aria-label="Steve">
@@ -280,12 +278,7 @@ export function Shell({
             </MenubarContent>
           </MenubarMenu>
           <MenubarExtras>
-            <MenubarExtra
-              onClick={() => {
-                localStorage.setItem('mac.lang', t('zh', 'en'))
-                location.reload()
-              }}
-            >
+            <MenubarExtra onClick={switchLanguage}>
               {t('繁中', 'English')}
             </MenubarExtra>
             <MenubarExtra
@@ -302,8 +295,9 @@ export function Shell({
           </MenubarExtras>
         </Menubar>
       </header>
-      <nav>
+      <nav className="fixed bottom-[5px] left-1/2 z-30 -translate-x-1/2">
         <Dock
+          className="group"
           size={size}
           magnification={
             width > 600 &&
@@ -315,13 +309,19 @@ export function Shell({
           {dockApps.map(({ id, name, icon }) => (
             <DockItem
               key={id}
+              ref={id === 'launch' ? launcher : undefined}
               label={name}
               title={name}
-              data-app={id}
+              onClick={() => open(id)}
               aria-expanded={id === 'launch' ? launch : undefined}
               running={running.includes(id)}
             >
-              <img alt="" draggable={false} src={icon} />
+              <img
+                className="pointer-events-none origin-bottom [transform:var(--dock-transform,translateX(0)_scale(1))] transition-transform duration-120 group-hover:duration-65"
+                alt=""
+                draggable={false}
+                src={icon}
+              />
             </DockItem>
           ))}
         </Dock>
