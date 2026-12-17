@@ -125,6 +125,27 @@ test('resizes while loading and animates a prop when motion is enabled', async (
   expect(moving).not.toEqual(before)
   expect(open).not.toEqual(moving)
   await expect(page.getByRole('button', { name: 'Close laptop' })).toBeVisible()
+  const display = page.locator('#desktop')
+  const documentHandle = await display.evaluateHandle(
+    (frame: HTMLIFrameElement) => frame.contentDocument,
+  )
+  await page
+    .getByRole('button', { name: 'Close laptop' })
+    .dispatchEvent('click')
+  await page.clock.runFor(35)
+  await expect(display).toBeVisible()
+  await page.clock.runFor(700)
+  await expect(display).toBeHidden()
+  await page.getByRole('button', { name: 'Open laptop' }).dispatchEvent('click')
+  await page.clock.runFor(735)
+  await expect(display).toBeVisible()
+  expect(
+    await display.evaluate(
+      (frame: HTMLIFrameElement, previous) =>
+        frame.contentDocument === previous,
+      documentHandle,
+    ),
+  ).toBe(true)
 })
 
 test.describe('pixel visitor animation', () => {

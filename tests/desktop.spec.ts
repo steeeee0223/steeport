@@ -5,7 +5,22 @@ test('desktop apps', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('welcome.png') })
   await page.getByText('Explore →').click({ timeout: 5000 })
   await page.getByText('Parkour Videos').click()
-  await expect(page.locator('video')).toHaveCount(2)
+  await expect(page.locator('video')).toHaveCount(0)
+  await page.getByRole('button', { name: /Tokyo 2026/ }).click()
+  await expect(page.locator('dialog video')).toHaveAttribute(
+    'src',
+    './films/tokyo-2026.mp4',
+  )
+  await page.getByRole('button', { name: 'Close player' }).click()
+  await expect(page.locator('video')).toHaveCount(0)
+  await page.getByLabel('List view').click()
+  await page.getByRole('button', { name: /0523/ }).click()
+  await expect(page.locator('dialog video')).toHaveAttribute(
+    'src',
+    './films/film-0523.mp4',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.locator('video')).toHaveCount(0)
   await page.getByRole('button', { name: 'Minesweeper' }).click()
   await page.locator('.mines .wb-min').click()
   await expect(page.locator('.mines .wb-body')).toBeHidden()
@@ -134,6 +149,9 @@ test('Cupertino menus control windows and Dock restores minimized apps', async (
   await menu.getByText('Window').click()
   await page.getByRole('menuitem', { name: 'Zoom' }).click()
   await expect(page.locator('.notes')).toHaveClass(/\bmax\b/)
+  await expect
+    .poll(async () => (await page.locator('.notes').boundingBox())?.y)
+    .toBe(await menu.evaluate((el) => el.getBoundingClientRect().bottom))
   await dock.getByTitle('Launchpad').click()
   await expect(page.getByRole('searchbox')).toBeFocused()
   await page.mouse.move(10, 10)
@@ -204,7 +222,7 @@ test('menu bar reflects network and battery changes', async ({
   await page.goto('/desktop.html')
   const bar = page.getByRole('menubar')
   await expect(bar.getByLabel('Network connected')).toBeVisible()
-  await expect(bar.getByText('Charging', { exact: true })).toBeVisible()
+  await expect(bar.getByLabel('Charging · 82%', { exact: true })).toBeVisible()
   await bar.getByLabel('Charging · 82%').click()
   await expect(page.getByText('Charging · 82%')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -213,7 +231,9 @@ test('menu bar reflects network and battery changes', async ({
   await page.evaluate(() => {
     window.dispatchEvent(new Event('unplug'))
   })
-  await expect(bar.getByText('Not charging', { exact: true })).toBeVisible()
+  await expect(
+    bar.getByLabel('Not charging · 82%', { exact: true }),
+  ).toBeVisible()
   await context.setOffline(true)
   await expect(bar.getByLabel('Offline')).toBeVisible()
   await context.setOffline(false)
@@ -270,4 +290,37 @@ test('duplicating Projects keeps edits separate after reload', async ({
   await expect(original).toBeDisabled()
   await tabs.nth(1).click()
   await expect(edited).toBeEnabled()
+})
+
+test('chording a number opens only unflagged neighbors once the count matches', async ({
+  page,
+}) => {
+  await page.goto('/desktop.html')
+  await page.getByTitle('Minesweeper').click()
+  const cells = page.locator('.mines .wb-body>div button')
+  await cells.first().evaluate((cell) => {
+    const random = Math.random
+    const bombs = [1, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+    Math.random = () => (bombs.shift()! + 0.5) / 81
+    try {
+      ;(cell as HTMLButtonElement).click()
+    } finally {
+      Math.random = random
+    }
+  })
+  await expect(cells.first()).toHaveText('1')
+  async function chord() {
+    await cells.first().hover()
+    await page.mouse.down({ button: 'left' })
+    await page.mouse.down({ button: 'right' })
+    await page.mouse.up({ button: 'right' })
+    await page.mouse.up({ button: 'left' })
+  }
+  await chord()
+  await expect(page.locator('.mines .revealed')).toHaveCount(1)
+  await cells.nth(1).click({ button: 'right' })
+  await chord()
+  await expect(cells.nth(1)).toHaveText('🚩')
+  for (const index of [9, 10])
+    await expect(cells.nth(index)).toHaveClass('revealed')
 })

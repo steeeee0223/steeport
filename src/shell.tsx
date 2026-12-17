@@ -1,14 +1,4 @@
-import {
-  Battery,
-  BatteryCharging,
-  BatteryFull,
-  BatteryLow,
-  BatteryMedium,
-  Coffee,
-  LogOut,
-  Wifi,
-  WifiOff,
-} from 'lucide-react'
+import { Coffee, LogOut, Wifi, WifiOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Dock, DockItem } from './cupertino/dock'
@@ -26,14 +16,18 @@ import {
 import { t } from './projects'
 
 export const apps = [
-  { id: 'projects', name: t('Projects', '專案'), icon: 'Finder' },
-  { id: 'browser', name: t('Browser', '瀏覽器'), icon: 'Safari' },
-  { id: 'notes', name: t('Notes', '備忘錄'), icon: 'Notes' },
-  { id: 'play', name: t('Playground', '實驗室'), icon: 'Grapher' },
-  { id: 'tv', name: 'TV', icon: 'TV' },
-  { id: 'mines', name: t('Minesweeper', '踩地雷'), icon: 'Games' },
-  { id: 'launch', name: 'Launchpad', icon: 'Apps' },
-  { id: 'welcome', name: t('Welcome', '歡迎'), icon: 'Tips' },
+  { id: 'projects', name: t('Projects', '專案'), icon: './mac/Finder.png' },
+  { id: 'browser', name: t('Browser', '瀏覽器'), icon: './mac/Safari.png' },
+  { id: 'notes', name: t('Notes', '備忘錄'), icon: './mac/Notes.png' },
+  { id: 'play', name: t('Playground', '實驗室'), icon: './mac/Playground.svg' },
+  { id: 'tv', name: 'TV', icon: './mac/TV.svg' },
+  {
+    id: 'mines',
+    name: t('Minesweeper', '踩地雷'),
+    icon: './mac/Minesweeper.svg',
+  },
+  { id: 'launch', name: 'Launchpad', icon: './mac/Apps.png' },
+  { id: 'welcome', name: t('Welcome', '歡迎'), icon: './mac/Tips.png' },
 ]
 const dockApps = apps.filter((app) => app.id !== 'welcome')
 
@@ -44,27 +38,14 @@ interface BatteryManager extends EventTarget {
 
 interface Power {
   charging: boolean
-  percent: number
+  percent?: number
 }
 
-function batteryDisplay(power?: Power) {
-  if (!power)
-    return {
-      status: t('Battery status unavailable', '無法取得電池狀態'),
-      icon: Battery,
-    }
-  if (power.charging) {
-    if (power.percent === 100)
-      return { status: t('Fully charged', '已充飽電'), icon: BatteryFull }
-    return { status: t('Charging', '充電中'), icon: BatteryCharging }
-  }
-  const icon =
-    power.percent <= 20
-      ? BatteryLow
-      : power.percent < 70
-        ? BatteryMedium
-        : BatteryFull
-  return { status: t('Not charging', '未充電'), icon }
+function batteryStatus(power?: Power) {
+  if (!power) return t('Battery status unavailable', '無法取得電池狀態')
+  if (!power.charging) return t('Not charging', '未充電')
+  if (power.percent === 100) return t('Fully charged', '已充飽電')
+  return t('Charging', '充電中')
 }
 
 function DeviceStatus() {
@@ -76,6 +57,28 @@ function DeviceStatus() {
     const updateNetwork = () => setOnline(navigator.onLine)
     window.addEventListener('online', updateNetwork, { signal })
     window.addEventListener('offline', updateNetwork, { signal })
+    if (window !== parent) {
+      window.addEventListener(
+        'message',
+        (event: MessageEvent<unknown>) => {
+          if (
+            event.origin !== location.origin ||
+            event.source !== parent ||
+            typeof event.data !== 'object' ||
+            event.data === null ||
+            !('type' in event.data) ||
+            event.data.type !== 'cafe-power' ||
+            !('pluggedIn' in event.data) ||
+            typeof event.data.pluggedIn !== 'boolean'
+          )
+            return
+          setPower({ charging: event.data.pluggedIn })
+        },
+        { signal },
+      )
+      parent.postMessage('desktop-ready', location.origin)
+      return () => controller.abort()
+    }
     const device = navigator as Navigator & {
       getBattery?: () => Promise<BatteryManager>
     }
@@ -100,8 +103,9 @@ function DeviceStatus() {
   const network = online
     ? t('Network connected', '網路已連線')
     : t('Offline', '網路已離線')
-  const { status, icon: PowerIcon } = batteryDisplay(power)
-  const charge = power ? status + ' · ' + power.percent + '%' : status
+  const status = batteryStatus(power)
+  const charge =
+    power?.percent !== undefined ? status + ' · ' + power.percent + '%' : status
   return (
     <>
       <MenubarMenu>
@@ -109,10 +113,39 @@ function DeviceStatus() {
           className="gap-1 whitespace-nowrap px-1.5"
           aria-label={charge}
         >
-          <PowerIcon className="size-5" aria-hidden />
-          <span className="text-xs" aria-live="polite">
-            {power ? status : t('Unknown', '狀態未知')}
-          </span>
+          <svg
+            aria-hidden
+            className="size-auto"
+            width="26"
+            height="13"
+            viewBox="0 0 26 13"
+            fill="currentColor"
+          >
+            <rect
+              x=".5"
+              y="1"
+              width="22"
+              height="11"
+              rx="2.6"
+              fill="none"
+              stroke="currentColor"
+              opacity=".5"
+            />
+            <path d="M24 4.4a2.4 2.4 0 0 1 0 4.2Z" opacity=".6" />
+            {power?.charging ? (
+              <path d="M13.8 1.5 7 7h4l-1.6 4.5 6.8-6h-4Z" />
+            ) : (
+              power && (
+                <rect
+                  x="2"
+                  y="2.5"
+                  width={(19 * (power.percent ?? 35)) / 100}
+                  height="8"
+                  rx="1.4"
+                />
+              )
+            )}
+          </svg>
         </MenubarTrigger>
         <MenubarContent align="end">
           <MenubarLabel>{charge}</MenubarLabel>
@@ -217,7 +250,7 @@ export function Shell({
               <MenubarGroup>
                 {apps.map((a) => (
                   <MenubarItem key={a.id} onClick={() => open(a.id)}>
-                    <img width="18" alt="" src={'./mac/' + a.icon + '.png'} />
+                    <img width="18" alt="" src={a.icon} />
                     {a.name}
                   </MenubarItem>
                 ))}
@@ -288,7 +321,7 @@ export function Shell({
               aria-expanded={id === 'launch' ? launch : undefined}
               running={running.includes(id)}
             >
-              <img alt="" draggable={false} src={'./mac/' + icon + '.png'} />
+              <img alt="" draggable={false} src={icon} />
             </DockItem>
           ))}
         </Dock>

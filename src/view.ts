@@ -916,11 +916,12 @@ export async function loadView(
       (!retro && propsMoving)
     shadowPose = nextShadowPose
     renderer.render(scene, activeCamera)
+    screen.setPower(cafe.props.pluggedIn)
     screen.project(
       activeCamera,
       width,
       height,
-      cafe.props.laptopOpen,
+      hinge.rotation.x !== 0,
       !!targetLaptop,
     )
 

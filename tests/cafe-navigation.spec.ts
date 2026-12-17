@@ -17,8 +17,6 @@ import {
 test.use({ reducedMotion: 'reduce' })
 
 async function waitForLaptopDisplay(page: Page) {
-  // Keep Chrome's raster scale stable as the projected screen changes size.
-  await page.addStyleTag({ content: '#desktop {will-change:transform}' })
   const desktop = page.frameLocator('#desktop')
   await expect(desktop.locator('.welcome')).toBeVisible()
   await desktop.locator('body').evaluate(async () => {

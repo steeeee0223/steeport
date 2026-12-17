@@ -57,12 +57,7 @@ flushSync(() =>
           .filter((a) => a.id !== 'launch')
           .map(({ id, name, icon }) => (
             <button key={id} data-app={id}>
-              <img
-                className="tile"
-                alt=""
-                draggable={false}
-                src={'./mac/' + icon + '.png'}
-              />
+              <img className="tile" alt="" draggable={false} src={icon} />
               {name}
             </button>
           ))}
@@ -157,10 +152,10 @@ function openApp(id: string) {
     class: ['no-full', id],
     width: Math.min(innerWidth - 12, preferred.width),
     height,
-    top: 34,
+    top: 30,
     bottom,
     x: 'center',
-    y: Math.max(36, (innerHeight - bottom + 34 - height) / 2),
+    y: Math.max(36, (innerHeight - bottom + 30 - height) / 2),
     minwidth: 260,
     minheight: 150,
     onclose() {

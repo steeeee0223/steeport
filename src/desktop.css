@@ -70,6 +70,9 @@ nav {
   overflow: hidden;
   box-shadow: var(--mac-shadow-window-inactive);
 }
+.winbox.max {
+  border-radius: 0;
+}
 .winbox.focus {
   box-shadow: var(--mac-shadow-window);
 }

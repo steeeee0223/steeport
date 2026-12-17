@@ -115,7 +115,8 @@
   transform: rotate(-7deg);
   background: white;
 }
-.films img {
+.films img,
+.film-file img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -152,13 +153,133 @@
 .finder-status svg {
   width: 14px;
 }
-.finder article {
-  padding: 18px 24px;
-  line-height: 1.75;
+.film-file {
+  position: relative;
+  background: #202b30;
 }
-.finder article footer button {
+.film-play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #0009;
+  color: white;
+}
+.film-player {
+  width: min(720px, 90vw);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #17191b;
+  color: white;
+  box-shadow: 0 18px 60px #0008;
+}
+.film-player::backdrop {
+  background: #10182099;
+}
+.film-player-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 8px 16px;
+}
+.film-player-title button {
+  color: white;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  padding: 5px;
+}
+.finder .film-player-title button:hover {
+  background: #ffffff30;
+}
+.film-player video {
+  display: block;
+  max-height: min(65vh, 600px);
+}
+.finder .project-story {
+  padding: clamp(24px, 5%, 42px);
+  line-height: 1.8;
+}
+.story-heading {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e9ebee;
+}
+.story-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: #eff3f8;
+}
+.story-icon img {
+  width: 42px;
+}
+.story-label {
+  color: #798494;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.project-story h1 {
+  margin: 4px 0;
+  font-size: 28px;
+}
+.project-story .story-subtitle {
+  margin: 0;
+  color: #6e7784;
+  font-size: 12px;
+}
+.story-body {
+  max-width: 620px;
+}
+.story-body p {
+  margin: 20px 0;
+  color: #414b57;
+}
+.finder .story-body footer {
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 26px;
+}
+.finder .story-body footer button,
+.finder .story-body footer a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 12px;
+}
+.finder .story-body footer button:first-child {
   background: #1676de;
   color: white;
+}
+.finder .story-body footer button:nth-child(2),
+.finder .story-body footer a {
+  background: #edf1f6;
+  color: #344253;
+}
+@container (max-width: 400px) {
+  .story-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .story-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .story-icon img {
+    width: 30px;
+  }
 }
 @container (max-width: 575px) {
   .finder {

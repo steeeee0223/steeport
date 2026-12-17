@@ -75,11 +75,15 @@ test('handles the window props by direct click, keyboard and toolbar', async ({
   await expect(page.getByRole('button', { name: 'Close laptop' })).toBeVisible()
   await page.getByRole('button', { name: 'Look at laptop' }).click()
   await expect(page.locator('#desktop')).not.toHaveAttribute('inert', '')
+  const desktop = page.frameLocator('#desktop')
+  await desktop.getByTitle('Notes').click()
+  await expect(desktop.getByText('Ongoing projects')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Close laptop' }).click()
   await expect(page.getByRole('button', { name: 'Open laptop' })).toBeVisible()
   await page.keyboard.press('KeyF')
   await expect(page.getByRole('button', { name: 'Close laptop' })).toBeVisible()
+  await expect(desktop.getByText('Ongoing projects')).toBeVisible()
   const charger = page.getByRole('button', { name: 'Plug in charger' })
   const chargerKey = await charger.getAttribute('aria-keyshortcuts')
   expect(chargerKey).toMatch(/^[1-9]$/)
@@ -397,6 +401,7 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
   await page.setViewportSize({ width: 1440, height: 940 })
   await openCafe(page)
   await pauseAmbientFilm(page)
+  await page.getByRole('button', { name: 'Plug in charger' }).click()
   expect(await view(page).boundingBox()).toMatchObject({
     x: 0,
     y: 0,
@@ -408,6 +413,9 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
   await view(page).click({ position: { x: 690, y: 484 } })
   await expect(page.locator('#desktop')).not.toHaveAttribute('inert', '')
   const desktop = page.frameLocator('#desktop')
+  await expect(
+    desktop.getByRole('menubar').getByLabel('Charging', { exact: true }),
+  ).toBeVisible()
   await desktop.getByRole('checkbox').check()
   const display = page.locator('#desktop')
   const original = await desktop.locator('.welcome').boundingBox()
@@ -441,12 +449,16 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
   ).toBeVisible({ timeout: 20000 })
   await desktop.getByText('Back to café').click()
   await expect(page.getByRole('button', { name: 'Close laptop' })).toBeVisible()
+  await page.getByRole('button', { name: 'Unplug charger' }).click()
   await expect(display).toHaveJSProperty('inert', true)
   await switchView(page, true)
   await page.getByRole('button', { name: 'Look at laptop' }).click()
+  await expect(
+    desktop.getByRole('menubar').getByLabel('Not charging', { exact: true }),
+  ).toBeVisible()
   await expect(display).toHaveJSProperty('inert', false)
   await expect(
-    desktop.getByText('Parkour Videos', { exact: true }),
+    desktop.frameLocator('iframe').getByText('Parkour Videos').first(),
   ).toBeVisible()
   await page.mouse.click(40, 430)
   await expect(display).toHaveJSProperty('inert', true)

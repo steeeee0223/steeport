@@ -17,6 +17,9 @@ export const projects = [
     id: 'films',
     name: 'Parkour Videos',
     type: t('Film', '影片'),
-    summary: 'Tokyo 2026  ·  0523',
+    summary: t(
+      'Short films from my parkour sessions and travels.',
+      '用短片記錄跑酷練習與旅途中的街景。',
+    ),
   },
 ]

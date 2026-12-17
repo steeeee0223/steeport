@@ -33,7 +33,11 @@ export function mines(root: HTMLElement) {
     const cells = Array.from({ length: w * h }, (_, i) => {
       const cell = document.createElement('button')
       cell.ariaLabel = `${(i % w) + 1}, ${Math.floor(i / w) + 1}`
+      cell.onmousedown = (event) => {
+        if (event.buttons === 3) chord(i)
+      }
       cell.onclick = () => {
+        if (seen.has(i)) return chord(i)
         if (flag.ariaPressed === 'true') mark(i)
         else reveal(i)
       }
@@ -44,6 +48,25 @@ export function mines(root: HTMLElement) {
       board.append(cell)
       return cell
     })
+    function neighbors(i: number) {
+      return [
+        i - w - 1,
+        i - w,
+        i - w + 1,
+        i - 1,
+        i + 1,
+        i + w - 1,
+        i + w,
+        i + w + 1,
+      ].filter((j) => cells[j] && Math.abs((j % w) - (i % w)) <= 1)
+    }
+    function chord(i: number) {
+      if (over || !seen.has(i)) return
+      const number = Number(cells[i]!.textContent)
+      const near = neighbors(i)
+      if (number && near.filter((j) => flags.has(j)).length === number)
+        near.forEach(reveal)
+    }
     function mark(i: number) {
       if (over || seen.has(i)) return
       if (!flags.delete(i)) flags.add(i)
@@ -77,18 +100,13 @@ export function mines(root: HTMLElement) {
           cells[b]!.textContent = bombs.has(i) ? '💣' : '🚩'
         if (bombs.has(i)) return
       }
-      const near = [
-        i - w - 1,
-        i - w,
-        i - w + 1,
-        i - 1,
-        i + 1,
-        i + w - 1,
-        i + w,
-        i + w + 1,
-      ].filter((j) => cells[j] && Math.abs((j % w) - (i % w)) <= 1)
+      const near = neighbors(i)
       const total = near.filter((j) => bombs.has(j)).length
       if (total) {
+        cell.title = t(
+          'Click or press both mouse buttons to open neighbors when flags match',
+          '旗數符合時，點一下或同時按左右鍵即可翻開周圍未插旗的格子',
+        )
         cell.textContent = String(total)
         cell.style.color = [
           '',

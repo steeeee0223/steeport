@@ -11,6 +11,9 @@ export function laptopScreen(viewport: HTMLElement) {
   // Write transparent pixels only where the display passes the scene depth test.
   // The live document sits behind WebGL, including videos and cross-origin frames.
   const material = new MeshBasicMaterial({
+    color: 0x000000,
+    fog: false,
+    toneMapped: false,
     transparent: true,
     opacity: 0,
     blending: NoBlending,
@@ -21,36 +24,14 @@ export function laptopScreen(viewport: HTMLElement) {
   const frame = document.createElement('iframe')
   frame.id = 'desktop'
   frame.title = 'MacBook'
-  frame.hidden = true
+  frame.src = './desktop.html'
+  frame.style.visibility = 'hidden'
   frame.inert = true
-  viewport.prepend(frame)
   const transform = new Matrix4()
   const pixels = new Matrix4()
   const local = new Matrix4()
   const { width: w, height: h } = mesh.geometry.parameters
-  let lastTransform: Matrix4 | undefined
-  function project(
-    camera: Camera,
-    width: number,
-    height: number,
-    open: boolean,
-    focused: boolean,
-  ) {
-    if (!open) {
-      if (!frame.hidden) {
-        frame.hidden = true
-        frame.removeAttribute('src')
-      }
-      return
-    }
-    if (frame.hidden) {
-      frame.src = './desktop.html'
-      frame.hidden = false
-    }
-    if (frame.inert === focused) {
-      frame.inert = !focused
-      if (!focused) frame.src = './desktop.html'
-    }
+  function resize(width: number, height: number) {
     const cols = Math.min(
       1200,
       Math.max(660, Math.round(Math.min(width, (height * w) / h) * 0.85)),
@@ -60,11 +41,56 @@ export function laptopScreen(viewport: HTMLElement) {
       frame.width = String(cols)
       frame.height = String(rows)
     }
+    // Extend the HTML slightly beneath the bezel so texture filtering at
+    // the WebGL cutout never samples the background of the café.
+    const bleed = 1.008
     // Map the iframe's top-left pixel origin to the plane's centered Y-up coordinates.
-    local.makeScale(w / cols, -h / rows, 1).setPosition(-w / 2, h / 2, 0)
+    local
+      .makeScale((w * bleed) / cols, (-h * bleed) / rows, 1)
+      .setPosition(-w / 2, h / 2, 0)
     pixels
       .makeScale(width / 2, -height / 2, 1)
       .setPosition(width / 2, height / 2, 0)
+  }
+  resize(viewport.clientWidth, viewport.clientHeight)
+  viewport.prepend(frame)
+  let pluggedIn = false
+  const sendPower = () =>
+    frame.contentWindow?.postMessage(
+      { type: 'cafe-power', pluggedIn },
+      location.origin,
+    )
+  const onMessage = (event: MessageEvent<unknown>) => {
+    if (
+      event.origin === location.origin &&
+      event.source === frame.contentWindow &&
+      event.data === 'desktop-ready'
+    )
+      sendPower()
+  }
+  window.addEventListener('message', onMessage)
+  frame.addEventListener('load', sendPower)
+  let lastTransform: Matrix4 | undefined
+  function project(
+    camera: Camera,
+    width: number,
+    height: number,
+    lidVisible: boolean,
+    focused: boolean,
+  ) {
+    if (frame.inert === focused) {
+      frame.inert = !focused
+      if (!focused) {
+        frame.contentDocument
+          ?.querySelectorAll<HTMLMediaElement>('video,audio')
+          .forEach((media) => media.pause())
+      }
+    }
+    const visibility = lidVisible ? 'visible' : 'hidden'
+    if (frame.style.visibility !== visibility)
+      frame.style.visibility = visibility
+    if (!lidVisible) return
+    resize(width, height)
     transform
       .copy(pixels)
       .multiply(camera.projectionMatrix)
@@ -83,8 +109,14 @@ export function laptopScreen(viewport: HTMLElement) {
   return {
     mesh,
     frame,
+    setPower(value: boolean) {
+      if (pluggedIn === value) return
+      pluggedIn = value
+      sendPower()
+    },
     project,
     dispose() {
+      window.removeEventListener('message', onMessage)
       frame.remove()
       mesh.geometry.dispose()
       material.dispose()
