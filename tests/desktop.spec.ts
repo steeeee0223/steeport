@@ -168,7 +168,7 @@ test('Dock magnifies artwork without shifting click targets', async ({
   const dock = page.getByRole('toolbar', { name: 'Dock' })
   const icons = dock.locator('img')
   const targets = dock.getByRole('button')
-  await expect(targets).toHaveCount(8)
+  await expect(targets).toHaveCount(10)
   const bounds = await dock.boundingBox()
   if (!bounds) throw new Error('Dock missing')
   const targetBounds = () =>
@@ -330,7 +330,7 @@ test('System Settings applies wallpaper immediately and shares the menu language
   page,
 }, info) => {
   await page.goto('/desktop.html')
-  const desktop = page.locator('body')
+  const desktop = page.locator('[data-wallpaper]')
   await expect(desktop).toHaveCSS('background-image', /coffee\.svg/)
   await page.locator('.welcome .wb-close').click()
   await page.screenshot({ path: info.outputPath('coffee.png') })

@@ -490,7 +490,7 @@ test('laptop keeps the wallpaper and gallery when returning to the café', async
   await expect(page.locator('#desktop')).toHaveJSProperty('inert', false)
   await desktop.getByText('Back to café').click()
   await focus.click()
-  await expect(desktop.locator('body')).toHaveCSS(
+  await expect(desktop.locator('[data-wallpaper]')).toHaveCSS(
     'background-image',
     /leo\.svg/,
   )

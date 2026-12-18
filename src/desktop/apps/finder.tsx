@@ -15,13 +15,8 @@ import { gallery } from 'virtual:books'
 
 import { cn } from '../cupertino/utils'
 import { language, strings } from '../preferences'
-import { github, projects } from '../projects'
+import { films, github, projects } from '../projects'
 import { type OpenApp } from '../registry'
-
-const films = [
-  { file: 'tokyo-2026', name: 'Tokyo 2026' },
-  { file: 'film-0523', name: '0523' },
-]
 
 const photos = gallery.map((item) => ({
   ...item,

@@ -1,12 +1,6 @@
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
-import {
-  type ReactElement,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactElement, lazy, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { Browser } from './apps/browser'
@@ -21,6 +15,9 @@ import { saveWallpaper, savedWallpaper, shouldSkipWelcome } from './preferences'
 import { type AppId, type WindowId } from './registry'
 import { Shell } from './shell'
 import { AppWindow, type Windows } from './window'
+
+const Calendar = lazy(() => import('./apps/calendar'))
+const Maps = lazy(() => import('./apps/maps'))
 
 function exit() {
   if (parent === window) location.assign('./')
@@ -38,9 +35,6 @@ function Desktop() {
   const [launch, setLaunch] = useState(false)
   const [wallpaper, setWallpaper] = useState(savedWallpaper)
 
-  useLayoutEffect(() => {
-    document.body.dataset.wallpaper = wallpaper.id
-  }, [wallpaper])
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented) return
@@ -85,6 +79,10 @@ function Desktop() {
         )
       case 'notes':
         return <Notes open={open} />
+      case 'calendar':
+        return <Calendar />
+      case 'maps':
+        return <Maps />
       case 'tv':
         return <TV open={open} hidden={launch} />
       case 'mines':
@@ -120,7 +118,10 @@ function Desktop() {
     return active && windows.current.get(active)
   }
   return (
-    <>
+    <div
+      data-wallpaper={wallpaper.id}
+      className="h-dvh bg-cover bg-center bg-no-repeat data-[wallpaper=coffee]:bg-[url('/mac/coffee.svg')] data-[wallpaper=leo]:bg-[url('/mac/leo.svg')] portrait:data-[wallpaper=coffee]:bg-[position:24%_center]"
+    >
       <Shell
         active={active}
         running={running}
@@ -151,7 +152,7 @@ function Desktop() {
         </AppWindow>
       ))}
       {launch && <Launchpad open={open} close={() => setLaunch(false)} />}
-    </>
+    </div>
   )
 }
 

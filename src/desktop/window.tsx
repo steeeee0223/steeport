@@ -1,6 +1,7 @@
 import {
   type ReactNode,
   type RefObject,
+  Suspense,
   useEffectEvent,
   useLayoutEffect,
   useState,
@@ -8,10 +9,13 @@ import {
 import { createPortal } from 'react-dom'
 import WinBox from 'winbox/src/js/winbox.js'
 
+import { strings } from './preferences'
 import { type WindowId, apps } from './registry'
 
 const sizes: Partial<Record<WindowId, [number, number]>> = {
   browser: [990, 666],
+  calendar: [760, 452],
+  maps: [800, 480],
   play: [1140, 666],
   settings: [740, 562],
   welcome: [516, 360],
@@ -36,14 +40,15 @@ export function AppWindow({
   close,
   children,
 }: Props) {
+  const app = apps.find((a) => a.id === id)
   const [body, setBody] = useState<HTMLElement>()
   const onFocus = useEffectEvent(focus)
   const onClose = useEffectEvent(close)
   useLayoutEffect(() => {
-    const app = apps.find((a) => a.id === id)
     if (!app || !host.current) return
     const [width, preferredHeight] = sizes[id] ?? [680, 490]
-    const height = Math.min(innerHeight - 100, preferredHeight)
+    const stacked = (id === 'calendar' || id === 'maps') && innerWidth < 632
+    const height = Math.min(innerHeight - 100, stacked ? 680 : preferredHeight)
     const registry = windows.current
     const box = new WinBox({
       root: host.current,
@@ -79,6 +84,13 @@ export function AppWindow({
       registry.delete(id)
       box.close(true)
     }
-  }, [id, host, windows])
-  return body && createPortal(children, body)
+  }, [app, id, host, windows])
+
+  if (!app || !body) return null
+  const loading = (
+    <p role="status" className="p-4">
+      {strings.loading(app.name)}
+    </p>
+  )
+  return createPortal(<Suspense fallback={loading}>{children}</Suspense>, body)
 }

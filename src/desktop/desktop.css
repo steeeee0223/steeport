@@ -1,5 +1,7 @@
 @layer theme, base, vendor, components, utilities;
 @import 'tailwindcss' source(none);
+@import '@notion-kit/ui/style.css' layer(vendor);
+@import '@notion-kit/map/style.css' layer(vendor);
 @import 'winbox/dist/css/winbox.min.css' layer(vendor);
 @import 'tw-animate-css';
 @import './cupertino/macos.css';
@@ -67,7 +69,9 @@
   .mines .wb-body {
     @apply bg-[#c0c0c0] [--cell:clamp(23px,5vw,29px)];
   }
-  .projects .wb-body {
+  .projects .wb-body,
+  .calendar .wb-body,
+  .maps .wb-body {
     @apply @container;
   }
   .settings {
@@ -84,5 +88,12 @@
   }
   .settings .wb-body {
     @apply top-0! bg-transparent;
+  }
+}
+
+@layer utilities {
+  /* Notion Kit's built-in loading overlay has no slot for pointer handling. */
+  .maps [data-slot='map-loader'] {
+    @apply pointer-events-none;
   }
 }

@@ -6,7 +6,10 @@ import * as React from 'react'
 
 import { cn } from './utils'
 
-const DockLift = React.createContext(0)
+const DockContext = React.createContext<{
+  lift: number
+  register: React.RefCallback<HTMLDivElement>
+} | null>(null)
 
 // The macOS Dock: a Liquid Glass shelf of app icons along the bottom of the
 // screen. `size` is the size of a tile, as set in Desktop & Dock settings;
@@ -31,6 +34,15 @@ function Dock({
   revealed?: boolean
 }) {
   const element = React.useRef<HTMLDivElement | null>(null)
+  const items = React.useRef(new Map<HTMLDivElement, number | null>())
+  const register = React.useCallback((item: HTMLDivElement | null) => {
+    if (!item) return
+    const tiles = items.current
+    tiles.set(item, null)
+    return () => {
+      tiles.delete(item)
+    }
+  }, [])
   const [nearEdge, setNearEdge] = React.useState(false)
   const lift = Math.max(0, (magnification ?? size) - size)
   const shown = !autoHide || revealed || nearEdge
@@ -64,19 +76,23 @@ function Dock({
   React.useEffect(() => {
     const node = element.current
     if (!node || !magnification || magnification <= size) return
-    const tiles = Array.from(
-      node.querySelectorAll<HTMLElement>('[data-slot="dock-item"]'),
-    )
+    const tiles = items.current
     let frame = 0
     let pointer = 0
-    let centers: number[] = []
     const extra = magnification - size
     const growth = extra / size
 
     function paint() {
       frame = 0
-      tiles.forEach((tile, index) => {
-        const distance = ((centers[index] ?? pointer) - pointer) / size
+      // Read centers before writing transforms. Pointer motion stays outside React state.
+      for (const [tile, center] of tiles) {
+        if (center !== null) continue
+        const rect = tile.getBoundingClientRect()
+        tiles.set(tile, rect.left + rect.width / 2)
+      }
+      for (const [tile, center] of tiles) {
+        if (center === null) continue
+        const distance = (center - pointer) / size
         const angle = Math.max(-1, Math.min(1, distance / 2.25)) * Math.PI
         const amount = (1 + Math.cos(angle)) / 2
         const offset = Math.sin(angle) * extra * 0.32
@@ -84,24 +100,20 @@ function Dock({
           '--dock-transform',
           `translateX(${offset}px) scale(${1 + growth * amount})`,
         )
-      })
+      }
     }
     function move(event: PointerEvent) {
       if (event.pointerType === 'touch') return
-      if (!centers.length) {
-        centers = tiles.map((tile) => {
-          const rect = tile.getBoundingClientRect()
-          return rect.left + rect.width / 2
-        })
-      }
       pointer = event.clientX
       if (!frame) frame = requestAnimationFrame(paint)
     }
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
-      centers = []
-      for (const tile of tiles) tile.style.removeProperty('--dock-transform')
+      for (const tile of tiles.keys()) {
+        tiles.set(tile, null)
+        tile.style.removeProperty('--dock-transform')
+      }
     }
     node.addEventListener('pointermove', move)
     node.addEventListener('pointerleave', reset)
@@ -141,7 +153,7 @@ function Dock({
         }
         {...props}
       >
-        <DockLift value={lift}>{children}</DockLift>
+        <DockContext value={{ lift, register }}>{children}</DockContext>
       </div>
     </TooltipPrimitive.Provider>
   )
@@ -166,7 +178,7 @@ function DockItem({
   running?: boolean
   badge?: React.ReactNode
 }) {
-  const lift = React.useContext(DockLift)
+  const dock = React.useContext(DockContext)
   const button = (
     <button
       type="button"
@@ -178,6 +190,7 @@ function DockItem({
 
   return (
     <div
+      ref={dock?.register}
       data-slot="dock-item"
       data-running={running || undefined}
       className={cn(
@@ -204,7 +217,7 @@ function DockItem({
           <TooltipPrimitive.Portal>
             <TooltipPrimitive.Positioner
               side="top"
-              sideOffset={8 + lift}
+              sideOffset={8 + (dock?.lift ?? 0)}
               className="z-50"
             >
               <TooltipPrimitive.Popup
