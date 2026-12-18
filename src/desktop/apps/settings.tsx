@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight, Globe, Image } from 'lucide-react'
+import { Check, Globe, Image } from 'lucide-react'
 import { useState } from 'react'
 
 import { SearchField } from '../cupertino/search-field'
@@ -11,7 +11,6 @@ import {
   switchLanguage,
   wallpapers,
 } from '../preferences'
-import { useNavigation } from '../use-navigation'
 
 const panes = [
   {
@@ -101,19 +100,17 @@ function LanguagePane() {
 
 export function Settings(props: WallpaperProps) {
   const [query, setQuery] = useState('')
-  const { current, visit, back, forward } = useNavigation<
-    (typeof panes)[number]
-  >(panes[0])
+  const [current, setCurrent] = useState<(typeof panes)[number]>(panes[0])
   const matches = panes.filter((pane) =>
     pane.keywords.includes(query.trim().toLowerCase()),
   )
   function select(pane: (typeof panes)[number]) {
     setQuery('')
-    if (pane !== current) visit(pane)
+    setCurrent(pane)
   }
   return (
-    <div className="flex h-full font-sans text-mac-body text-mac-label @max-[580px]:flex-col">
-      <aside className="w-[232px] shrink-0 overflow-auto border-r border-mac-separator mac-material-sidebar px-2.5 pt-[61px] @max-[580px]:w-full @max-[580px]:pt-[60px] @max-[580px]:pb-2">
+    <div className="flex h-full font-sans text-mac-body text-mac-label select-none @max-[580px]:flex-col">
+      <aside className="w-[232px] shrink-0 overflow-auto border-r border-mac-separator mac-material-sidebar px-2.5 py-3 @max-[580px]:max-h-1/2 @max-[580px]:w-full @max-[580px]:py-2">
         <SearchField
           variant="filled"
           size="lg"
@@ -166,24 +163,9 @@ export function Settings(props: WallpaperProps) {
         </div>
       </aside>
       <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-mac-window">
-        <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-mac-separator pl-2 @max-[580px]:absolute @max-[580px]:inset-x-0 @max-[580px]:top-0 @max-[580px]:pl-[88px]">
-          <div className="flex h-9 items-center rounded-full mac-glass [&_button]:grid [&_button]:size-9 [&_button]:place-items-center [&_button]:rounded-full [&_button:disabled]:opacity-20 [&_button:enabled:hover]:bg-mac-fill-tertiary">
-            <button aria-label={strings.back} disabled={!back} onClick={back}>
-              <ChevronLeft size={17} />
-            </button>
-            <span className="h-5 w-px bg-mac-border" />
-            <button
-              aria-label={strings.forward}
-              disabled={!forward}
-              onClick={forward}
-            >
-              <ChevronRight size={17} />
-            </button>
-          </div>
-          <h2 className="truncate text-mac-title-3 font-semibold">
-            {current.name}
-          </h2>
-        </div>
+        <h2 className="shrink-0 truncate border-b border-mac-separator px-5 py-3 text-mac-title-3 font-semibold @max-[580px]:py-1">
+          {current.name}
+        </h2>
         <div key={current.id} className="overflow-auto px-5 pt-3 pb-6">
           {current.id === 'wallpaper' ? (
             <WallpaperPane {...props} />

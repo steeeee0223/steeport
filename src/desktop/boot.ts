@@ -1,0 +1,19 @@
+import { consumeRestart, strings } from './preferences'
+
+const restarting = consumeRestart()
+document.getElementById('boot-message')!.textContent = restarting
+  ? strings.restarting
+  : strings.starting
+
+const desktop = import('./main')
+const progress = document.getElementById('boot-progress')!
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+const animation = progress.animate(
+  [{ transform: 'scaleX(0.04)' }, { transform: 'scaleX(0.88)' }],
+  { duration: reducedMotion ? 0 : 900, easing: 'ease-out', fill: 'forwards' },
+)
+
+if (restarting) await animation.finished
+const { startDesktop } = await desktop
+animation.cancel()
+startDesktop()

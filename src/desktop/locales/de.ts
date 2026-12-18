@@ -112,6 +112,8 @@ export const de: typeof en = {
   revealHint:
     'Wenn die Anzahl der Flaggen stimmt, öffne die Nachbarfelder mit einem Klick oder drücke beide Maustasten gleichzeitig.',
   closeApp: (name: string) => `${name} schließen`,
+  starting: 'Wird gestartet…',
+  restarting: 'MacBook wird neu gestartet…',
   loading: (name: string) => `${name} wird geladen`,
   itemCount: (count: number) =>
     `${count} ${count === 1 ? 'Objekt' : 'Objekte'}`,

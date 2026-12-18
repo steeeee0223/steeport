@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import WinBox from 'winbox/src/js/winbox.js'
+import WinBox, { type WinBoxBounds } from 'winbox/src/js/winbox.js'
 
 import { strings } from './preferences'
 import { type WindowId, apps } from './registry'
@@ -21,6 +21,11 @@ const sizes: Partial<Record<WindowId, [number, number]>> = {
   welcome: [516, 360],
   tv: [720, 544],
 }
+const headerHeight = 29
+const minVisibleTitleBarWidth = 120
+const menuHeight = 30
+const dockHeight = 62
+
 export type Windows = Map<WindowId, WinBox>
 
 interface Props {
@@ -46,23 +51,52 @@ export function AppWindow({
   const onClose = useEffectEvent(close)
   useLayoutEffect(() => {
     if (!app || !host.current) return
-    const [width, preferredHeight] = sizes[id] ?? [680, 490]
-    const stacked = (id === 'calendar' || id === 'maps') && innerWidth < 632
-    const height = Math.min(innerHeight - 100, stacked ? 680 : preferredHeight)
+    const [defaultWidth, defaultHeight] = sizes[id] ?? [680, 490]
+    let preferredWidth = defaultWidth
+    let preferredHeight: number | undefined
+    function size(): WinBoxBounds {
+      const stacked = (id === 'calendar' || id === 'maps') && innerWidth < 632
+      const maxheight = Math.max(
+        headerHeight,
+        innerHeight - menuHeight - dockHeight,
+      )
+      const minwidth = Math.min(260, innerWidth)
+      const minheight = Math.min(150, maxheight)
+      return {
+        minwidth,
+        minheight,
+        maxwidth: innerWidth,
+        maxheight,
+        width: Math.max(minwidth, Math.min(innerWidth - 12, preferredWidth)),
+        height: Math.max(
+          minheight,
+          Math.min(
+            maxheight - 8,
+            preferredHeight ?? (stacked ? 680 : defaultHeight),
+          ),
+        ),
+      }
+    }
+    let bounds = size()
     const registry = windows.current
     const box = new WinBox({
       root: host.current,
       title: app.name,
-      header: id === 'settings' ? 52 : 29,
+      header: headerHeight,
       class: ['no-full', id],
-      width: Math.min(innerWidth - 12, width),
-      height,
-      top: 30,
-      bottom: 62,
+      ...bounds,
+      top: menuHeight,
+      bottom: dockHeight,
       x: 'center',
-      y: Math.max(36, (innerHeight - 32 - height) / 2),
-      minwidth: 260,
-      minheight: 150,
+      y: menuHeight + (bounds.maxheight - bounds.height) / 2,
+      overflow: true,
+      onmove(x, y) {
+        const maxWindowX = Math.max(
+          0,
+          bounds.maxwidth - minVisibleTitleBarWidth,
+        )
+        if (!this.min && x > maxWindowX) this.move(maxWindowX, y)
+      },
       onfocus() {
         onFocus(id)
       },
@@ -78,9 +112,34 @@ export function AppWindow({
         return true
       },
     })
+    function fitViewport() {
+      if (box.width !== bounds.width) preferredWidth = box.width
+      if (box.height !== bounds.height) preferredHeight = box.height
+      const previous = bounds
+      bounds = size()
+      const { width, height, maxwidth, maxheight } = bounds
+      const x =
+        box.x +
+        Math.round((maxwidth - width) / 2) -
+        Math.round((previous.maxwidth - box.width) / 2)
+      const y =
+        box.y +
+        Math.round((maxheight - height) / 2) -
+        Math.round((previous.maxheight - box.height) / 2)
+      // WinBox stores the restore rectangle separately from the maximized DOM.
+      Object.assign(box, bounds, {
+        x: Math.max(0, Math.min(x, maxwidth - width)),
+        y: Math.max(menuHeight, Math.min(y, menuHeight + maxheight - height)),
+      })
+      if (box.min) return
+      if (box.max) box.resize(maxwidth, maxheight, true)
+      else box.resize().move()
+    }
+    window.addEventListener('resize', fitViewport)
     registry.set(id, box)
     setBody(box.body)
     return () => {
+      window.removeEventListener('resize', fitViewport)
       registry.delete(id)
       box.close(true)
     }

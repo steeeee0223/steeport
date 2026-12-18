@@ -208,7 +208,12 @@ export default function Maps() {
               ))}
               <MapControls position="top-left">
                 <MapControlGroup className="w-auto p-0.5">
-                  <Button variant="hint" size="xs" className="text-[#164f92]" onClick={() => select()}>
+                  <Button
+                    variant="hint"
+                    size="xs"
+                    className="text-[#164f92]"
+                    onClick={() => select()}
+                  >
                     <Maximize size={14} aria-hidden />
                     {strings.showAll}
                   </Button>

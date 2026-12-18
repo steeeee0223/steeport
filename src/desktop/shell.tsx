@@ -228,7 +228,7 @@ export function Shell({
     <>
       <header
         className={cn(
-          'relative z-10 bg-[#142c27a8] backdrop-blur-[18px] max-[540px]:[&_[data-slot=menubar-extra]]:px-1! max-[540px]:[&_[data-slot=menubar-trigger]]:px-1! max-[540px]:[&_button]:text-[11px]! max-[540px]:[&_button]:whitespace-nowrap',
+          'relative z-10 bg-[#142c27a8] backdrop-blur-[18px] select-none',
           launch && 'invisible',
         )}
       >
@@ -312,7 +312,7 @@ export function Shell({
           </MenubarExtras>
         </Menubar>
       </header>
-      <nav className="fixed bottom-[5px] left-1/2 z-30 -translate-x-1/2">
+      <nav className="fixed bottom-[5px] left-1/2 z-30 -translate-x-1/2 select-none">
         <Dock
           className="group"
           size={size}

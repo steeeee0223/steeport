@@ -1,22 +1,34 @@
 declare module 'winbox/src/js/winbox.js' {
-  export default class WinBox {
-    constructor(options: {
-      root: HTMLElement
-      onfocus: () => void
-      title: string
-      header: number
-      class: string[]
-      width: number
-      height: number
-      top: number
-      bottom: number
-      x: string
-      y: number
-      minwidth: number
-      minheight: number
-      onclose: (force?: boolean) => boolean
-      onminimize: (this: WinBox) => void
-    })
+  export interface WinBoxBounds {
+    width: number
+    height: number
+    minwidth: number
+    minheight: number
+    maxwidth: number
+    maxheight: number
+  }
+
+  interface WinBoxOptions extends WinBoxBounds {
+    root: HTMLElement
+    overflow: boolean
+    onmove: (this: WinBox, x: number, y: number) => void
+    onfocus: () => void
+    title: string
+    header: number
+    class: string[]
+    top: number
+    bottom: number
+    x: string
+    y: number
+    onclose: (force?: boolean) => boolean
+    onminimize: (this: WinBox) => void
+  }
+
+  interface WinBox extends WinBoxBounds {
+    x: number
+    y: number
+    resize(width?: number, height?: number, skipUpdate?: boolean): this
+    move(x?: number, y?: number): this
     body: HTMLElement
     dom: HTMLElement
     min: boolean
@@ -30,4 +42,7 @@ declare module 'winbox/src/js/winbox.js' {
     show(): void
     close(force?: boolean): void
   }
+
+  const WinBox: new (options: WinBoxOptions) => WinBox
+  export default WinBox
 }

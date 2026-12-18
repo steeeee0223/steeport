@@ -15,14 +15,14 @@
 @layer base {
   button:enabled,
   select {
-    @apply cursor-pointer;
+    @apply cursor-pointer select-none;
   }
 }
 
 /* WinBox supplies the frame markup outside the React tree. */
 @layer components {
   .winbox {
-    @apply overflow-hidden rounded-mac-window bg-mac-window text-mac-label shadow-mac-window-inactive motion-reduce:transition-none;
+    @apply overflow-hidden rounded-mac-window bg-mac-window text-mac-label shadow-mac-window-inactive transition-none;
   }
   .winbox.max {
     @apply rounded-none;
@@ -30,8 +30,15 @@
   .winbox.focus {
     @apply shadow-mac-window;
   }
+  /* WinBox forces the body to repaint on every move unless we let it cache. */
+  .wb-body {
+    @apply will-change-auto;
+  }
+  body.wb-lock .winbox.focus {
+    @apply will-change-transform;
+  }
   .wb-header {
-    @apply border-b border-mac-separator bg-mac-titlebar;
+    @apply border-b border-mac-separator bg-mac-titlebar select-none;
   }
   .wb-title {
     @apply pr-[72px] text-center font-desktop text-[13px] leading-[inherit] font-semibold text-mac-label;
@@ -71,23 +78,9 @@
   }
   .projects .wb-body,
   .calendar .wb-body,
-  .maps .wb-body {
-    @apply @container;
-  }
-  .settings {
-    @apply @container bg-transparent;
-  }
-  .settings .wb-header {
-    @apply w-[232px] border-none bg-transparent @max-[580px]:w-[86px];
-  }
-  .settings .wb-title {
-    @apply invisible;
-  }
-  .settings .wb-control {
-    @apply gap-[9px] px-5 @max-[580px]:px-3;
-  }
+  .maps .wb-body,
   .settings .wb-body {
-    @apply top-0! bg-transparent;
+    @apply @container;
   }
 }
 

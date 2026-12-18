@@ -21,7 +21,7 @@ export function Launchpad({
   }
   return (
     <div
-      className="launch fixed inset-0 z-20 flex flex-col items-center overflow-auto bg-[#10263555] px-[5vw] pt-[6vh] pb-[70px] text-white backdrop-blur-[26px] backdrop-saturate-[135%]"
+      className="launch fixed inset-0 z-20 flex flex-col items-center overflow-auto bg-[#10263555] px-[5vw] pt-[6vh] pb-[70px] text-white backdrop-blur-[26px] backdrop-saturate-[135%] select-none"
       onClick={closeOnBackground}
     >
       <SearchField

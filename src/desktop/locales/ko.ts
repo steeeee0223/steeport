@@ -110,6 +110,8 @@ export const ko: typeof en = {
   revealHint:
     '깃발 수가 숫자와 같으면 클릭하거나 양쪽 마우스 버튼을 동시에 눌러 주변 칸을 여세요.',
   closeApp: (name: string) => `${name} 닫기`,
+  starting: '시동 중…',
+  restarting: 'MacBook을 재시동하는 중…',
   loading: (name: string) => `${name} 로드 중`,
   itemCount: (count: number) => `항목 ${count}개`,
 }

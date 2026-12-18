@@ -28,6 +28,9 @@ function MenubarMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="menubar-menu" {...props} />
 }
 
+const compactMenu =
+  'max-[540px]:px-1 max-[540px]:text-[11px] max-[540px]:whitespace-nowrap'
+
 // A menu title. `app` renders the bold application name.
 function MenubarTrigger({
   className,
@@ -42,6 +45,7 @@ function MenubarTrigger({
       data-app={app || undefined}
       className={cn(
         "flex h-5 cursor-default items-center rounded-full px-2.5 outline-none select-none focus-visible:bg-white/12 data-highlighted:bg-white/12 data-popup-open:bg-white/12 data-[app]:font-bold [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        compactMenu,
         className,
       )}
       {...props}
@@ -315,6 +319,7 @@ function MenubarExtra({ className, ...props }: React.ComponentProps<'button'>) {
       data-slot="menubar-extra"
       className={cn(
         'flex h-5 min-w-6 cursor-default items-center justify-center rounded-full px-[10px] outline-none hover:bg-white/15 focus-visible:bg-white/15',
+        compactMenu,
         className,
       )}
       {...props}

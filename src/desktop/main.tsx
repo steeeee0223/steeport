@@ -1,6 +1,14 @@
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
-import { type ReactElement, lazy, useEffect, useRef, useState } from 'react'
+import {
+  type ReactElement,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { Browser } from './apps/browser'
@@ -9,7 +17,6 @@ import { Mines } from './apps/mines'
 import { Notes, Welcome } from './apps/notes'
 import { Settings } from './apps/settings'
 import { TV } from './apps/tv'
-import './desktop.css'
 import { Launchpad } from './launchpad'
 import { saveWallpaper, savedWallpaper, shouldSkipWelcome } from './preferences'
 import { type AppId, type WindowId } from './registry'
@@ -45,9 +52,9 @@ function Desktop() {
     return () => window.removeEventListener('keydown', keydown)
   }, [launch])
 
-  function open(id: AppId) {
+  const open = useCallback((id: AppId) => {
     if (id === 'launch') {
-      setLaunch(!launch)
+      setLaunch((visible) => !visible)
       return
     }
     setLaunch(false)
@@ -61,59 +68,79 @@ function Desktop() {
       box.restore()
     }
     box.focus()
-  }
-  function close(id: WindowId) {
+  }, [])
+  const close = useCallback((id: WindowId) => {
     setRunning((ids) => ids.filter((other) => other !== id))
     setActive((current) => (current === id ? undefined : current))
-  }
-  function content(id: WindowId): ReactElement {
-    switch (id) {
-      case 'welcome':
-        return (
-          <Welcome
-            explore={() => {
-              close(id)
-              open('projects')
-            }}
-          />
-        )
-      case 'notes':
-        return <Notes open={open} />
-      case 'calendar':
-        return <Calendar />
-      case 'maps':
-        return <Maps />
-      case 'tv':
-        return <TV open={open} hidden={launch} />
-      case 'mines':
-        return <Mines />
-      case 'play':
-        return (
-          <iframe className="size-full" title="Notion Kit" src="./table.html" />
-        )
-      case 'settings':
-        return (
-          <Settings
-            wallpaper={wallpaper}
-            onWallpaper={(item) => {
-              setWallpaper(item)
-              saveWallpaper(item)
-            }}
-          />
-        )
-      case 'browser':
-        return <Browser ref={docs} />
-      case 'projects':
-        return (
-          <Finder
-            open={(target) => {
-              open(target)
-              if (target === 'browser') docs.current?.()
-            }}
-          />
-        )
+  }, [])
+
+  const appWindows = useMemo(() => {
+    function content(id: WindowId): ReactElement {
+      switch (id) {
+        case 'welcome':
+          return (
+            <Welcome
+              explore={() => {
+                close(id)
+                open('projects')
+              }}
+            />
+          )
+        case 'notes':
+          return <Notes open={open} />
+        case 'calendar':
+          return <Calendar />
+        case 'maps':
+          return <Maps />
+        case 'tv':
+          return <TV open={open} hidden={launch} />
+        case 'mines':
+          return <Mines />
+        case 'play':
+          return (
+            <iframe
+              className="size-full"
+              title="Notion Kit"
+              src="./table.html"
+            />
+          )
+        case 'settings':
+          return (
+            <Settings
+              wallpaper={wallpaper}
+              onWallpaper={(item) => {
+                setWallpaper(item)
+                saveWallpaper(item)
+              }}
+            />
+          )
+        case 'browser':
+          return <Browser ref={docs} />
+        case 'projects':
+          return (
+            <Finder
+              open={(target) => {
+                open(target)
+                if (target === 'browser') docs.current?.()
+              }}
+            />
+          )
+      }
     }
-  }
+    return running.map((id) => (
+      <AppWindow
+        key={id}
+        id={id}
+        host={host}
+        windows={windows}
+        focus={setActive}
+        close={() => close(id)}
+      >
+        {content(id)}
+      </AppWindow>
+    ))
+  }, [running, open, close, launch, wallpaper])
+
   function focused() {
     return active && windows.current.get(active)
   }
@@ -139,21 +166,12 @@ function Desktop() {
         }}
       />
       <div ref={host} className="isolate inert:invisible" inert={launch} />
-      {running.map((id) => (
-        <AppWindow
-          key={id}
-          id={id}
-          host={host}
-          windows={windows}
-          focus={setActive}
-          close={() => close(id)}
-        >
-          {content(id)}
-        </AppWindow>
-      ))}
+      {appWindows}
       {launch && <Launchpad open={open} close={() => setLaunch(false)} />}
     </div>
   )
 }
 
-createRoot(document.getElementById('shell')!).render(<Desktop />)
+export function startDesktop() {
+  createRoot(document.getElementById('shell')!).render(<Desktop />)
+}

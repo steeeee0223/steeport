@@ -12,6 +12,7 @@ export const languages = [
 
 type Language = (typeof languages)[number]
 const languageKey = 'mac.lang'
+const restartKey = 'mac.restart'
 const saved = localStorage.getItem(languageKey)
 const browser = new Intl.Locale(navigator.language)
 export const language =
@@ -28,7 +29,14 @@ document.documentElement.lang = language.lang
 export function switchLanguage(next: Language) {
   if (next === language) return
   localStorage.setItem(languageKey, next.id)
+  sessionStorage.setItem(restartKey, '1')
   location.reload()
+}
+
+export function consumeRestart() {
+  const restarting = sessionStorage.getItem(restartKey) === '1'
+  sessionStorage.removeItem(restartKey)
+  return restarting
 }
 
 const skipKey = 'mac.skip'

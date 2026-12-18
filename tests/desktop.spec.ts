@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
 
+function deferred() {
+  let resolve!: () => void
+  const promise = new Promise<void>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
 test('desktop apps', async ({ page }, info) => {
   await page.goto('/desktop.html')
   await page.screenshot({ path: info.outputPath('welcome.png') })
@@ -351,7 +359,28 @@ test('System Settings applies wallpaper immediately and shares the menu language
     .getByRole('button', { name: 'System Settings' })
     .click()
   await settings.getByRole('button', { name: 'Language' }).click()
-  await settings.getByRole('button', { name: '繁體中文' }).click()
+  const startup = '**/src/desktop/main.tsx*'
+  const ready = deferred()
+  await page.route(
+    startup,
+    async (route) => {
+      await ready.promise
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  await settings
+    .getByRole('button', { name: '繁體中文' })
+    .click({ noWaitAfter: true })
+  try {
+    const status = page.getByRole('status')
+    await expect(status).toHaveText('正在重新啟動 MacBook…')
+    await expect(status.locator('#boot-progress')).toBeVisible()
+    await expect(status.locator('#boot-message')).toBeVisible()
+    await page.screenshot({ path: info.outputPath('restart-zh.png') })
+  } finally {
+    ready.resolve()
+  }
   await expect(page.getByText('開始探索 →')).toBeVisible()
   await expect(desktop).toHaveCSS('background-image', /leo\.svg/)
   await page.getByRole('menubar').getByLabel('語言').click()
@@ -533,20 +562,14 @@ test('embedded browser pages show delayed skeletons and recover from slow loads'
   page,
 }, info) => {
   await page.clock.install()
-  let releasePending!: () => void
-  const pending = new Promise<void>((resolve) => {
-    releasePending = resolve
-  })
+  const pending = deferred()
   await page.route('https://notion-ui.vercel.app/**', async (route) => {
-    await pending
+    await pending.promise
     await route.fulfill({ body: 'Docs', contentType: 'text/html' })
   })
-  let releaseNotion!: () => void
-  const notion = new Promise<void>((resolve) => {
-    releaseNotion = resolve
-  })
+  const notion = deferred()
   await page.route('https://steeeee.notion.site/**', async (route) => {
-    await notion
+    await notion.promise
     await route.fulfill({ body: 'Notion', contentType: 'text/html' })
   })
   await page.goto('/desktop.html')
@@ -556,7 +579,7 @@ test('embedded browser pages show delayed skeletons and recover from slow loads'
   await page.screenshot({ path: info.outputPath('skeleton.png') })
   await page.getByRole('combobox').click()
   await page.getByRole('option', { name: /^Notion https/ }).click()
-  releasePending()
+  pending.resolve()
   await expect(
     page.getByRole('status', { name: 'Loading Notion', exact: true }),
   ).toBeVisible()
@@ -569,7 +592,7 @@ test('embedded browser pages show delayed skeletons and recover from slow loads'
   )
   await slow.getByRole('button').click()
   await expect(skeleton).toBeVisible()
-  releaseNotion()
+  notion.resolve()
   await expect(page.locator('.browser-loading')).toHaveCount(0)
   await expect(
     page.frameLocator('.browser iframe').getByText('Notion'),
@@ -581,7 +604,7 @@ test('embedded browser pages show delayed skeletons and recover from slow loads'
   await expect(skeleton).toHaveCount(0)
 })
 
-test('settings search and navigation preserve the selected pane after minimizing', async ({
+test('settings search and pane selection preserve the selected pane after minimizing', async ({
   page,
 }, info) => {
   await page.goto('/desktop.html')
@@ -597,9 +620,12 @@ test('settings search and navigation preserve the selected pane after minimizing
     'true',
   )
   await page.screenshot({ path: info.outputPath('language.png') })
-  await app.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(
+    app.getByRole('button', { name: 'Back', exact: true }),
+  ).toHaveCount(0)
+  await app.getByRole('button', { name: 'Wallpaper', exact: true }).click()
   await expect(app.getByRole('button', { name: 'Coffee Break' })).toBeVisible()
-  await app.getByRole('button', { name: 'Forward', exact: true }).click()
+  await app.getByRole('button', { name: 'Language', exact: true }).click()
   await expect(
     app.getByRole('heading', { name: 'Language', exact: true }),
   ).toBeVisible()
@@ -646,4 +672,80 @@ test('Launchpad restores keyboard focus and Finder reuses the open browser for D
   await expect(frame.getByText('Kit docs')).toBeVisible()
   await page.getByTitle('Back', { exact: true }).click()
   await expect(frame.getByText('Profile')).toBeVisible()
+})
+
+test('narrow Settings stays draggable across desktop edges and viewport changes', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.setViewportSize({ width: 480, height: 640 })
+  await page.goto('/desktop.html')
+  await page.getByTitle('System Settings').click()
+  const app = page.locator('.settings')
+  const search = app.getByRole('searchbox')
+  await search.fill('English')
+  for (const control of [
+    page.getByRole('menubar'),
+    page.getByRole('toolbar', { name: 'Dock' }),
+    app.locator('.wb-header'),
+  ]) {
+    await expect(control).toHaveCSS('user-select', 'none')
+  }
+  const header = (await app.locator('.wb-header').boundingBox())!
+  await page.mouse.move(header.x + 90, header.y + 14)
+  await page.mouse.down()
+  await page.mouse.move(20, 150, { steps: 6 })
+  expect((await app.boundingBox())!.x).toBeLessThan(0)
+  await page.mouse.move(479, 180, { steps: 6 })
+  await page.mouse.up()
+  const moved = (await app.boundingBox())!
+  expect(moved.x + moved.width).toBeGreaterThan(480)
+  expect(moved.y).toBeGreaterThan(header.y)
+  // WinBox treats two title-bar presses within 300 ms as a double-click.
+  await page.clock.fastForward(301)
+  await page.mouse.move(470, moved.y + 14)
+  await page.mouse.down()
+  await page.mouse.move(116, 48, { steps: 6 })
+  await page.mouse.up()
+  const recovered = (await app.boundingBox())!
+  expect(recovered.x).toBeGreaterThanOrEqual(0)
+  expect(recovered.x + recovered.width).toBeLessThanOrEqual(480)
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await expect(app).toHaveCSS('width', '740px')
+  await app.locator('.wb-max').click()
+  await page.setViewportSize({ width: 400, height: 580 })
+  await expect(app).toHaveCSS('width', '400px')
+  await expect(app).toHaveCSS('height', '488px')
+  await app.locator('.wb-max').click()
+  await expect(app).toHaveCSS('width', '388px')
+  await app.locator('.wb-min').click()
+  await page.setViewportSize({ width: 940, height: 750 })
+  await page.getByRole('button', { name: 'System Settings' }).click()
+  await expect(app).toHaveCSS('width', '740px')
+  await expect(search).toHaveValue('English')
+})
+
+test('Settings restores a manually resized window after a smaller viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await page.goto('/desktop.html')
+  await page.getByTitle('System Settings').click()
+  const app = page.locator('.settings')
+  const initial = (await app.boundingBox())!
+  const x = initial.x + initial.width - 7
+  const y = initial.y + initial.height - 7
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 140, y - 80, { steps: 6 })
+  await page.mouse.up()
+  const custom = (await app.boundingBox())!
+  expect(custom.width).toBeLessThan(initial.width)
+  expect(custom.height).toBeLessThan(initial.height)
+  await page.setViewportSize({ width: 420, height: 440 })
+  await expect(app).toHaveCSS('width', '408px')
+  await expect(app).toHaveCSS('height', '340px')
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await expect(app).toHaveCSS('width', `${custom.width}px`)
+  await expect(app).toHaveCSS('height', `${custom.height}px`)
 })

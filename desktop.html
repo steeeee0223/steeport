@@ -3,12 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="./src/desktop/desktop.css" />
     <title>Steve’s MacBook</title>
   </head>
   <body
     class="overflow-hidden bg-[#f8f5ec] font-desktop text-sm leading-[1.65] text-[#263e36]"
   >
-    <div id="shell"></div>
-    <script type="module" src="./src/desktop/main.tsx"></script>
+    <div id="shell">
+      <div
+        role="status"
+        class="flex h-dvh flex-col items-center justify-center bg-black font-sans text-white select-none"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 64 64"
+          class="size-20 fill-current"
+        >
+          <path
+            d="M10 25h38v3h3a11 11 0 0 1 0 22h-8a17 17 0 0 1-13 6h-3a17 17 0 0 1-17-17zm38 9v5q0 3-1 5h4a5 5 0 0 0 0-10z"
+            fill-rule="evenodd"
+          />
+          <path
+            d="M20 18c-5-6 5-7 0-13m10 13c-5-6 5-7 0-13m10 13c-5-6 5-7 0-13"
+            class="fill-none stroke-current stroke-3"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div
+          aria-hidden="true"
+          class="mt-12 h-1.5 w-48 overflow-hidden rounded-full bg-white/25"
+        >
+          <div
+            id="boot-progress"
+            class="h-full origin-left rounded-full bg-white"
+          ></div>
+        </div>
+        <p id="boot-message" class="mt-5 text-sm font-medium">Starting up…</p>
+      </div>
+    </div>
+    <script type="module" src="./src/desktop/boot.ts"></script>
   </body>
 </html>

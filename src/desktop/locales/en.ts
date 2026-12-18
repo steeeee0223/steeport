@@ -109,6 +109,8 @@ export const en = {
   revealHint:
     'Click or press both mouse buttons to open neighbors when flags match',
   closeApp: (name: string) => `Close ${name}`,
+  starting: 'Starting up…',
+  restarting: 'Restarting your MacBook…',
   loading: (name: string) => `Loading ${name}`,
   itemCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`,
 }

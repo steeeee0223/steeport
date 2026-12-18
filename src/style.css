@@ -848,7 +848,6 @@ h1 {
   border: 0;
   transform-origin: 0 0;
   max-width: none;
-  background: #193c33;
 }
 .viewport:has(#desktop:not([inert])) > canvas {
   pointer-events: none;

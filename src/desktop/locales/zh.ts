@@ -106,6 +106,8 @@ export const zh: typeof en = {
   difficulty: '難度',
   revealHint: '旗數符合時，點一下或同時按左右鍵即可翻開周圍未插旗的格子',
   closeApp: (name: string) => `關閉 ${name}`,
+  starting: '正在啟動…',
+  restarting: '正在重新啟動 MacBook…',
   loading: (name: string) => `載入中 · ${name}`,
   itemCount: (count: number) => `${count} 個項目`,
 }
