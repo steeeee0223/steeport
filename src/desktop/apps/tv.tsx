@@ -1,16 +1,16 @@
 import { Play, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { t } from '../preferences'
+import { strings } from '../preferences'
 import { type OpenApp } from '../registry'
 
 const title = 'Making Notion Kit'
 const poster = './films/making-notion-kit.jpg'
 const playIcon = <Play size={16} fill="currentColor" />
 const actions = {
-  cover: { icon: playIcon, label: t('Play', '播放') },
-  end: { icon: <RotateCcw size={16} />, label: t('Replay', '重播') },
-  error: { icon: playIcon, label: t('Retry', '重試') },
+  cover: { icon: playIcon, label: strings.play },
+  end: { icon: <RotateCcw size={16} />, label: strings.replay },
+  error: { icon: playIcon, label: strings.retry },
 }
 
 export function TV({ open, hidden }: { open: OpenApp; hidden: boolean }) {
@@ -66,10 +66,7 @@ export function TV({ open, hidden }: { open: OpenApp; hidden: boolean }) {
             </span>
             <span className="block text-lg font-semibold">{title}</span>
             <span className="text-xs text-[#d4d9d4]">
-              {t(
-                'From a single button to a working table view.',
-                '從一顆按鈕，到能排序、搜尋的資料庫表格。',
-              )}
+              {strings.filmDescription}
             </span>
           </div>
           <span className="flex items-center gap-2 rounded-full bg-[#ffce59] px-5 py-2 text-sm font-semibold text-[#1e231f] group-hover:bg-[#ffe39e]">
@@ -80,7 +77,7 @@ export function TV({ open, hidden }: { open: OpenApp; hidden: boolean }) {
       </button>
       {screen === 'error' && (
         <p role="alert" className="px-5 pb-4 text-sm">
-          {t('The film couldn’t load.', '影片載入失敗。')}
+          {strings.filmFailed}
         </p>
       )}
       {screen === 'end' && (
@@ -88,7 +85,7 @@ export function TV({ open, hidden }: { open: OpenApp; hidden: boolean }) {
           className="self-start px-5 pb-4 text-sm text-[#ffce59] hover:underline"
           onClick={() => open('play')}
         >
-          {t('Try table view', '試用表格')} →
+          {strings.tryTable} →
         </button>
       )}
     </article>

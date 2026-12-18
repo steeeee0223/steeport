@@ -1,7 +1,7 @@
 import { type MouseEvent, useState } from 'react'
 
 import { SearchField } from './cupertino/search-field'
-import { t } from './preferences'
+import { strings } from './preferences'
 import { type OpenApp, apps } from './registry'
 
 export function Launchpad({
@@ -16,7 +16,6 @@ export function Launchpad({
   const matches = apps.filter(
     (app) => app.id !== 'launch' && app.name.toLowerCase().includes(term),
   )
-  const search = t('Search', '搜尋')
   function closeOnBackground(event: MouseEvent) {
     if (event.target === event.currentTarget) close()
   }
@@ -30,8 +29,8 @@ export function Launchpad({
         variant="glass"
         size="xl"
         className="w-60 max-w-[80vw]"
-        placeholder={search}
-        aria-label={search}
+        placeholder={strings.search}
+        aria-label={strings.search}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
@@ -61,7 +60,7 @@ export function Launchpad({
           </button>
         ))}
       </div>
-      {!matches.length && <output>{t('No results', '找不到結果')}</output>}
+      {!matches.length && <output>{strings.noResults}</output>}
     </div>
   )
 }

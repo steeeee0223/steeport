@@ -4,6 +4,12 @@ date: 2026-11-14
 gallery:
   title: Leo
   caption: Leo stretches his front paws before getting up from his mat.
+  ko:
+    title: 레오
+    caption: 레오가 매트에서 일어나기 전에 앞발을 쭉 뻗어요.
+  de:
+    title: Leo
+    caption: Leo streckt die Vorderpfoten aus, bevor er von seiner Matte aufsteht.
 ---
 
 我用三組貓的網格做出雷歐站立、走路和伸懶腰的姿勢。原本的毛色各不相同。我照雷歐的正臉照片畫出淡色下巴和橄欖金色的眼睛，再對著側面和背後的影格，把橘色虎斑和尾巴上的環紋畫進三個模型。

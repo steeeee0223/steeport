@@ -5,9 +5,10 @@ import { SearchField } from '../cupertino/search-field'
 import { cn } from '../cupertino/utils'
 import {
   type Wallpaper,
-  chinese,
+  language,
+  languages,
+  strings,
   switchLanguage,
-  t,
   wallpapers,
 } from '../preferences'
 import { useNavigation } from '../use-navigation'
@@ -15,17 +16,19 @@ import { useNavigation } from '../use-navigation'
 const panes = [
   {
     id: 'wallpaper',
-    name: t('Wallpaper', '桌布'),
+    name: strings.wallpaper,
     Icon: Image,
     color: 'bg-mac-teal',
-    keywords: 'wallpaper background 桌布 背景',
+    keywords: 'wallpaper background 桌布 背景 배경화면 hintergrundbild',
   },
   {
     id: 'language',
-    name: t('Language', '語言'),
+    name: strings.language,
     Icon: Globe,
     color: 'bg-mac-blue',
-    keywords: 'language english 語言 繁體中文 英文',
+    keywords:
+      'language 語言 英文 韓文 德文 언어 sprache korean german ' +
+      languages.map(({ name }) => name.toLowerCase()).join(' '),
   },
 ] as const
 
@@ -46,7 +49,7 @@ function WallpaperPane({ wallpaper, onWallpaper }: WallpaperProps) {
         <p className="mt-3 text-center font-medium">{wallpaper.name}</p>
       </div>
       <h3 className="mt-5 mb-2 px-2.5 font-semibold">
-        {t('Illustrations', '插畫')}
+        {strings.illustrations}
       </h3>
       <div className="grid grid-cols-2 gap-4 rounded-mac-group bg-mac-group p-4">
         {wallpapers.map((item) => (
@@ -72,32 +75,25 @@ function WallpaperPane({ wallpaper, onWallpaper }: WallpaperProps) {
 function LanguagePane() {
   return (
     <>
-      <h3 className="mb-2 px-2.5 font-semibold">
-        {t('Preferred language', '偏好語言')}
-      </h3>
+      <h3 className="mb-2 px-2.5 font-semibold">{strings.preferredLanguage}</h3>
       <div className="divide-y divide-mac-separator rounded-mac-group bg-mac-group px-2.5">
-        {[
-          { name: 'English', selected: !chinese },
-          { name: '繁體中文', selected: chinese },
-        ].map(({ name, selected }) => (
+        {languages.map((option) => (
           <button
-            key={name}
-            aria-pressed={selected}
-            onClick={() => {
-              if (!selected) switchLanguage()
-            }}
+            key={option.id}
+            lang={option.lang}
+            aria-pressed={option === language}
+            onClick={() => switchLanguage(option)}
             className="flex min-h-10 w-full items-center justify-between hover:text-mac-link"
           >
-            {name}
-            {selected && <Check className="size-4 text-mac-blue" aria-hidden />}
+            {option.name}
+            {option === language && (
+              <Check className="size-4 text-mac-blue" aria-hidden />
+            )}
           </button>
         ))}
       </div>
       <p className="mt-2 px-2.5 text-mac-subheadline text-mac-label-secondary">
-        {t(
-          'Changing the language reloads the desktop and closes open windows.',
-          '切換語言會重新載入桌面，並關閉已開啟的視窗。',
-        )}
+        {strings.languageNotice}
       </p>
     </>
   )
@@ -121,8 +117,8 @@ export function Settings(props: WallpaperProps) {
         <SearchField
           variant="filled"
           size="lg"
-          placeholder={t('Search', '搜尋')}
-          aria-label={t('Search settings', '搜尋設定')}
+          placeholder={strings.search}
+          aria-label={strings.searchSettings}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -165,25 +161,19 @@ export function Settings(props: WallpaperProps) {
             </button>
           ))}
           {!matches.length && (
-            <p className="p-2 text-mac-label-secondary">
-              {t('No results', '找不到結果')}
-            </p>
+            <p className="p-2 text-mac-label-secondary">{strings.noResults}</p>
           )}
         </div>
       </aside>
       <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-mac-window">
         <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-mac-separator pl-2 @max-[580px]:absolute @max-[580px]:inset-x-0 @max-[580px]:top-0 @max-[580px]:pl-[88px]">
           <div className="flex h-9 items-center rounded-full mac-glass [&_button]:grid [&_button]:size-9 [&_button]:place-items-center [&_button]:rounded-full [&_button:disabled]:opacity-20 [&_button:enabled:hover]:bg-mac-fill-tertiary">
-            <button
-              aria-label={t('Back', '上一頁')}
-              disabled={!back}
-              onClick={back}
-            >
+            <button aria-label={strings.back} disabled={!back} onClick={back}>
               <ChevronLeft size={17} />
             </button>
             <span className="h-5 w-px bg-mac-border" />
             <button
-              aria-label={t('Forward', '下一頁')}
+              aria-label={strings.forward}
               disabled={!forward}
               onClick={forward}
             >

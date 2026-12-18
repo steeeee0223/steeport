@@ -81,6 +81,18 @@ markdown.core.ruler.after('inline', 'book_figures', ({ tokens, env }) => {
   }
 })
 
+function hasGalleryLabel(label) {
+  return typeof label?.title === 'string' && typeof label.caption === 'string'
+}
+
+function galleryLabels(file, feature, zh) {
+  const en = { title: feature.title, caption: feature.caption }
+  const { ko = en, de = en } = feature
+  if (!hasGalleryLabel(ko) || !hasGalleryLabel(de))
+    throw new Error(`${file}: gallery translations need a title and caption`)
+  return { en, zh, ko, de }
+}
+
 function compileBooks() {
   const catalog = {}
   const gallery = []
@@ -147,21 +159,18 @@ function compileBooks() {
         const env = { file, slug, images }
         const html = markdown.render(body, env)
         if (feature) {
-          if (
-            !title ||
-            !date ||
-            !env.figure?.caption ||
-            typeof feature.title !== 'string' ||
-            typeof feature.caption !== 'string'
-          )
+          const { figure } = env
+          if (!title || !date || !figure?.caption || !hasGalleryLabel(feature))
             throw new Error(
               `${file}: gallery entries need a title, date, captioned figure and English title and caption`,
             )
           gallery.push({
-            ...env.figure,
-            title,
+            src: figure.src,
+            labels: galleryLabels(file, feature, {
+              title,
+              caption: figure.caption,
+            }),
             date,
-            english: feature,
             url: `/books/${slug}/#${id}`,
           })
         }

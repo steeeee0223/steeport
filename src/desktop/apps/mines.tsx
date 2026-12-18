@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 
 import { cn } from '../cupertino/utils'
-import { t } from '../preferences'
+import { strings } from '../preferences'
 
 const levels = [
-  { name: t('Beginner', '初級'), width: 9, height: 9, count: 10 },
-  { name: t('Intermediate', '中級'), width: 16, height: 16, count: 40 },
-  { name: t('Expert', '高級'), width: 30, height: 16, count: 99 },
+  { name: strings.beginner, width: 9, height: 9, count: 10 },
+  { name: strings.intermediate, width: 16, height: 16, count: 40 },
+  { name: strings.expert, width: 30, height: 16, count: 99 },
 ] as const
 type Level = (typeof levels)[number]
 const colors = [
@@ -114,7 +114,7 @@ function Round({
     <>
       <aside className="flex flex-wrap items-center justify-center gap-3 px-3.5 py-2 text-xs [&_button]:border-3 [&_button]:[border-style:outset] [&_button]:border-[#eee] [&_button[aria-pressed=true]]:[border-style:inset] [&_output]:bg-black [&_output]:px-2 [&_output]:text-lg [&_output]:text-red-600 [&_time]:bg-black [&_time]:px-2 [&_time]:text-lg [&_time]:text-red-600">
         <select
-          aria-label={t('Difficulty', '難度')}
+          aria-label={strings.difficulty}
           value={level.name}
           onChange={(e) => {
             const next = levels[e.target.selectedIndex]
@@ -155,14 +155,7 @@ function Round({
                   : 'border-3 [border-style:outset] border-[#eee]',
                 colors[total],
               )}
-              title={
-                total
-                  ? t(
-                      'Click or press both mouse buttons to open neighbors when flags match',
-                      '旗數符合時，點一下或同時按左右鍵即可翻開周圍未插旗的格子',
-                    )
-                  : undefined
-              }
+              title={total ? strings.revealHint : undefined}
               onMouseDown={(e) => {
                 if (e.buttons === 3 && shown) reveal(i)
               }}

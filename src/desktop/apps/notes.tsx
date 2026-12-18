@@ -1,4 +1,4 @@
-import { setSkipWelcome, shouldSkipWelcome, t } from '../preferences'
+import { setSkipWelcome, shouldSkipWelcome, strings } from '../preferences'
 import { type OpenApp } from '../registry'
 
 const article =
@@ -8,15 +8,8 @@ export function Welcome({ explore }: { explore: () => void }) {
   return (
     <article className={article}>
       <small className="tracking-[2px] text-[#887454]">STEVE YU　/　01</small>
-      <h1>
-        {t('Hey, welcome to my little corner.', '嗨，歡迎來到我的小角落。')}
-      </h1>
-      <p>
-        {t(
-          'This is where I keep my projects, experiments and a game for coffee breaks. Make yourself at home.',
-          '這裡有我做的專案、正在嘗試的點子，還有休息時玩的小遊戲。隨意看看吧。',
-        )}
-      </p>
+      <h1>{strings.greeting}</h1>
+      <p>{strings.intro}</p>
       <footer className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <label>
           <input
@@ -24,9 +17,9 @@ export function Welcome({ explore }: { explore: () => void }) {
             onChange={(e) => setSkipWelcome(e.target.checked)}
             defaultChecked={shouldSkipWelcome()}
           />{' '}
-          {t('Don’t show this again', '不再提示')}
+          {strings.skipWelcome}
         </label>
-        <button onClick={explore}>{t('Explore →', '開始探索 →')}</button>
+        <button onClick={explore}>{strings.explore}</button>
       </footer>
     </article>
   )
@@ -40,18 +33,13 @@ export function Notes({ open }: { open: OpenApp }) {
         ' bg-[repeating-linear-gradient(#fff8d9_0_27px,#eadfb8_28px)] leading-7 [&_h3]:my-4 [&_h3]:font-bold'
       }
     >
-      <h1>{t('Ongoing projects', '進行中的計畫')}</h1>
+      <h1>{strings.ongoingProjects}</h1>
       <h3>Notion Kit</h3>
-      {t(
-        'Rebuilding the database table view so I can use it in my own apps.',
-        '重現資料庫的表格檢視，讓我能在自己的應用裡使用。',
-      )}
+      {strings.tableNote}
       <h3>Parkour Videos</h3>
-      {t('On the café TV', '咖啡廳電視播放中')} — Tokyo 2026 / 0523
+      {strings.cafeTV} — Tokyo 2026 / 0523
       <hr className="my-4" />
-      <button onClick={() => open('welcome')}>
-        {t('Welcome note', '歡迎筆記')}
-      </button>
+      <button onClick={() => open('welcome')}>{strings.welcomeNote}</button>
     </article>
   )
 }

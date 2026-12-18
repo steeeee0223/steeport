@@ -10,26 +10,26 @@ import '@notion-kit/ui/style.css'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { t } from '../preferences'
+import { strings } from '../preferences'
 import { projects } from '../projects'
 import './playground.css'
 
 const key = 'mac.table.v1'
-const ongoing = t('Ongoing', '進行中')
+const ongoing = strings.ongoing
 type DataSource = DatabaseState['dataSources'][number]
 const projectTimestamp = Date.parse('2026-12-17T12:00:00+08:00')
 const defaultColumns: DataSource['properties'] = [
-  { id: 'title', name: t('Name', '名稱'), type: 'title', width: '175' },
-  { id: 'kind', name: t('Type', '類型'), type: 'text', width: '130' },
+  { id: 'title', name: strings.name, type: 'title', width: '175' },
+  { id: 'kind', name: strings.type, type: 'text', width: '130' },
 ]
 const projectSource: DataSource = {
   id: 'projects',
-  name: t('Projects', '專案'),
+  name: strings.projects,
   properties: [
     ...defaultColumns,
     {
       id: 'status',
-      name: t('Status', '狀態'),
+      name: strings.status,
       type: 'select',
       width: '105',
       config: {
@@ -42,13 +42,13 @@ const projectSource: DataSource = {
     },
     {
       id: 'last-edited-by',
-      name: t('Last edited by', '最後編輯者'),
+      name: strings.lastEditor,
       type: 'last-edited-by',
       width: '175',
     },
     {
       id: 'last-modified-at',
-      name: t('Last modified at', '最後修改時間'),
+      name: strings.lastModified,
       type: 'last-edited-time',
       width: '185',
       config: { dateFormat: 'full', timeFormat: 'hidden' },
@@ -112,7 +112,7 @@ function loadDatabase(): DatabaseState {
         views: [
           {
             id: 'table',
-            name: t('My table', '我的表格'),
+            name: strings.myTable,
             dataSourceId: 'items',
             view: createTableViewState(),
           },
@@ -120,7 +120,7 @@ function loadDatabase(): DatabaseState {
         dataSources: [
           {
             id: 'items',
-            name: t('Items', '項目'),
+            name: strings.items,
             properties: [...defaultColumns],
             data: [],
           },
@@ -144,16 +144,11 @@ function Playground() {
     <TooltipProvider>
       <header className="px-[min(96px,9vw)] pt-[clamp(20px,7vh,52px)] pb-5">
         <h1 className="text-[clamp(22px,3vw,32px)] font-semibold">
-          {t('Notion Kit Playground', 'Notion Kit 實驗室')}
+          {strings.kitPlayground}
         </h1>
-        <p className="mt-1.5 text-sm text-[#686865]">
-          {t(
-            'Sort and filter my projects, or create a view of your own.',
-            '用排序和篩選探索我的專案，或新增自己的檢視。',
-          )}
-        </p>
+        <p className="mt-1.5 text-sm text-[#686865]">{strings.tableIntro}</p>
       </header>
-      {failed && t('Could not save', '無法儲存')}
+      {failed && strings.saveFailed}
       <Database
         database={database}
         onDatabaseChange={(update) =>

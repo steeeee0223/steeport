@@ -1,4 +1,4 @@
-import { Coffee, LogOut, Wifi, WifiOff } from 'lucide-react'
+import { Coffee, Globe, LogOut, Wifi, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Dock, DockItem } from './cupertino/dock'
@@ -11,10 +11,12 @@ import {
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarTrigger,
 } from './cupertino/menubar'
 import { cn } from './cupertino/utils'
-import { switchLanguage, t } from './preferences'
+import { language, languages, strings, switchLanguage } from './preferences'
 import { type AppId, type OpenApp, apps } from './registry'
 
 const dockApps = apps.filter((app) => app.id !== 'welcome')
@@ -30,10 +32,10 @@ interface Power {
 }
 
 function batteryStatus(power?: Power) {
-  if (!power) return t('Battery status unavailable', '無法取得電池狀態')
-  if (!power.charging) return t('Not charging', '未充電')
-  if (power.percent === 100) return t('Fully charged', '已充飽電')
-  return t('Charging', '充電中')
+  if (!power) return strings.batteryUnavailable
+  if (!power.charging) return strings.notCharging
+  if (power.percent === 100) return strings.fullyCharged
+  return strings.charging
 }
 
 function DeviceStatus() {
@@ -88,9 +90,7 @@ function DeviceStatus() {
       })
     return () => controller.abort()
   }, [])
-  const network = online
-    ? t('Network connected', '網路已連線')
-    : t('Offline', '網路已離線')
+  const network = online ? strings.online : strings.offline
   const status = batteryStatus(power)
   const charge =
     power?.percent !== undefined ? status + ' · ' + power.percent + '%' : status
@@ -151,8 +151,32 @@ function DeviceStatus() {
   )
 }
 
+function LanguageMenu() {
+  return (
+    <MenubarMenu>
+      <MenubarTrigger aria-label={strings.language}>
+        <Globe aria-hidden />
+      </MenubarTrigger>
+      <MenubarContent align="end">
+        <MenubarRadioGroup value={language.id}>
+          {languages.map((option) => (
+            <MenubarRadioItem
+              key={option.id}
+              value={option.id}
+              lang={option.lang}
+              onClick={() => switchLanguage(option)}
+            >
+              {option.name}
+            </MenubarRadioItem>
+          ))}
+        </MenubarRadioGroup>
+      </MenubarContent>
+    </MenubarMenu>
+  )
+}
+
 function currentTime() {
-  return new Date().toLocaleTimeString(t('en-US', 'zh-TW'), {
+  return new Date().toLocaleTimeString(language.locale, {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -216,24 +240,24 @@ export function Shell({
             <MenubarContent>
               <MenubarGroup>
                 <MenubarItem onClick={() => open('welcome')}>
-                  {t('Welcome note', '歡迎筆記')}
+                  {strings.welcomeNote}
                 </MenubarItem>
                 <MenubarItem onClick={() => open('projects')}>
-                  {t('Side projects', '個人專案')}
+                  {strings.sideProjects}
                 </MenubarItem>
-                <MenubarItem onClick={exit}>
-                  {t('Back to café', '回咖啡廳')}
-                </MenubarItem>
+                <MenubarItem onClick={exit}>{strings.backToCafe}</MenubarItem>
               </MenubarGroup>
             </MenubarContent>
           </MenubarMenu>
           <MenubarMenu>
-            <MenubarTrigger app>{app?.name ?? 'Steve'}</MenubarTrigger>
+            <MenubarTrigger app className="min-w-0">
+              <span className="truncate">{app?.name ?? 'Steve'}</span>
+            </MenubarTrigger>
             <MenubarContent>
               <MenubarGroup>
                 {app && (
                   <MenubarItem onClick={close}>
-                    {t('Close', '關閉')} {app.name}
+                    {strings.closeApp(app.name)}
                   </MenubarItem>
                 )}
                 <MenubarItem onClick={() => open('launch')}>
@@ -243,7 +267,7 @@ export function Shell({
             </MenubarContent>
           </MenubarMenu>
           <MenubarMenu>
-            <MenubarTrigger>{t('Apps', '應用程式')}</MenubarTrigger>
+            <MenubarTrigger>{strings.apps}</MenubarTrigger>
             <MenubarContent>
               <MenubarGroup>
                 {apps.map((a) => (
@@ -257,15 +281,15 @@ export function Shell({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarTrigger className="hidden sm:flex">
-              {t('Window', '視窗')}
+              {strings.window}
             </MenubarTrigger>
             <MenubarContent>
               <MenubarGroup>
                 <MenubarItem disabled={!app} onClick={minimize}>
-                  {t('Minimize', '縮到最小')}
+                  {strings.minimize}
                 </MenubarItem>
                 <MenubarItem disabled={!app} onClick={zoom}>
-                  {t('Zoom', '縮放')}
+                  {strings.zoom}
                 </MenubarItem>
                 {apps
                   .filter((a) => running.includes(a.id))
@@ -278,17 +302,10 @@ export function Shell({
             </MenubarContent>
           </MenubarMenu>
           <MenubarExtras>
-            <MenubarExtra onClick={switchLanguage}>
-              {t('繁中', 'English')}
-            </MenubarExtra>
-            <MenubarExtra
-              onClick={exit}
-              aria-label={t('Back to café', '回咖啡廳')}
-            >
+            <LanguageMenu />
+            <MenubarExtra onClick={exit} aria-label={strings.backToCafe}>
               <LogOut className="hidden max-[480px]:block" aria-hidden />
-              <span className="max-[480px]:hidden">
-                {t('Back to café', '回咖啡廳')}
-              </span>
+              <span className="max-[480px]:hidden">{strings.backToCafe}</span>
             </MenubarExtra>
             <DeviceStatus />
             <Clock />

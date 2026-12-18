@@ -16,12 +16,13 @@ declare module 'virtual:books' {
   }
 
   export const gallery: {
-    title: string
     date: string
-    caption: string
     src: string
     url: string
-    english: { title: string; caption: string }
+    labels: Record<
+      'en' | 'zh' | 'ko' | 'de',
+      { title: string; caption: string }
+    >
   }[]
 
   const catalog: Partial<Record<import('./props').Book, BookContent>>

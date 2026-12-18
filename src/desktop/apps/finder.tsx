@@ -14,8 +14,8 @@ import { useEffect, useRef, useState } from 'react'
 import { gallery } from 'virtual:books'
 
 import { cn } from '../cupertino/utils'
-import { t } from '../preferences'
-import { filmType, github, projects } from '../projects'
+import { language, strings } from '../preferences'
+import { github, projects } from '../projects'
 import { type OpenApp } from '../registry'
 
 const films = [
@@ -25,8 +25,8 @@ const films = [
 
 const photos = gallery.map((item) => ({
   ...item,
-  name: t(item.english.title, item.title),
-  caption: t(item.english.caption, item.caption),
+  name: item.labels[language.id].title,
+  caption: item.labels[language.id].caption,
 }))
 type Project = (typeof projects)[number]
 type Media = (typeof films)[number] | (typeof photos)[number]
@@ -51,9 +51,7 @@ function Preview({ item, close }: { item: Media; close: () => void }) {
         <strong>{item.name}</strong>
         <button
           aria-label={
-            'file' in item
-              ? t('Close player', '關閉播放器')
-              : t('Close preview', '關閉預覽')
+            'file' in item ? strings.closePlayer : strings.closePreview
           }
           onClick={() => dialog.current?.close()}
         >
@@ -79,7 +77,7 @@ function Preview({ item, close }: { item: Media; close: () => void }) {
           <div className="px-[18px] py-3.5 [&_a]:text-[#95caff] [&_a:hover]:underline [&_p]:mb-2">
             <p>{item.caption}</p>
             <a href={item.url} target="_blank" rel="noopener noreferrer">
-              {t('Read journal entry', '閱讀開發日誌')} ↗
+              {strings.readJournal} ↗
             </a>
           </div>
         </>
@@ -97,7 +95,7 @@ function Story({ project, open }: { open: OpenApp; project: Project }) {
         </div>
         <div>
           <span className="text-[10px] tracking-[0.08em] text-[#798494]">
-            {t('DEVELOPMENT / COMPONENT LIBRARY', '開發 / 元件庫')}
+            {strings.library}
           </span>
           <h1 className="my-1 text-[28px] leading-tight font-bold tracking-tight">
             {project.name}
@@ -106,23 +104,11 @@ function Story({ project, open }: { open: OpenApp; project: Project }) {
         </div>
       </div>
       <div className="max-w-[620px] [&_p]:my-5 [&_p]:text-[#414b57]">
-        <p>
-          {t(
-            'I love the way Notion feels. I started Notion Kit to find out how its components work, by building them myself.',
-            '我喜歡 Notion 的介面，好奇它的元件是怎麼做出來的，於是開始自己動手做 Notion Kit。',
-          )}
-        </p>
-        <p>
-          {t(
-            'My biggest challenge was recreating the database table view so I could reuse it in my own web apps. I built a plugin registry to make adding new property types easier.',
-            '我最想挑戰的是重現資料庫的表格檢視，讓我能在自己的網頁應用裡自由使用。我設計了 plugin registry，方便擴充新的欄位屬性。',
-          )}
-        </p>
+        <p>{strings.kitIntro}</p>
+        <p>{strings.kitChallenge}</p>
         <footer className="mt-[26px] flex flex-wrap items-center gap-2.5 text-xs text-[#344253] [&>*]:rounded-[7px] [&>*]:bg-[#edf1f6] [&>*]:px-3 [&>*]:py-2 [&>*:hover]:brightness-90 [&>button:first-child]:bg-[#1676de] [&>button:first-child]:text-white">
-          <button onClick={() => open('play')}>
-            {t('Try table view', '試用表格')}
-          </button>
-          <button onClick={() => open('browser')}>{t('Docs', '文件')}</button>
+          <button onClick={() => open('play')}>{strings.tryTable}</button>
+          <button onClick={() => open('browser')}>{strings.docs}</button>
           <a
             href={github + '/notion-kit'}
             target="_blank"
@@ -163,7 +149,7 @@ function FileItem({
   let description: string
   if (video) {
     src = `./films/${item.file}.jpg`
-    description = t('Video', '影片') + ' · MP4'
+    description = strings.video + ' · MP4'
   } else if (photo) {
     src = item.src
     description = item.date
@@ -194,13 +180,13 @@ const collections = new Map<string, Media[]>([
   ['films', films],
   ['steeport', photos],
 ])
-const all = t('All projects', '所有專案')
+const all = strings.allProjects
 const projectTypes = new Set(projects.map((p) => p.type))
 const categories = [
   { name: all, Icon: Folder },
   ...Array.from(projectTypes, (name) => ({
     name,
-    Icon: name === filmType ? Film : CodeXml,
+    Icon: name === strings.film ? Film : CodeXml,
   })),
 ]
 
@@ -220,14 +206,12 @@ export function Finder({ open }: { open: OpenApp }) {
   const items = projects.filter((p) => category === all || category === p.type)
   const current = items.find((p) => p.id === selected)
   const entries = current ? collections.get(current.id) : items
-  const categoryTitle =
-    category === all ? t('Side projects', '個人專案') : category
-  const itemCount =
-    items.length + t(items.length === 1 ? ' item' : ' items', ' 個項目')
+  const categoryTitle = category === all ? strings.sideProjects : category
+  const itemCount = strings.itemCount(items.length)
   return (
     <div className="finder flex h-full bg-mac-window text-[13px] leading-normal text-mac-label @max-[575px]:flex-col [&_svg]:size-4 [&_svg]:shrink-0">
       <div className="flex w-[164px] shrink-0 flex-col overflow-auto border-r border-mac-separator bg-[#eff2f5] px-2 py-2.5 @max-[575px]:w-full @max-[575px]:flex-row @max-[575px]:p-1.5 @max-[575px]:text-xs @max-[575px]:whitespace-nowrap [&_strong]:mx-2 [&_strong]:mt-3 [&_strong]:mb-1.5 [&_strong]:text-[11px] [&_strong]:text-[#73777e] @max-[575px]:[&_strong]:hidden [&_svg]:text-[#1682eb]">
-        <strong>{t('Favorites', '喜好項目')}</strong>
+        <strong>{strings.favorites}</strong>
         {categories.map(({ name, Icon }) => (
           <button
             className={controls}
@@ -242,20 +226,20 @@ export function Finder({ open }: { open: OpenApp }) {
             {name}
           </button>
         ))}
-        <strong>{t('Shortcuts', '捷徑')}</strong>
+        <strong>{strings.shortcuts}</strong>
         <button
           className={cn(controls, '@max-[575px]:hidden')}
           onClick={() => open('play')}
         >
           <Table2 />
-          {t('Playground', '實驗室')}
+          {strings.playground}
         </button>
         <button
           className={cn(controls, '@max-[575px]:hidden')}
           onClick={() => open('notes')}
         >
           <NotebookPen />
-          {t('Notes', '備忘錄')}
+          {strings.notes}
         </button>
       </div>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -263,7 +247,7 @@ export function Finder({ open }: { open: OpenApp }) {
           {current && (
             <button
               className={controls}
-              aria-label={t('Back to projects', '返回專案')}
+              aria-label={strings.backToProjects}
               onClick={() => setSelected('')}
             >
               <ChevronLeft />
@@ -274,7 +258,7 @@ export function Finder({ open }: { open: OpenApp }) {
             <>
               <button
                 className={controls}
-                aria-label={t('Grid view', '格狀檢視')}
+                aria-label={strings.gridView}
                 aria-pressed={!list}
                 onClick={() => setList(false)}
               >
@@ -282,7 +266,7 @@ export function Finder({ open }: { open: OpenApp }) {
               </button>
               <button
                 className={controls}
-                aria-label={t('List view', '列表檢視')}
+                aria-label={strings.listView}
                 aria-pressed={list}
                 onClick={() => setList(true)}
               >

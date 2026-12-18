@@ -104,7 +104,7 @@ Put each chapter in a numbered Markdown file, such as `01-floor-plan.md`. Includ
 
 The café reader and the shareable page use the same chapter files. The reader's **Open shareable page** link opens the current chapter by its filename. Keep filenames stable once their links are shared.
 
-To feature a development journal chapter in Finder’s **Steeport** gallery, add `gallery.title` and `gallery.caption` in English to its front matter. Finder uses the chapter date, title, and first standalone image with its Chinese caption. See [the floor plan chapter](content/books/steeport-devlog/01-floor-plan.md).
+To feature a development journal chapter in Finder’s **Steeport** gallery, add `gallery.title` and `gallery.caption` in English to its front matter. Finder uses the chapter date, title, and first standalone image with its Chinese caption. Add a title and caption under `gallery.ko` for Korean and `gallery.de` for German. Missing translations default to English. See [the floor plan chapter](content/books/steeport-devlog/01-floor-plan.md).
 
 ## Rebuild the music
 

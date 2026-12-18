@@ -1,10 +1,33 @@
-export const chinese =
-  (localStorage.getItem('mac.lang') ??
-    (/^zh-(TW|HK|MO|Hant)/i.test(navigator.language) ? 'zh' : 'en')) === 'zh'
-export const t = (en: string, zh: string) => (chinese ? zh : en)
-document.documentElement.lang = t('en', 'zh-Hant')
-export function switchLanguage() {
-  localStorage.setItem('mac.lang', t('zh', 'en'))
+import { de } from './locales/de'
+import { en } from './locales/en'
+import { ko } from './locales/ko'
+import { zh } from './locales/zh'
+
+export const languages = [
+  { id: 'en', name: 'English', lang: 'en', locale: 'en-US', strings: en },
+  { id: 'zh', name: '繁體中文', lang: 'zh-Hant', locale: 'zh-TW', strings: zh },
+  { id: 'ko', name: '한국어', lang: 'ko', locale: 'ko-KR', strings: ko },
+  { id: 'de', name: 'Deutsch', lang: 'de', locale: 'de-DE', strings: de },
+] as const
+
+type Language = (typeof languages)[number]
+const languageKey = 'mac.lang'
+const saved = localStorage.getItem(languageKey)
+const browser = new Intl.Locale(navigator.language)
+export const language =
+  languages.find(({ id }) => id === saved) ??
+  languages.find(
+    ({ id }) =>
+      id === browser.language &&
+      (id !== 'zh' || browser.maximize().script === 'Hant'),
+  ) ??
+  languages[0]
+export const { strings } = language
+document.documentElement.lang = language.lang
+
+export function switchLanguage(next: Language) {
+  if (next === language) return
+  localStorage.setItem(languageKey, next.id)
   location.reload()
 }
 
@@ -23,10 +46,10 @@ export function setSkipWelcome(skip: boolean) {
 export const wallpapers = [
   {
     id: 'coffee',
-    name: t('Coffee Break', '窗邊咖啡'),
+    name: strings.coffee,
     src: './mac/coffee.svg',
   },
-  { id: 'leo', name: t('Lazy Leo', '雷歐午睡中'), src: './mac/leo.svg' },
+  { id: 'leo', name: strings.leo, src: './mac/leo.svg' },
 ] as const
 export type Wallpaper = (typeof wallpapers)[number]
 

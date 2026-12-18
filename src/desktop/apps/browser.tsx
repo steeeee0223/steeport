@@ -9,7 +9,7 @@ import {
 import githubIcon from 'simple-icons/icons/github.svg'
 import linkedinIcon from 'simple-icons/icons/linkedin.svg'
 
-import { t } from '../preferences'
+import { strings } from '../preferences'
 import { github } from '../projects'
 import { useNavigation } from '../use-navigation'
 
@@ -37,8 +37,6 @@ const sites: Site[] = [
     url: 'https://www.linkedin.com/in/shih-wen-yu-2b0ab1134/',
   },
 ]
-
-const externalLabel = t('Open in new tab', '在新分頁開啟')
 
 function EmbeddedPage({
   site,
@@ -85,18 +83,16 @@ function EmbeddedPage({
             if (e.target === e.currentTarget) setPhase('ready')
           }}
           role="status"
-          aria-label={t('Loading ', '載入中 · ') + site.name}
+          aria-label={strings.loading(site.name)}
         >
           {phase === 'slow' ? (
             <div className="browser-slow p-3 text-center">
-              <p className="mb-3">
-                {t('This page is taking a while.', '頁面載入時間較長。')}
-              </p>
+              <p className="mb-3">{strings.slowPage}</p>
               <button
                 className="rounded-lg bg-mac-selection px-3.5 py-1.5 text-white"
                 onClick={reload}
               >
-                {t('Try again', '重試')}
+                {strings.tryAgain}
               </button>
               <a
                 className="ml-3 text-mac-link"
@@ -104,7 +100,7 @@ function EmbeddedPage({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {externalLabel} ↗
+                {strings.openInTab} ↗
               </a>
             </div>
           ) : (
@@ -166,7 +162,7 @@ function AddressBar({
         aria-expanded={query !== null}
         aria-activedescendant={active >= 0 ? 'site-' + active : undefined}
         className="w-full rounded-lg border border-black/10 bg-white/60 px-2.5 py-1.5 text-center focus:bg-white focus:outline-[#558feb]"
-        aria-label={t('Address', '網址')}
+        aria-label={strings.address}
         autoComplete="off"
         spellCheck={false}
         value={query ?? site.url}
@@ -224,7 +220,7 @@ function AddressBar({
                   {s.url}
                 </button>
               ))
-            : t('No matching bookmarks', '找不到符合的書籤')}
+            : strings.noBookmarks}
         </div>
       )}
     </div>
@@ -243,22 +239,18 @@ export function Browser({ ref }: { ref: Ref<() => void> }) {
   return (
     <div className="flex h-full flex-col">
       <div className="z-10 flex shrink-0 items-center gap-1 bg-[#eeedf0] px-2 pt-1 pb-2 text-xs text-[#48484b] [&_svg]:size-[17px] [&>a]:rounded-md [&>a]:p-1.5 [&>a:hover]:bg-black/5 [&>button]:rounded-md [&>button]:p-1.5 [&>button:disabled]:opacity-30 [&>button:enabled:hover]:bg-black/5">
-        <button title={t('Back', '上一頁')} disabled={!back} onClick={back}>
+        <button title={strings.back} disabled={!back} onClick={back}>
           <ChevronLeft />
         </button>
-        <button
-          title={t('Forward', '下一頁')}
-          disabled={!forward}
-          onClick={forward}
-        >
+        <button title={strings.forward} disabled={!forward} onClick={forward}>
           <ChevronRight />
         </button>
         <AddressBar key={revision} site={current} visit={openSite} />
-        <button title={t('Reload', '重新整理')} onClick={reload}>
+        <button title={strings.reload} onClick={reload}>
           <RotateCw />
         </button>
         <a
-          title={externalLabel}
+          title={strings.openInTab}
           href={current.url}
           target="_blank"
           rel="noopener noreferrer"

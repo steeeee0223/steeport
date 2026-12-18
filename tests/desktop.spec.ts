@@ -68,7 +68,8 @@ test('mobile desktop language and launchpad', async ({ browser }) => {
   await page.getByTitle('Launchpad').tap()
   await page.locator('.launch').getByRole('button', { name: '備忘錄' }).tap()
   await expect(page.getByText('進行中的計畫')).toBeVisible()
-  await page.getByText('English').tap()
+  await page.getByRole('menubar').getByLabel('語言').tap()
+  await page.getByRole('menuitemradio', { name: 'English' }).tap()
   await expect(page.getByText('Explore →')).toBeVisible()
   await page.close()
 })
@@ -353,12 +354,83 @@ test('System Settings applies wallpaper immediately and shares the menu language
   await settings.getByRole('button', { name: '繁體中文' }).click()
   await expect(page.getByText('開始探索 →')).toBeVisible()
   await expect(desktop).toHaveCSS('background-image', /leo\.svg/)
-  await page.getByRole('menubar').getByText('English').click()
+  await page.getByRole('menubar').getByLabel('語言').click()
+  await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(page.getByText('Explore →')).toBeVisible()
   await page.getByTitle('System Settings').click()
   await expect(
     settings.getByRole('button', { name: 'Lazy Leo' }),
   ).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Korean and German share the desktop language across settings, menu and apps', async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({
+    locale: 'ko-KR',
+    viewport: { width: 375, height: 720 },
+    hasTouch: true,
+  })
+  try {
+    await page.goto('/desktop.html')
+    const html = page.locator('html')
+    const settings = page.locator('.settings')
+    const menu = page.getByRole('menubar')
+    await expect(html).toHaveAttribute('lang', 'ko')
+    await page.getByTitle('시스템 설정').tap()
+    const search = settings.getByRole('searchbox')
+    await search.fill('Deutsch')
+    await search.press('Enter')
+    const korean = settings.getByRole('button', { name: '한국어' })
+    await expect(korean).toHaveAttribute('aria-pressed', 'true')
+    await korean.tap()
+    await expect(settings).toBeVisible()
+    await settings.getByRole('button', { name: 'Deutsch' }).tap()
+    await expect(html).toHaveAttribute('lang', 'de')
+    await page.reload()
+    await page.getByTitle('Systemeinstellungen').tap()
+    await settings.getByRole('button', { name: 'Sprache' }).tap()
+    await expect(
+      settings.getByRole('button', { name: 'Deutsch' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(menu.getByLabel('Sprache')).toBeInViewport()
+    await page.screenshot({ path: info.outputPath('de-mobile.png') })
+    await menu.getByLabel('Sprache').tap()
+    await expect(page.getByRole('menuitemradio', { checked: true })).toHaveText(
+      'Deutsch',
+    )
+    await page.getByRole('menuitemradio', { name: '한국어' }).tap()
+    await expect(html).toHaveAttribute('lang', 'ko')
+    await page.getByText('둘러보기 →').tap()
+    await page.getByText('Steeport', { exact: true }).tap()
+    await page.getByText('평면도', { exact: true }).tap()
+    await expect(page.getByRole('dialog')).toContainText('카페 가구 배치')
+  } finally {
+    await page.close()
+  }
+})
+
+test('German browser locale and Korean preference apply to the Playground frame', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ locale: 'de-AT' })
+  try {
+    await page.goto('/desktop.html')
+    await page.getByTitle('Systemeinstellungen').click()
+    const settings = page.locator('.settings')
+    await settings.getByRole('searchbox').fill('한국어')
+    await settings.getByRole('button', { name: 'Sprache' }).click()
+    await settings.getByRole('button', { name: '한국어' }).click()
+    await page.getByTitle('실험실').click()
+    const frame = page.frameLocator('iframe')
+    await expect(frame.locator('html')).toHaveAttribute('lang', 'ko')
+    await expect(
+      frame.getByRole('heading', { name: 'Notion Kit 실험실' }),
+    ).toBeVisible()
+    await expect(frame.getByText('진행 중').first()).toBeVisible()
+  } finally {
+    await page.close()
+  }
 })
 
 test('Steeport gallery opens each original image and matching journal chapter', async ({
