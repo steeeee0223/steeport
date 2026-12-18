@@ -45,11 +45,12 @@ test('Calendar navigates local dates and opens each full journal entry in a sepa
   await app.getByLabel('Previous month').click()
   await expect(grid).toHaveAccessibleName('December 2026')
   await app.getByRole('button', { name: /Latest entry/ }).click()
-  await expect(selected).toHaveAccessibleName(/November 22, 2026/)
+  await expect(selected).toHaveAccessibleName(/December 18, 2026/)
   await expect(app.getByRole('link')).toHaveAttribute(
     'href',
-    journalUrl + '#12-reading-room-and-studio',
+    journalUrl + '#13-laptop',
   )
+  await app.getByLabel('Previous month').click()
   await app
     .getByRole('button', { name: /November 8, 2026, 4 entries/ })
     .press('Enter')
@@ -67,11 +68,11 @@ test('Calendar navigates local dates and opens each full journal entry in a sepa
   await expect(links).toHaveCount(1)
   await expect(links).toHaveAttribute('href', journalUrl + '#05-compression')
   await app.getByRole('button', { name: /Latest entry/ }).click()
-  await expect(selected).toHaveAccessibleName(/November 22, 2026/)
+  await expect(selected).toHaveAccessibleName(/December 18, 2026/)
   await app.getByLabel('Next month').focus()
   await page.keyboard.press('Tab')
   await expect(selected).toBeFocused()
-  await expect(selected).toHaveAccessibleName(/November 22, 2026/)
+  await expect(selected).toHaveAccessibleName(/December 18, 2026/)
   await app.getByRole('button', { name: 'Today', exact: true }).click()
   await expect(selected).toHaveAccessibleName(/December 31, 2026/)
 })
@@ -195,7 +196,9 @@ test('laptop keeps the Calendar date and Maps selection on returning from the ca
     desktop.getByRole('button', { name: 'Hsinchu', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
   await desktop.locator('.maps .wb-close').click()
-  await expect(desktop.getByRole('link', { name: '走出咖啡廳' })).toBeVisible()
+  await expect(
+    desktop.getByRole('link', { name: '在筆電裡翻開這本書' }),
+  ).toBeVisible()
 })
 
 test('Maps keeps film links available without WebGL', async ({ page }) => {

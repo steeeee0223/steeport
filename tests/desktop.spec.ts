@@ -472,7 +472,7 @@ test('Steeport gallery opens each original image and matching journal chapter', 
   await finder.getByRole('button', { name: 'Development' }).click()
   await finder.getByText('Steeport', { exact: true }).click()
   const photos = finder.locator('.finder-files button')
-  await expect(photos).toHaveCount(6)
+  await expect(photos).toHaveCount(7)
   await page.mouse.move(0, 0)
   await expect
     .poll(() =>
