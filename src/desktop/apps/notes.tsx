@@ -55,24 +55,3 @@ export function Notes({ open }: { open: OpenApp }) {
     </article>
   )
 }
-
-export function TV() {
-  return (
-    <article
-      className={
-        article +
-        ' bg-[#153b32] bg-[radial-gradient(circle_at_80%_80%,#e5bb67_12%,transparent_12.3%)] text-[#fff6d8]'
-      }
-    >
-      <small className="tracking-[2px] text-[#eccf92]">STEVE TV　/　01</small>
-      <h1>Making Notion Kit</h1>
-      <p className="my-4">
-        {t(
-          'From individual components to a database table view.',
-          '從一個個元件，到完整的資料庫表格。',
-        )}
-      </p>
-      <strong>{t('In production', '製作中')}</strong>
-    </article>
-  )
-}

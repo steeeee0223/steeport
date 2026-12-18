@@ -15,6 +15,7 @@ const sizes: Partial<Record<WindowId, [number, number]>> = {
   play: [1140, 666],
   settings: [740, 562],
   welcome: [516, 360],
+  tv: [720, 544],
 }
 export type Windows = Map<WindowId, WinBox>
 
@@ -62,6 +63,7 @@ export function AppWindow({
       },
       // Opening a menu blurs WinBox but its commands still target this app.
       onminimize() {
+        box.body.querySelector('video')?.pause()
         box.hide()
         if (![...registry.values()].some((other) => other.focused)) onFocus()
       },

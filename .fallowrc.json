@@ -1,3 +1,8 @@
 {
-  "supportEntry": ["scripts/measure-cafe.mjs", "public/book.css"]
+  "supportEntry": [
+    "scripts/measure-cafe.mjs",
+    "scripts/film/render.mjs",
+    "scripts/film/notion-kit.js",
+    "public/book.css"
+  ]
 }

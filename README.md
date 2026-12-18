@@ -115,6 +115,19 @@ python3 scripts/compose_cafe_music.py /tmp/steeport-afternoon.wav
 afconvert -f m4af -d aac -b 96000 /tmp/steeport-afternoon.wav public/afternoon-loop.m4a
 ```
 
+## Rebuild Making Notion Kit
+
+Open TV in the laptop Dock to play [episode 01](public/films/making-notion-kit.mp4). The film loads when you press Play. After the credits, choose **Try table view** to open the interactive Playground.
+
+To edit the film, change the Canvas shots in `scripts/film/notion-kit.js` or the score in `scripts/score_notion_kit.py`. The renderer starts Vite and captures the Playground in a fresh Chrome profile. If you change the table layout, check the cursor positions in `demo()`.
+
+Install the project dependencies, Chrome, Python 3 and FFmpeg with libx264 and AAC. Run the first command to preview selected seconds in a temporary directory. The second replaces the poster and 720p MP4 in `public/films`.
+
+```sh
+node scripts/film/render.mjs 3 15 23 31 37.5 44 50
+node scripts/film/render.mjs
+```
+
 ## Rebuild scene assets
 
 Blender and the browser share the room dimensions, furniture footprints, and interaction positions in [scene/layout.json](scene/layout.json).

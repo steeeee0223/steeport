@@ -12,8 +12,9 @@ import { createRoot } from 'react-dom/client'
 import { Browser } from './apps/browser'
 import { Finder } from './apps/finder'
 import { Mines } from './apps/mines'
-import { Notes, TV, Welcome } from './apps/notes'
+import { Notes, Welcome } from './apps/notes'
 import { Settings } from './apps/settings'
+import { TV } from './apps/tv'
 import './desktop.css'
 import { Launchpad } from './launchpad'
 import { saveWallpaper, savedWallpaper, shouldSkipWelcome } from './preferences'
@@ -85,7 +86,7 @@ function Desktop() {
       case 'notes':
         return <Notes open={open} />
       case 'tv':
-        return <TV />
+        return <TV open={open} hidden={launch} />
       case 'mines':
         return <Mines />
       case 'play':

@@ -428,12 +428,13 @@ async function start() {
   if (failed) return
   window.addEventListener('message', (event) => {
     if (
-      event.origin === window.location.origin &&
-      event.source === view.desktop.contentWindow &&
-      event.data === 'leave-desktop' &&
-      cafe.screenFocus?.kind === 'laptop'
+      event.origin !== window.location.origin ||
+      event.source !== view.desktop.contentWindow ||
+      cafe.screenFocus?.kind !== 'laptop'
     )
-      leaveScreen()
+      return
+    if (event.data === 'leave-desktop') leaveScreen()
+    if (event.data === 'desktop-film-playing') music.stop()
   })
   const fixtureActions: {
     button: HTMLButtonElement
