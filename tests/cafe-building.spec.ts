@@ -6,8 +6,14 @@ import {
   cellEdges,
   entryEdge,
   starterSize,
-} from '../src/annex'
-import { openCafe, settingsButton, switchView, view } from './cafe-fixtures'
+} from '@/features/build/annex'
+
+import {
+  openCafe,
+  settingsButton,
+  switchView,
+  view,
+} from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -57,7 +63,7 @@ test('builds a connected room, keeps its walkway clear and restores it on reload
   const feedback = page.locator('#build-feedback')
   await settingsButton(page).click()
   await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
   await expect(plot).toBeFocused()
   await plot.press('Enter')
   await expect(feedback).toContainText('The café passage is open')
@@ -241,7 +247,9 @@ test('pans and drag-paints beyond the starter room, with one undo per stroke', a
   })
   await openCafe(page)
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   const plot = page.getByRole('img', { name: /^Build plot/ })
   await expect(
     page.getByRole('group', { name: 'Build camera' }).locator('svg'),
@@ -299,7 +307,9 @@ test('pans and drag-paints beyond the starter room, with one undo per stroke', a
     furniture: [{ cell: annexEntry - 2 * annexSize, kind: 'shelf' }],
   })
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   await expect(page.getByRole('button', { name: 'Attach room' })).toBeDisabled()
   await page.keyboard.press('4')
   for (let column = 0; column < 8; column++) await plot.press('ArrowLeft')
@@ -312,7 +322,9 @@ test('drag-builds a continuous wall around a corner and undoes both runs at once
 }, info) => {
   await openCafe(page)
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   await page.getByRole('button', { name: 'Wall', exact: true }).click()
   const plot = page.getByRole('img', { name: /^Build plot/ })
   const bounds = await plot.boundingBox()
@@ -360,7 +372,9 @@ test('uses the rotated, zoomed camera to place and edit a partition independentl
 }, info) => {
   await openCafe(page)
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   const plot = page.getByRole('img', { name: /^Build plot/ })
   const feedback = page.locator('#build-feedback')
   await page.getByRole('button', { name: 'Rotate right', exact: true }).click()
@@ -425,7 +439,9 @@ test('the furniture catalog places café seating and a full-size table in an ope
 }, info) => {
   await openCafe(page)
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   const plot = page.getByRole('img', { name: /^Build plot/ })
   const feedback = page.locator('#build-feedback')
   await page.getByRole('button', { name: 'Attach room', exact: true }).click()
@@ -472,7 +488,9 @@ test.describe('touch building', () => {
   }) => {
     await openCafe(page)
     await settingsButton(page).tap()
-    await page.getByRole('button', { name: 'Build mode', exact: true }).tap()
+    await page
+      .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+      .tap()
     const plot = page.getByRole('img', { name: /^Build plot/ })
     const bounds = await plot.boundingBox()
     if (!bounds) throw new Error('Expected the plot to be visible')
@@ -530,7 +548,9 @@ test.describe('touch building', () => {
   test('places several wall segments with one touch drag', async ({ page }) => {
     await openCafe(page)
     await settingsButton(page).tap()
-    await page.getByRole('button', { name: 'Build mode', exact: true }).tap()
+    await page
+      .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+      .tap()
     await page.getByRole('button', { name: 'Wall', exact: true }).tap()
     const bounds = await page
       .getByRole('img', { name: /^Build plot/ })
@@ -572,7 +592,9 @@ test.describe('touch building', () => {
     await openCafe(page)
     await switchView(page, true)
     await settingsButton(page).tap()
-    await page.getByRole('button', { name: 'Build mode', exact: true }).tap()
+    await page
+      .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+      .tap()
     await page.getByRole('button', { name: 'Attach room' }).tap()
     await page.getByRole('button', { name: 'Furniture', exact: true }).tap()
     const plot = page.getByRole('img', { name: /^Build plot/ })
@@ -602,7 +624,9 @@ test('rotates a bookshelf before placement and an existing chair after placement
 }) => {
   await openCafe(page)
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   await page.getByRole('button', { name: 'Attach room' }).click()
   await page.getByRole('button', { name: 'Furniture', exact: true }).click()
   const plot = page.getByRole('img', { name: /^Build plot/ })
@@ -646,7 +670,9 @@ test('rotates a bookshelf before placement and an existing chair after placement
   expect(await stored()).toMatchObject({ furniture })
   await page.reload()
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Build mode', exact: true }).click()
+  await page
+    .getByRole('menuitemcheckbox', { name: 'Build mode', exact: true })
+    .click()
   await page.keyboard.press('4')
   for (let i = 0; i < 3; i++) await plot.press('ArrowLeft')
   await plot.press('ArrowUp')

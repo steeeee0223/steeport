@@ -36,5 +36,5 @@ The generator saves both the packed `.blend` and `.glbz`. It stores texture path
 
 - The generator uses face indices from the original Grab3D mesh to color the liner, rear panel, and shelf. If you replace the source mesh, check those indices before assigning the black material.
 - Keep the `Steel office safe` parent and `Workshop safe door` node. The renderer finds them by name and rotates the door around the Blender origin. Check that the door clears the bench and sits flush with the frame when shut.
-- The desk and monitors come from `workshop-setup.glbz`. If you replace that file, keep the display node names that `src/workshop-visuals.ts` reads.
+- The desk and monitors come from `workshop-setup.glbz`. If you replace that file, keep the display node names that `src/features/workshop/workshop-visuals.ts` reads.
 - After exporting, inspect the worktop and open the safe from the aisle in the running site. Run `pnpm test tests/workshop.spec.ts` to check the safe, keypad, and terminal fallback. [Studio controls](scene-interaction.md#造訪駭客工作室)

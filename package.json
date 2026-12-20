@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#scripts/*": "./scripts/*"
+  },
   "packageManager": "pnpm@12.16.1",
   "engines": {
     "node": "^26.13.0",

@@ -13,7 +13,7 @@ import {
   furnitureTurns,
   partitionSize,
   starterSize,
-} from '../src/annex'
+} from '@/features/build/annex'
 import {
   type Cafe,
   canLeoWalk,
@@ -21,9 +21,9 @@ import {
   initialCafe,
   layout,
   walk,
-} from '../src/cafe'
-import { initialLeo, leoRoutine } from '../src/leo'
-import { inReach } from '../src/props'
+} from '@/features/cafe/cafe'
+import { inReach } from '@/features/cafe/props'
+import { initialLeo, leoRoutine } from '@/features/leo/leo'
 
 test('the two camera modes share the table collisions and both side aisles', () => {
   for (const view of ['first-person', 'pixel'] satisfies Cafe['view'][]) {

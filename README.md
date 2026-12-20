@@ -65,20 +65,18 @@ Walk into a freestanding chair to slide it if there's room. You can open and clo
 
 ## Project structure
 
-| Path                                                                 | Responsibility                                                                                                           |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `src/main.ts`, `src/cafe.ts`, `src/view.ts`                          | Connect the HTML controls, visitor and room state, and Three.js renderer. Both camera modes read the same visitor state. |
-| `src/desktop/`                                                       | Run the laptop desktop in `desktop.html`. React renders apps into WinBox frames. The Playground opens in `table.html`.   |
-| `src/desktop/apps/`, `src/desktop/cupertino/`                        | Keep app screens separate from shared macOS components and Tailwind theme tokens.                                        |
-| `src/annex.ts`, `src/annex-visuals.ts`                               | Validate, save, and render the Build mode plot.                                                                          |
-| `src/workshop.ts`, `src/workshop-demo.ts`, `src/workshop-visuals.ts` | Present the terminal, simulate its responses in the browser, and render the studio.                                      |
-| `scene/`, `scripts/`, `public/`                                      | Store the Blender sources, build scripts, and assets served to the browser.                                              |
-| `content/books/`, `scripts/books.mjs`                                | Compile Markdown for the in-scene reader and standalone HTML.                                                            |
-| `tests/`                                                             | Test scene controls, guides, book pages, and fallbacks with Playwright.                                                  |
+Use `@/` for modules under `src/` and `@scene/` for scene data. Keep feature-specific code in `src/features/<feature>/` and reusable Three.js helpers in `src/shared/three/`. The café settings in `src/features/settings/` render scene state and send actions back to `src/app/main.ts`.
 
-Architecture records explain why the two views share state, how the studio terminal runs in the browser, and how Markdown feeds both readers. [Camera state](docs/decisions/0001-share-state-between-camera-modes.md) · [Studio demo](docs/decisions/0002-keep-the-studio-demo-client-side.md) · [Book publishing](docs/decisions/0003-publish-both-book-views-from-markdown.md)
-
-The physical-phone and first-time visitor checks are still pending. [Milestones and acceptance criteria](docs/milestones.md)
+| Path                                                                                                                       | Responsibility                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/main.ts`, `src/features/cafe/cafe.ts`, `src/features/cafe/view.ts`                                                | Connect the HTML controls, visitor and room state, and Three.js renderer. Both camera modes read the same visitor state. |
+| `src/features/desktop/`                                                                                                    | Run the laptop desktop in `desktop.html`. React renders apps into WinBox frames. The Playground opens in `table.html`.   |
+| `src/features/desktop/apps/`, `src/features/desktop/cupertino/`                                                            | Keep app screens separate from shared macOS components and Tailwind theme tokens.                                        |
+| `src/features/build/annex.ts`, `src/features/build/annex-visuals.ts`                                                       | Validate, save, and render the Build mode plot.                                                                          |
+| `src/features/workshop/workshop.ts`, `src/features/workshop/workshop-demo.ts`, `src/features/workshop/workshop-visuals.ts` | Present the terminal, simulate its responses in the browser, and render the studio.                                      |
+| `scene/`, `scripts/`, `public/`                                                                                            | Store the Blender sources, build scripts, and assets served to the browser.                                              |
+| `content/books/`, `scripts/books.mjs`                                                                                      | Compile Markdown for the in-scene reader and standalone HTML.                                                            |
+| `tests/`                                                                                                                   | Test scene controls, guides, book pages, and fallbacks with Playwright.                                                  |
 
 ## Add a book
 
@@ -156,7 +154,7 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/build_cafe.py
 
 The room generator uses `cafe_geometry.py` for meshes, `cafe_surfaces.py` for materials, and `cafe_lighting.py` for light bakes. The editable room includes Leo from `public/models/leo.blend`. The browser loads Leo’s three poses from `public/models/leo.glbz`. [Leo model development log](models/cat-archives/index.html) · [Rebuild Leo](scene/leo/reference_notes.md)
 
-[Editable Blender scene](scene/cafe.blend) · [Seated still](public/studies/window-seat.jpg) · [Standing interior still](public/studies/standing-turn.jpg) · [Café concept floor plan](docs/cafe-floor-plan.svg)
+[Editable Blender scene](scene/cafe.blend) · [Seated still](public/studies/window-seat.jpg) · [Standing interior still](public/studies/standing-turn.jpg)
 
 Run the studio prop generator separately when you change the repair bench, desk props, or safe. [Workshop model credits and rebuild](docs/workshop-props.md)
 
@@ -185,7 +183,7 @@ CAFE_RUNS=1 node scripts/measure-cafe.mjs
 - `firstPerson` and `pixel` report median (`p50`) and 95th-percentile (`p95`) frame intervals during movement. The `switch` field measures from the click that leaves that view to the second animation-frame callback. All three values are in milliseconds.
 - `glbBytes` totals the encoded response sizes for `.glb`, `.glbz`, and `.glbbr` files. It counts the café, the selected street, Leo, the replacement props, and both studio model bundles. The light atlas, JavaScript, and media are separate downloads.
 
-Use the same browser, hardware, and network settings when comparing revisions. The [performance review](docs/m4-review.md) records the asset sizes, camera switch timings, and street comparison.
+Use the same browser, hardware, and network settings when comparing revisions.
 
 ## Verify changes
 

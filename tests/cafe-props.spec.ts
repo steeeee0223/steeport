@@ -9,9 +9,10 @@ import {
   pixelButton,
   settingsButton,
   switchView,
+  switchViewByKey,
   view,
   walkUntil,
-} from './cafe-fixtures'
+} from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -33,32 +34,39 @@ test('lo-fi loads after opt-in and can be muted and resumed from the HUD', async
   await settings.focus()
   await page.keyboard.press('Enter')
   await expect(settings).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByRole('button', { name: 'Lo-fi music' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Pixel view' })).toBeVisible()
-  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('menuitemcheckbox', { name: 'Lo-fi music' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('menuitemcheckbox', { name: 'Pixel view' }),
+  ).toBeVisible()
+  await expect(music).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(pixelButton(page)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
   await expect(music).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(music).toBeHidden()
   await expect(settings).toBeFocused()
-  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await expect(music).toHaveAttribute('aria-checked', 'false')
   expect(downloads).toHaveLength(0)
   await page.keyboard.press('m')
-  await expect(music).toHaveAttribute('aria-pressed', 'true')
+  await expect(music).toHaveAttribute('aria-checked', 'true')
   await expect(music).not.toHaveAttribute('aria-busy', 'true')
   expect(downloads).toHaveLength(1)
   await settings.click()
   await music.click()
   await expect(settings).toHaveAttribute('aria-expanded', 'false')
-  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await expect(music).toHaveAttribute('aria-checked', 'false')
   await settings.click()
   await music.click()
-  await expect(music).toHaveAttribute('aria-pressed', 'true')
+  await expect(music).toHaveAttribute('aria-checked', 'true')
   await expect(music).not.toHaveAttribute('aria-busy', 'true')
   expect(downloads).toHaveLength(1)
   await page.getByRole('button', { name: 'Read ' + journalTitle }).click()
   await expect(page.getByRole('dialog', { name: journalTitle })).toBeVisible()
   await page.keyboard.press('m')
-  await expect(music).toHaveAttribute('aria-pressed', 'false')
+  await expect(music).toHaveAttribute('aria-checked', 'false')
 })
 
 test('handles the window props by direct click, keyboard and toolbar', async ({
@@ -384,7 +392,7 @@ test('places the cup and Leo book on the window desk and picks them back up', as
     page.getByRole('button', { name: 'Pick up ' + leoTitle }),
   ).toBeVisible()
   await view(page).screenshot({ path: info.outputPath('placed-at-window.png') })
-  await switchView(page, true)
+  await switchViewByKey(page, true)
   await page.clock.runFor(64)
   await page.getByRole('button', { name: 'Pick up cup' }).click()
   await page.clock.runFor(64)
@@ -462,7 +470,7 @@ test('home fills the viewport and can focus the laptop from both camera modes', 
   ).toBeVisible()
   await page.mouse.click(40, 430)
   await expect(display).toHaveJSProperty('inert', true)
-  await expect(pixelButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(pixelButton(page)).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('link', { name: 'Scene study' })).toHaveCount(0)
 })
 

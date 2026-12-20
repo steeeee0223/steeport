@@ -1,6 +1,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-import { annexEntry, annexSize, entryEdge } from '../src/annex'
+import { annexEntry, annexSize, entryEdge } from '@/features/build/annex'
+
 import {
   frameHash,
   journalTitle,
@@ -10,9 +11,10 @@ import {
   pixelButton,
   settingsButton,
   switchView,
+  switchViewByKey,
   view,
   walkUntil,
-} from './cafe-fixtures'
+} from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -116,7 +118,7 @@ test('walks to the bar and back, keeping pose and laptop state through camera ch
   await expect(page.getByRole('button', { name: 'Stand up' })).toBeEnabled()
 
   for (let toggle = 0; toggle < 3; toggle++) await page.keyboard.press('KeyV')
-  await expect(pixelButton(page)).toHaveAttribute('aria-pressed', 'false')
+  await expect(pixelButton(page)).toHaveAttribute('aria-checked', 'false')
   await expect.poll(() => frameHash(page)).toEqual(opened)
   await closeLaptop.click()
   await expect(page.getByRole('button', { name: 'Open laptop' })).toBeEnabled()
@@ -129,11 +131,17 @@ test('lists fixed keyboard controls in the settings dialog and restores focus', 
   await openCafe(page)
   await page.keyboard.press('KeyC')
   await settingsButton(page).click()
-  const menu = page.getByRole('group', { name: 'Café settings' })
-  await expect(menu.locator('button > svg')).toHaveCount(4)
-  await expect(menu.locator('button > kbd')).toHaveText(['M', 'V'])
+  const menu = page.getByRole('menu', { name: 'Café settings' })
+  await expect(menu.locator('[role^=menuitem] > svg')).toHaveCount(4)
+  await expect(menu.locator('[role^=menuitem] > kbd')).toHaveText(['M', 'V'])
+  await expect(menu.locator('#music')).toHaveAttribute('aria-keyshortcuts', 'M')
+  await expect(pixelButton(page)).toHaveAttribute('aria-keyshortcuts', 'V')
+  await page.mouse.click(10, 10)
+  await expect(menu).toBeHidden()
+  await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'false')
+  await settingsButton(page).click()
   await menu.screenshot({ path: info.outputPath('settings-menu.png') })
-  await menu.getByRole('button', { name: 'Controls', exact: true }).click()
+  await menu.getByRole('menuitem', { name: 'Controls', exact: true }).click()
   const guide = page.getByRole('dialog', { name: 'Controls' })
   await guide.screenshot({ path: info.outputPath('controls-dialog.png') })
   for (const [action, keys] of [
@@ -311,12 +319,12 @@ test('sits back down and opens the entrance from both views', async ({
   await expect(close).toBeVisible()
   const opened = await frameHash(page, info.outputPath('door-open.png'))
   expect(opened).not.toEqual(shut)
-  await switchView(page, true)
+  await switchViewByKey(page, true)
   await page.clock.runFor(64)
   await expect(close).toBeVisible()
   await close.click()
   await page.clock.runFor(64)
-  await switchView(page, false)
+  await switchViewByKey(page, false)
   await page.clock.runFor(64)
   await expect(page.locator('#feedback')).toHaveText('You closed the door.')
   expect(await frameHash(page, info.outputPath('door-restored.png'))).toEqual(

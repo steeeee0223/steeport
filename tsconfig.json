@@ -9,7 +9,12 @@
     "noUncheckedIndexedAccess": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["geojson", "node", "vite/client"]
+    "types": ["geojson", "node", "vite/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@scene/*": ["./scene/*"],
+      "@tests/*": ["./tests/*"]
+    }
   },
   "include": ["src", "tests", "playwright.config.ts"]
 }

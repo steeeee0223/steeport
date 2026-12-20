@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
-import { journalUrl, openCafe } from './cafe-fixtures'
+import { journalUrl, openCafe } from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce', timezoneId: 'America/Los_Angeles' })
 
@@ -156,6 +156,7 @@ test('Mobile Calendar and Maps support touch and keep links available when tiles
     await page.locator('.launch').getByText('行事曆').tap()
     const calendar = page.locator('.calendar')
     await calendar.getByText(/跳到最新紀錄/).tap()
+    await calendar.getByRole('button', { name: '上個月' }).tap()
     await calendar.getByRole('button', { name: /2026年11月8日/ }).tap()
     await expect(calendar.getByRole('link')).toHaveCount(4)
     await page.screenshot({ path: info.outputPath('calendar-touch.png') })

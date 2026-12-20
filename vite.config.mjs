@@ -4,14 +4,15 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-import { booksPlugin } from './scripts/books.mjs'
+import { booksPlugin } from '#scripts/books.mjs'
 
-const desktop = /\/src\/desktop\/.*\.tsx?$/
+const reactFeatures = /\/src\/features\/(desktop|settings)\/.*\.tsx?$/
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   plugins: [
     booksPlugin(),
-    react({ include: desktop }),
-    babel({ include: desktop, presets: [reactCompilerPreset()] }),
+    react({ include: reactFeatures }),
+    babel({ include: reactFeatures, presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
   build: {

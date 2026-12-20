@@ -29,12 +29,18 @@ export async function openCafe(page: Page) {
 export async function switchView(page: Page, pixel: boolean) {
   await settingsButton(page).click()
   await pixelButton(page).click()
-  await expect(pixelButton(page)).toHaveAttribute('aria-pressed', String(pixel))
+  await expect(pixelButton(page)).toHaveAttribute('aria-checked', String(pixel))
+}
+
+// Frozen animation clocks also pause the menu's positioning frame.
+export async function switchViewByKey(page: Page, pixel: boolean) {
+  await page.keyboard.press('KeyV')
+  await expect(pixelButton(page)).toHaveAttribute('aria-checked', String(pixel))
 }
 
 export async function openControls(page: Page) {
   await settingsButton(page).click()
-  await page.getByRole('button', { name: 'Controls', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Controls', exact: true }).click()
   const guide = page.getByRole('dialog', { name: 'Controls' })
   await expect(guide).toBeVisible()
   return guide

@@ -17,10 +17,23 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/desktop/**/*.tsx'],
+    files: ['{src,tests}/**/*.{ts,tsx}', 'vite.config.mjs', 'scripts/**/*.mjs'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { regex: '^\\.', message: 'Use a path alias for project imports.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/features/{desktop,settings}/**/*.tsx'],
     plugins: { 'better-tailwindcss': tailwind },
     settings: {
-      'better-tailwindcss': { entryPoint: 'src/desktop/desktop.css' },
+      'better-tailwindcss': { entryPoint: 'src/features/desktop/desktop.css' },
     },
     rules: {
       'better-tailwindcss/no-duplicate-classes': 'error',
@@ -28,9 +41,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/desktop/apps/playground.tsx'],
+    files: ['src/features/settings/**/*.tsx'],
+    settings: { 'better-tailwindcss': { entryPoint: 'src/styles/style.css' } },
+  },
+  {
+    files: ['src/features/desktop/apps/playground.tsx'],
     settings: {
-      'better-tailwindcss': { entryPoint: 'src/desktop/apps/playground.css' },
+      'better-tailwindcss': {
+        entryPoint: 'src/features/desktop/apps/playground.css',
+      },
     },
   },
 )

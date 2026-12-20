@@ -9,8 +9,9 @@ import {
   pixelButton,
   settingsButton,
   switchView,
+  switchViewByKey,
   view,
-} from './cafe-fixtures'
+} from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -35,7 +36,7 @@ test('the book and stills remain reachable if the room model fails', async ({
   await expect(page.getByRole('status')).toContainText(
     'interactive room is unavailable',
   )
-  await expect(pixelButton(page)).toBeDisabled()
+  await expect(pixelButton(page)).toHaveCount(0)
   await expect(settingsButton(page)).toBeHidden()
   await expect(page.locator('#preview')).toBeVisible()
   const journal = page.getByRole('button', { name: journalTitle })
@@ -181,7 +182,7 @@ test.describe('pixel visitor animation', () => {
   test('shows the seated, walking and crouching poses', async ({
     page,
   }, info) => {
-    await switchView(page, true)
+    await switchViewByKey(page, true)
     await page.clock.runFor(32)
     await page.keyboard.press('KeyZ')
     for (let turn = 0; turn < 3; turn++) await page.keyboard.press('KeyE')
@@ -228,7 +229,7 @@ test.describe('pixel visitor animation', () => {
     await page.keyboard.press('KeyC')
     await go('KeyD', 1930)
     await go('KeyS', 1740)
-    await switchView(page, true)
+    await switchViewByKey(page, true)
     await page.clock.runFor(32)
     await page.keyboard.press('KeyZ')
     await page.keyboard.press('KeyE')

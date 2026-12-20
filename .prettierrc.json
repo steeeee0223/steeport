@@ -2,25 +2,42 @@
   "singleQuote": true,
   "semi": false,
   "plugins": ["@trivago/prettier-plugin-sort-imports"],
-  "importOrder": ["<THIRD_PARTY_MODULES>", "^[.]"],
+  "importOrder": [
+    "<THIRD_PARTY_MODULES>",
+    "^@/",
+    "^@scene/",
+    "^@tests/",
+    "^#scripts/",
+    "^[.]"
+  ],
   "importOrderSeparation": true,
   "importOrderSortSpecifiers": true,
   "overrides": [
     {
-      "files": ["desktop.html", "table.html", "src/desktop/**/*.tsx"],
+      "files": "src/features/settings/**/*.tsx",
       "options": {
         "plugins": [
           "@trivago/prettier-plugin-sort-imports",
           "prettier-plugin-tailwindcss"
         ],
-        "tailwindStylesheet": "./src/desktop/desktop.css",
+        "tailwindStylesheet": "./src/styles/style.css"
+      }
+    },
+    {
+      "files": ["desktop.html", "table.html", "src/features/desktop/**/*.tsx"],
+      "options": {
+        "plugins": [
+          "@trivago/prettier-plugin-sort-imports",
+          "prettier-plugin-tailwindcss"
+        ],
+        "tailwindStylesheet": "./src/features/desktop/desktop.css",
         "tailwindFunctions": ["cn", "cva"]
       }
     },
     {
-      "files": ["table.html", "src/desktop/apps/playground.tsx"],
+      "files": ["table.html", "src/features/desktop/apps/playground.tsx"],
       "options": {
-        "tailwindStylesheet": "./src/desktop/apps/playground.css"
+        "tailwindStylesheet": "./src/features/desktop/apps/playground.css"
       }
     }
   ]

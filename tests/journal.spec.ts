@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-import { journalTitle, journalUrl, leoTitle, openCafe } from './cafe-fixtures'
+import {
+  journalTitle,
+  journalUrl,
+  leoTitle,
+  openCafe,
+} from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 

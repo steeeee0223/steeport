@@ -1,6 +1,6 @@
 # Steeport 視角與操作
 
-進入首頁時，你坐在咖啡廳的窗邊。右上角的 **Settings** 有 **Controls**、**Pixel view** 和 **Build mode**。切換視角時，角色會留在原位，面向、姿勢和物件的位置都會保留。
+進入首頁時，你坐在咖啡廳的窗邊。右上角的 **Settings** 有 **Lo-fi music**、**Pixel view**、**Controls** 和 **Build mode**。切換視角時，角色會留在原位，面向、姿勢和物件的位置都會保留。
 
 ## 鍵盤操作
 

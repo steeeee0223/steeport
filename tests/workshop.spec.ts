@@ -1,6 +1,11 @@
 import { type Page, expect, test } from '@playwright/test'
 
-import { frameHash, openCafe, pauseAmbientFilm, view } from './cafe-fixtures'
+import {
+  frameHash,
+  openCafe,
+  pauseAmbientFilm,
+  view,
+} from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 

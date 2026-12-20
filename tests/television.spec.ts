@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openCafe, pixelButton, switchView, view } from './cafe-fixtures'
+import { openCafe, pixelButton, switchView, view } from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 940 } })
 
@@ -65,7 +65,7 @@ test('watches both films and returns to the pixel room with the TV muted', async
 
   await page.keyboard.press('Escape')
   await expect(controls).toBeHidden()
-  await expect(pixelButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(pixelButton(page)).toHaveAttribute('aria-checked', 'true')
   await expect(watch).toBeFocused()
   await expect(video).toHaveJSProperty('muted', true)
   await expect(video).toHaveJSProperty('paused', false)

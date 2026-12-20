@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openCafe } from './cafe-fixtures'
+import { openCafe } from '@tests/cafe-fixtures'
 
 test('TV loads on demand, pauses when hidden and opens the table after the credits', async ({
   page,
@@ -53,7 +53,7 @@ test('leaving the laptop pauses the episode and its soundtrack', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openCafe(page)
   await page.keyboard.press('m')
-  await expect(page.locator('#music')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#music')).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('button', { name: 'Open laptop' }).click()
   await page.getByRole('button', { name: 'Look at laptop' }).click()
   const desktop = page.frameLocator('#desktop')
@@ -62,7 +62,7 @@ test('leaving the laptop pauses the episode and its soundtrack', async ({
   await desktop.getByRole('button', { name: /Making Notion Kit.*Play/ }).click()
   const player = desktop.locator('.tv video')
   await expect(player).toHaveJSProperty('paused', false)
-  await expect(page.locator('#music')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('#music')).toHaveAttribute('aria-checked', 'false')
   await desktop.getByText('Back to café').click()
   await expect(player).toHaveJSProperty('paused', true)
 })

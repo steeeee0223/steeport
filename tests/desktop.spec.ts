@@ -359,7 +359,7 @@ test('System Settings applies wallpaper immediately and shares the menu language
     .getByRole('button', { name: 'System Settings' })
     .click()
   await settings.getByRole('button', { name: 'Language' }).click()
-  const startup = '**/src/desktop/main.tsx*'
+  const startup = '**/src/features/desktop/main.tsx*'
   const ready = deferred()
   await page.route(
     startup,

@@ -22,10 +22,7 @@ try {
       try {
         const page = await context.newPage()
         await page.goto(url, { waitUntil: 'commit' })
-        // The switch is enabled when the scene is ready, even with Settings closed.
-        await page
-          .locator('#view-switch:enabled')
-          .waitFor({ state: 'attached' })
+        await page.locator('#settings-toggle').waitFor({ state: 'visible' })
         const ready = await page.evaluate(
           () =>
             new Promise((resolve) => {
