@@ -65,7 +65,6 @@ export const de: typeof en = {
   kitSummary: 'Von Notion inspirierte Komponenten für Web-Apps.',
   steeportSummary: 'Skizzen und Bilder vom Bau des Cafés.',
   filmSummary: 'Kurzfilme von meinem Parkour-Training und meinen Reisen.',
-  closePlayer: 'Player schließen',
   closePreview: 'Vorschau schließen',
   readJournal: 'Tagebucheintrag lesen',
   library: 'ENTWICKLUNG / KOMPONENTENBIBLIOTHEK',

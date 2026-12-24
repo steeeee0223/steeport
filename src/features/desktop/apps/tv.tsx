@@ -6,7 +6,7 @@ import { films as parkourFilms, tvFilms } from '@/features/desktop/projects'
 import { type OpenApp } from '@/features/desktop/registry'
 
 const films = [...tvFilms, ...parkourFilms]
-type Film = (typeof films)[number]
+export type Film = (typeof films)[number]
 const playIcon = <Play size={16} fill="currentColor" />
 const actions = {
   cover: { icon: playIcon, label: strings.play },
@@ -14,9 +14,19 @@ const actions = {
   error: { icon: playIcon, label: strings.retry },
 }
 
-export function TV({ open, hidden }: { open: OpenApp; hidden: boolean }) {
-  const [lastFilm, setLastFilm] = useState<Film>()
-  const [screen, setScreen] = useState<'player' | keyof typeof actions>('cover')
+export function TV({
+  open,
+  hidden,
+  initialFilm,
+}: {
+  open: OpenApp
+  hidden: boolean
+  initialFilm?: Film
+}) {
+  const [lastFilm, setLastFilm] = useState(initialFilm)
+  const [screen, setScreen] = useState<'player' | keyof typeof actions>(
+    initialFilm ? 'player' : 'cover',
+  )
   const selected = screen === 'player' ? lastFilm : undefined
   const player = useRef<HTMLVideoElement>(null)
   const lastChoice = useRef<HTMLButtonElement | null>(null)

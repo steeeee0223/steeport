@@ -237,35 +237,4 @@ function DockItem({
   )
 }
 
-// A squircle app icon on the icon grid. Give it a background and put a
-// symbol or image inside.
-function DockIcon({ className, ...props }: React.ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="dock-icon"
-      className={cn(
-        'flex size-[80.5%] items-center justify-center overflow-hidden rounded-[22.5%] shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.1),0_1px_2px_rgb(0_0_0/0.2)] [&>svg]:size-[62%]',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-// The divider between apps and minimized windows, folders and the Trash.
-function DockSeparator({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="dock-separator"
-      role="separator"
-      aria-orientation="vertical"
-      className={cn(
-        'mx-[11px] h-(--dock-size) w-px shrink-0 self-center bg-black/15 dark:bg-white/30',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-export { Dock, DockIcon, DockItem, DockSeparator }
+export { Dock, DockItem }

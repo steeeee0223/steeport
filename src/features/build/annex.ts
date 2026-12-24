@@ -88,7 +88,7 @@ export const furnitureTypes = {
   },
 }
 export type Furniture = keyof typeof furnitureTypes
-export type EdgeTool = 'wall' | 'door' | 'erase-wall'
+type EdgeTool = 'wall' | 'door' | 'erase-wall'
 export type BuildTool =
   'floor' | 'erase-floor' | 'remove' | 'rotate' | EdgeTool | Furniture
 export interface BuildCamera {

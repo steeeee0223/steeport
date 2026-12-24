@@ -63,7 +63,6 @@ export const en = {
   kitSummary: 'Notion-inspired components for web apps.',
   steeportSummary: 'Sketches and snapshots from building the café.',
   filmSummary: 'Short films from my parkour sessions and travels.',
-  closePlayer: 'Close player',
   closePreview: 'Close preview',
   readJournal: 'Read journal entry',
   library: 'DEVELOPMENT / COMPONENT LIBRARY',

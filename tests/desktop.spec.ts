@@ -15,19 +15,19 @@ test('desktop apps', async ({ page }, info) => {
   await page.getByText('Parkour Videos').click()
   await expect(page.locator('video')).toHaveCount(0)
   await page.getByRole('button', { name: /Tokyo 2026/ }).click()
-  await expect(page.locator('dialog video')).toHaveAttribute(
+  await expect(page.locator('.tv video')).toHaveAttribute(
     'src',
     './films/tokyo-2026.mp4',
   )
-  await page.getByRole('button', { name: 'Close player' }).click()
-  await expect(page.locator('video')).toHaveCount(0)
+  await page.locator('.tv .wb-min').click()
+  await expect(page.locator('.tv video')).toHaveJSProperty('paused', true)
   await page.getByLabel('List view').click()
   await page.getByRole('button', { name: /0523/ }).click()
-  await expect(page.locator('dialog video')).toHaveAttribute(
+  await expect(page.locator('.tv video')).toHaveAttribute(
     'src',
     './films/film-0523.mp4',
   )
-  await page.keyboard.press('Escape')
+  await page.locator('.tv .wb-close').click()
   await expect(page.locator('video')).toHaveCount(0)
   await page.getByRole('button', { name: 'Minesweeper' }).click()
   await page.locator('.mines .wb-min').click()

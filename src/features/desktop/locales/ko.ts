@@ -64,7 +64,6 @@ export const ko: typeof en = {
   kitSummary: 'Notion에서 영감을 얻은 웹 앱용 컴포넌트 모음입니다.',
   steeportSummary: '평면도부터 고양이 레오까지, 카페를 만드는 과정을 담았어요.',
   filmSummary: '파쿠르 연습과 여행 중에 찍은 단편 영상입니다.',
-  closePlayer: '플레이어 닫기',
   closePreview: '미리보기 닫기',
   readJournal: '개발 일지 읽기',
   library: '개발 / 컴포넌트 라이브러리',

@@ -2,6 +2,7 @@
 @import 'tailwindcss' source(none);
 @import '@notion-kit/ui/style.css' layer(vendor);
 @import '@notion-kit/map/style.css' layer(vendor);
+@import '../map/attribution.css';
 @import 'winbox/dist/css/winbox.min.css' layer(vendor);
 @import 'tw-animate-css';
 @import './cupertino/macos.css';

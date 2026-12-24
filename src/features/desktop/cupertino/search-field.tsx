@@ -1,14 +1,13 @@
 /* Cupertino UI · https://www.cupertino-ui.com/r/search-field.json */
 import { type VariantProps, cva } from 'class-variance-authority'
-import { ListFilterIcon, SearchIcon } from 'lucide-react'
+import { SearchIcon } from 'lucide-react'
 import * as React from 'react'
 
 import { cn } from '@/features/desktop/cupertino/utils'
 
 // A macOS search field: a capsule with a magnifying glass.
 // `default` sits in content, `glass` matches toolbar capsules and `filled`
-// is the sidebar search field of System Settings. FilterField has the same
-// styles with a filter symbol, for narrowing a list in place.
+// is the sidebar search field of System Settings.
 const searchFieldVariants = cva(
   'group/search-field relative flex min-w-0 shrink-0 items-center gap-0.5 rounded-full text-mac-body text-mac-label has-[input:disabled]:opacity-50 has-[input:focus-visible]:mac-focus-ring',
   {
@@ -36,20 +35,20 @@ const searchFieldVariants = cva(
 type SearchFieldProps = Omit<React.ComponentProps<'input'>, 'size'> &
   VariantProps<typeof searchFieldVariants>
 
-function Field({
+export function SearchField({
   className,
   variant = 'default',
   size = 'default',
-  icon: Icon,
+  placeholder = 'Search',
   ...props
-}: SearchFieldProps & { icon: typeof SearchIcon }) {
+}: SearchFieldProps) {
   return (
     <div
       data-slot="search-field"
       data-size={size}
       className={cn(searchFieldVariants({ variant, size }), className)}
     >
-      <Icon
+      <SearchIcon
         data-slot="search-field-icon"
         aria-hidden="true"
         className="pointer-events-none shrink-0 text-mac-label-secondary"
@@ -57,6 +56,7 @@ function Field({
       />
       <input
         type="search"
+        placeholder={placeholder}
         data-slot="search-field-input"
         className="h-full w-full min-w-0 bg-transparent pr-2 pl-1 text-[1em] font-medium text-mac-label outline-none placeholder:text-mac-label-secondary dark:placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden"
         {...props}
@@ -64,15 +64,3 @@ function Field({
     </div>
   )
 }
-
-function SearchField({ placeholder = 'Search', ...props }: SearchFieldProps) {
-  return <Field icon={SearchIcon} placeholder={placeholder} {...props} />
-}
-
-// Narrows what a list shows as you type, like the field under Xcode's
-// navigator or Mail's mailbox list.
-function FilterField({ placeholder = 'Filter', ...props }: SearchFieldProps) {
-  return <Field icon={ListFilterIcon} placeholder={placeholder} {...props} />
-}
-
-export { FilterField, SearchField, searchFieldVariants }

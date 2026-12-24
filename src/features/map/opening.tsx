@@ -84,7 +84,13 @@ export function Opening() {
   }, [playing])
   return (
     <main className="relative h-dvh bg-slate-950 text-white">
-      <NightMap ref={setMap} shot={start} />
+      {/* Keep credits above the radar until the engineering wipe begins. */}
+      <div
+        className="absolute inset-0 data-[wiping=true]:isolate"
+        data-wiping={time >= 24}
+      >
+        <NightMap ref={setMap} shot={start} />
+      </div>
       <Transition time={shotTime(time)} />
       {!ready && (
         <div

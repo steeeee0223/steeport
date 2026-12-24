@@ -11,7 +11,7 @@ import {
   MapZoomOut,
 } from '@notion-kit/map'
 import { Button } from '@notion-kit/ui/primitives'
-import { ArrowUpRight, Bookmark, Maximize } from 'lucide-react'
+import { Bookmark, Maximize, Play } from 'lucide-react'
 import { LngLatBounds, type Tile, setWorkerUrl } from 'maplibre-gl'
 import mapWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Component, type ReactNode, useEffect, useRef, useState } from 'react'
@@ -56,7 +56,7 @@ function MapError({ retry }: { retry: () => void }) {
   )
 }
 
-// A failed WebGL context must leave the film links available.
+// A failed WebGL context must leave the film controls available.
 class MapBoundary extends Component<{ children: ReactNode }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -71,7 +71,11 @@ class MapBoundary extends Component<{ children: ReactNode }> {
   }
 }
 
-export default function Maps() {
+export default function Maps({
+  playFilm,
+}: {
+  playFilm: (film: Place) => void
+}) {
   const [map, setMap] = useState<MapRef | null>(null)
   const [selected, setSelected] = useState<Place>()
   const [unavailable, setUnavailable] = useState(false)
@@ -151,14 +155,12 @@ export default function Maps() {
                   </span>
                 </span>
               </button>
-              <a
+              <button
                 className="relative ml-8 inline-flex min-h-9 items-center gap-1 self-start rounded-lg px-0.5 pb-1 font-medium text-[#185ba7] hover:underline @min-[620px]:ml-9"
-                href={'./films/' + place.file + '.mp4'}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={() => playFilm(place)}
               >
-                {place.name} <ArrowUpRight size={15} aria-hidden />
-              </a>
+                {place.name} <Play size={15} aria-hidden />
+              </button>
             </li>
           ))}
         </ul>
@@ -183,7 +185,7 @@ export default function Maps() {
               pitchWithRotate={false}
               touchPitch={false}
               dragPan={{ maxSpeed: 0 }}
-              attributionControl={{ compact: false }}
+              attributionControl={{ compact: true }}
             >
               {films.map((place) => (
                 <MapMarker

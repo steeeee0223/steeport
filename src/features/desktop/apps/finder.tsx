@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { gallery } from 'virtual:books'
 
+import { type Film as Movie } from '@/features/desktop/apps/tv'
 import { cn } from '@/features/desktop/cupertino/utils'
 import { language, strings } from '@/features/desktop/preferences'
 import {
@@ -40,10 +41,10 @@ const photos = gallery.map((item) => ({
   caption: item.labels[language.id].caption,
 }))
 type Project = (typeof projects)[number]
-type Media =
-  (typeof films)[number] | (typeof tvFilms)[number] | (typeof photos)[number]
+type Photo = (typeof photos)[number]
+type Media = Movie | Photo
 
-function Preview({ item, close }: { item: Media; close: () => void }) {
+function Preview({ item, close }: { item: Photo; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     dialog.current?.showModal()
@@ -62,38 +63,23 @@ function Preview({ item, close }: { item: Media; close: () => void }) {
       <div className="flex items-center justify-between py-2 pr-3 pl-4 [&_button]:rounded-md [&_button]:p-1.5 [&_button:hover]:bg-white/20">
         <strong>{item.name}</strong>
         <button
-          aria-label={
-            'file' in item ? strings.closePlayer : strings.closePreview
-          }
+          aria-label={strings.closePreview}
           onClick={() => dialog.current?.close()}
         >
           <X />
         </button>
       </div>
-      {'file' in item ? (
-        <video
-          className="max-h-[min(65vh,600px)] w-full bg-black"
-          controls
-          autoPlay
-          playsInline
-          poster={`./films/${item.file}.jpg`}
-          src={`./films/${item.file}.mp4`}
-        />
-      ) : (
-        <>
-          <img
-            className="max-h-[62vh] w-full bg-[#101214] object-contain"
-            src={item.src}
-            alt={item.name}
-          />
-          <div className="px-[18px] py-3.5 [&_a]:text-[#95caff] [&_a:hover]:underline [&_p]:mb-2">
-            <p>{item.caption}</p>
-            <a href={item.url} target="_blank" rel="noopener noreferrer">
-              {strings.readJournal} ↗
-            </a>
-          </div>
-        </>
-      )}
+      <img
+        className="max-h-[62vh] w-full bg-[#101214] object-contain"
+        src={item.src}
+        alt={item.name}
+      />
+      <div className="px-[18px] py-3.5 [&_a]:text-[#95caff] [&_a:hover]:underline [&_p]:mb-2">
+        <p>{item.caption}</p>
+        <a href={item.url} target="_blank" rel="noopener noreferrer">
+          {strings.readJournal} ↗
+        </a>
+      </div>
     </dialog>
   )
 }
@@ -203,11 +189,17 @@ const categories = [
   })),
 ]
 
-export function Finder({ open }: { open: OpenApp }) {
+export function Finder({
+  open,
+  playFilm,
+}: {
+  open: OpenApp
+  playFilm: (film: Movie) => void
+}) {
   const [category, setCategory] = useState(all)
   const [list, setList] = useState(false)
   const [selected, setSelected] = useState('')
-  const [preview, setPreview] = useState<Media>()
+  const [preview, setPreview] = useState<Photo>()
   const controls =
     'flex items-center gap-2 rounded-[7px] px-2.5 py-1.5 hover:bg-[#e8f2ff] focus-visible:bg-[#e8f2ff] aria-pressed:bg-[#dce3eb] aria-pressed:font-semibold'
   const files = cn(
@@ -296,9 +288,11 @@ export function Finder({ open }: { open: OpenApp }) {
                   key={'id' in item ? item.id : item.name}
                   item={item}
                   list={list}
-                  onOpen={() =>
-                    'id' in item ? setSelected(item.id) : setPreview(item)
-                  }
+                  onOpen={() => {
+                    if ('id' in item) setSelected(item.id)
+                    else if ('file' in item) playFilm(item)
+                    else setPreview(item)
+                  }}
                 />
               ))}
             </div>

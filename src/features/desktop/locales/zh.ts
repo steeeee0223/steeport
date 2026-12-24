@@ -61,7 +61,6 @@ export const zh: typeof en = {
   kitSummary: '為網頁應用打造的 Notion 風格元件。',
   steeportSummary: '從平面草圖到店貓雷歐，咖啡廳的開發剪影。',
   filmSummary: '用短片記錄跑酷練習與旅途中的街景。',
-  closePlayer: '關閉播放器',
   closePreview: '關閉預覽',
   readJournal: '閱讀開發日誌',
   library: '開發 / 元件庫',

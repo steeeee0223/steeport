@@ -16,7 +16,7 @@ import { Finder } from '@/features/desktop/apps/finder'
 import { Mines } from '@/features/desktop/apps/mines'
 import { Notes, Welcome } from '@/features/desktop/apps/notes'
 import { Settings } from '@/features/desktop/apps/settings'
-import { TV } from '@/features/desktop/apps/tv'
+import { type Film, TV } from '@/features/desktop/apps/tv'
 import { Launchpad } from '@/features/desktop/launchpad'
 import {
   saveWallpaper,
@@ -43,6 +43,7 @@ function Desktop() {
   const [running, setRunning] = useState<WindowId[]>(() => [
     shouldSkipWelcome() ? 'projects' : 'welcome',
   ])
+  const [playback, setPlayback] = useState<{ film: Film; id: number }>()
   const [active, setActive] = useState<WindowId>()
   const [launch, setLaunch] = useState(false)
   const [wallpaper, setWallpaper] = useState(savedWallpaper)
@@ -75,11 +76,16 @@ function Desktop() {
     box.focus()
   }, [])
   const close = useCallback((id: WindowId) => {
+    if (id === 'tv') setPlayback(undefined)
     setRunning((ids) => ids.filter((other) => other !== id))
     setActive((current) => (current === id ? undefined : current))
   }, [])
 
   const appWindows = useMemo(() => {
+    function playFilm(film: Film) {
+      setPlayback((previous) => ({ film, id: (previous?.id ?? 0) + 1 }))
+      open('tv')
+    }
     function content(id: WindowId): ReactElement {
       switch (id) {
         case 'welcome':
@@ -96,9 +102,16 @@ function Desktop() {
         case 'calendar':
           return <Calendar />
         case 'maps':
-          return <Maps />
+          return <Maps playFilm={playFilm} />
         case 'tv':
-          return <TV open={open} hidden={launch} />
+          return (
+            <TV
+              key={playback?.id}
+              initialFilm={playback?.film}
+              open={open}
+              hidden={launch}
+            />
+          )
         case 'mines':
           return <Mines />
         case 'monitor':
@@ -132,6 +145,7 @@ function Desktop() {
         case 'projects':
           return (
             <Finder
+              playFilm={playFilm}
               open={(target) => {
                 open(target)
                 if (target === 'browser') docs.current?.()
@@ -152,7 +166,7 @@ function Desktop() {
         {content(id)}
       </AppWindow>
     ))
-  }, [running, open, close, launch, wallpaper])
+  }, [running, open, close, launch, wallpaper, playback])
 
   function focused() {
     return active && windows.current.get(active)

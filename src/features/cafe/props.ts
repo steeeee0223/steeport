@@ -5,7 +5,7 @@ import layout from '@scene/layout.json' with { type: 'json' }
 type ShelfSlot = 'shelf' | 'journal'
 export type Book = 'notebook' | ShelfSlot
 
-export interface Placement {
+interface Placement {
   x: number
   y: number
   z: number

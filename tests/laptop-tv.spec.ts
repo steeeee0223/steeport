@@ -130,10 +130,10 @@ test('Projects lists TV films separately and TV also plays the parkour films', a
     ['Working at Tron Future', 'tron-future'],
   ] as const) {
     await page.getByRole('button', { name: new RegExp(title) }).click()
-    const video = page.locator('dialog video')
+    const video = page.locator('.tv video')
     await expect(video).toHaveAttribute('src', `./films/${file}.mp4`)
     await expect(video).toHaveJSProperty('paused', false)
-    await page.keyboard.press('Escape')
+    await page.locator('.tv .wb-close').click()
     await expect(video).toHaveCount(0)
   }
   await page.getByRole('button', { name: 'TV', exact: true }).click()

@@ -66,7 +66,7 @@ export function NightMap({
             })
       }
       maxPitch={70}
-      attributionControl={{ compact: !shot }}
+      attributionControl={{ compact: true }}
     >
       {children}
     </Map>

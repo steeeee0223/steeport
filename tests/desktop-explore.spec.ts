@@ -77,7 +77,7 @@ test('Calendar navigates local dates and opens each full journal entry in a sepa
   await expect(selected).toHaveAccessibleName(/December 31, 2026/)
 })
 
-test('Maps syncs pins and bookmarks, keeps the view across a film tab and resets to both locations', async ({
+test('Maps syncs pins and bookmarks, keeps the view after TV playback and resets to both locations', async ({
   page,
 }, info) => {
   const tiles = await stubTiles(page)
@@ -91,6 +91,16 @@ test('Maps syncs pins and bookmarks, keeps the view across a film tab and resets
   const hsinchu = map.getByRole('button', { name: 'Hsinchu' })
   const campus = app.getByRole('button', { name: /NYCU/ })
   await expect(map.getByRole('region', { name: 'Maps' })).toBeVisible()
+  const attribution = map.locator('.maplibregl-ctrl-attrib')
+  await expect(attribution).toHaveClass(/maplibregl-compact/)
+  await expect(attribution).toHaveCSS('border-radius', '8px')
+  await attribution.locator('summary').click()
+  await expect(attribution).toHaveJSProperty('open', false)
+  await attribution.locator('summary').click()
+  await expect(
+    attribution.getByRole('link', { name: 'OpenStreetMap' }),
+  ).toBeVisible()
+  await attribution.locator('summary').click()
   await expect(tokyo).toBeInViewport()
   await expect(hsinchu).toBeInViewport()
   await tokyo.click()
@@ -120,26 +130,25 @@ test('Maps syncs pins and bookmarks, keeps the view across a film tab and resets
     .toBeGreaterThan(before.x + 30)
   const after = await hsinchu.boundingBox()
   await app.screenshot({ path: info.outputPath('map-drag.png') })
-  const popup = page.waitForEvent('popup')
-  await app.getByRole('link', { name: '0523' }).click()
-  const video = await popup
-  await expect(video).toHaveURL(/\/films\/film-0523\.mp4$/)
-  await video.close()
+  await app.getByRole('button', { name: '0523' }).click()
+  await expect(page.locator('.tv video')).toHaveAttribute(
+    'src',
+    './films/film-0523.mp4',
+  )
+  await expect(page.locator('.tv video')).toHaveJSProperty('paused', false)
+  await page.locator('.tv .wb-close').click()
   await expect(campus).toHaveAttribute('aria-pressed', 'true')
   expect(await hsinchu.boundingBox()).toEqual(after)
   await app.getByRole('button', { name: 'Show all' }).click()
   await expect(tokyo).toBeInViewport()
   await expect(hsinchu).toBeInViewport()
   await expect(campus).toHaveAttribute('aria-pressed', 'false')
-  await expect(app.getByRole('link', { name: 'Tokyo 2026' })).toHaveAttribute(
-    'href',
-    './films/tokyo-2026.mp4',
-  )
+  await expect(app.getByRole('button', { name: 'Tokyo 2026' })).toBeVisible()
   await hsinchu.press('Enter')
   await expect(campus).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('Mobile Calendar and Maps support touch and keep links available when tiles fail', async ({
+test('Mobile Calendar and Maps support touch and keep film controls available when tiles fail', async ({
   browser,
 }, info) => {
   const page = await browser.newPage({
@@ -163,7 +172,7 @@ test('Mobile Calendar and Maps support touch and keep links available when tiles
     await page.getByTitle('地圖').tap()
     const app = page.locator('.maps')
     await expect(app.getByRole('status')).toContainText('無法載入地圖')
-    await expect(app.getByRole('link', { name: '0523' })).toBeInViewport()
+    await expect(app.getByRole('button', { name: '0523' })).toBeInViewport()
     await page.screenshot({ path: info.outputPath('offline-touch.png') })
     await stubTiles(page)
     await app.getByText('重試').tap()
@@ -202,7 +211,7 @@ test('laptop keeps the Calendar date and Maps selection on returning from the ca
   ).toBeVisible()
 })
 
-test('Maps keeps film links available without WebGL', async ({ page }) => {
+test('Maps keeps film controls available without WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null
   })
@@ -210,8 +219,9 @@ test('Maps keeps film links available without WebGL', async ({ page }) => {
   await page.getByTitle('Maps').click()
   const app = page.locator('.maps')
   await expect(app.getByRole('status')).toContainText('Map unavailable')
-  await expect(app.getByRole('link', { name: '0523' })).toHaveAttribute(
-    'href',
+  await app.getByRole('button', { name: '0523' }).click()
+  await expect(page.locator('.tv video')).toHaveAttribute(
+    'src',
     './films/film-0523.mp4',
   )
 })
