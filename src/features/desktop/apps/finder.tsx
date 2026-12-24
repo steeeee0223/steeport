@@ -15,8 +15,24 @@ import { gallery } from 'virtual:books'
 
 import { cn } from '@/features/desktop/cupertino/utils'
 import { language, strings } from '@/features/desktop/preferences'
-import { films, github, projects } from '@/features/desktop/projects'
+import {
+  films,
+  github,
+  projects as portfolio,
+  tvFilms,
+} from '@/features/desktop/projects'
 import { type OpenApp } from '@/features/desktop/registry'
+
+const projects = [
+  ...portfolio,
+  {
+    id: 'tv',
+    cover: './films/steeport-tv-cover.jpg',
+    name: 'Steeport TV',
+    type: strings.film,
+    summary: tvFilms.map((film) => film.name).join(' · '),
+  },
+]
 
 const photos = gallery.map((item) => ({
   ...item,
@@ -24,7 +40,8 @@ const photos = gallery.map((item) => ({
   caption: item.labels[language.id].caption,
 }))
 type Project = (typeof projects)[number]
-type Media = (typeof films)[number] | (typeof photos)[number]
+type Media =
+  (typeof films)[number] | (typeof tvFilms)[number] | (typeof photos)[number]
 
 function Preview({ item, close }: { item: Media; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -144,7 +161,7 @@ function FileItem({
   let description: string
   if (video) {
     src = `./films/${item.file}.jpg`
-    description = strings.video + ' · MP4'
+    description = strings.video + ' · MP4 · ' + item.duration
   } else if (photo) {
     src = item.src
     description = item.date
@@ -173,6 +190,7 @@ function FileItem({
 
 const collections = new Map<string, Media[]>([
   ['films', films],
+  ['tv', tvFilms],
   ['steeport', photos],
 ])
 const all = strings.allProjects

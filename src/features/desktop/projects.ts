@@ -4,10 +4,27 @@ import { strings } from '@/features/desktop/preferences'
 
 export const github = 'https://github.com/steeeee0223'
 
+export const tvFilms = [
+  {
+    file: 'making-notion-kit',
+    name: 'Making Notion Kit',
+    duration: '0:53',
+    description: strings.filmDescription,
+  },
+  {
+    file: 'tron-future',
+    name: 'Working at Tron Future',
+    duration: '1:06',
+    description: strings.tronDescription,
+  },
+]
+
 export const films = [
   {
     file: 'tokyo-2026',
     name: 'Tokyo 2026',
+    duration: '1:41',
+    description: strings.tokyo + ' · ' + strings.japan,
     place: strings.tokyo,
     region: strings.japan,
     city: strings.tokyo,
@@ -17,6 +34,8 @@ export const films = [
   {
     file: 'film-0523',
     name: '0523',
+    duration: '1:46',
+    description: strings.campus + ' · ' + strings.hsinchuTaiwan,
     place: strings.campus,
     region: strings.hsinchuTaiwan,
     city: strings.hsinchu,

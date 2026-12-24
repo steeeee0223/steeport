@@ -102,6 +102,8 @@ export const ko: typeof en = {
   replay: '다시 재생',
   retry: '다시 시도',
   filmDescription: '버튼 하나에서 시작해 정렬과 검색이 가능한 표를 만들기까지.',
+  allFilms: '모든 영상',
+  tronDescription: '드론을 실시간으로 추적하는 3D 지도 만들기.',
   filmFailed: '영상을 불러올 수 없습니다.',
   beginner: '초급',
   intermediate: '중급',

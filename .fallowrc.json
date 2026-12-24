@@ -2,6 +2,7 @@
   "supportEntry": [
     "scripts/measure-cafe.mjs",
     "scripts/film/render.mjs",
+    "scripts/film/render-tron-future.mjs",
     "scripts/film/notion-kit.js",
     "public/book.css"
   ]

@@ -1,0 +1,8 @@
+@layer theme, base, vendor, components, utilities;
+@import 'tailwindcss' source(none);
+@import '@notion-kit/map/style.css' layer(vendor);
+@source './';
+
+@theme {
+  --font-mono: 'IBM Plex Mono', monospace;
+}

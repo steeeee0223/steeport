@@ -101,6 +101,8 @@ export const en = {
   replay: 'Replay',
   retry: 'Retry',
   filmDescription: 'From a single button to a working table view.',
+  allFilms: 'All films',
+  tronDescription: 'Building a live map for tracking drones.',
   filmFailed: 'The film couldn’t load.',
   beginner: 'Beginner',
   intermediate: 'Intermediate',

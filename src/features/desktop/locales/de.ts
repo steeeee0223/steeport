@@ -104,6 +104,8 @@ export const de: typeof en = {
   replay: 'Erneut abspielen',
   retry: 'Erneut versuchen',
   filmDescription: 'Vom ersten Button zur fertigen Tabellenansicht.',
+  allFilms: 'Alle Filme',
+  tronDescription: 'Eine Live-Karte zur Drohnenverfolgung entwickeln.',
   filmFailed: 'Der Film konnte nicht geladen werden.',
   beginner: 'Anfänger',
   intermediate: 'Fortgeschrittene',
