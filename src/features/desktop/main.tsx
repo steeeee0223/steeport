@@ -22,6 +22,7 @@ import {
   saveWallpaper,
   savedWallpaper,
   shouldSkipWelcome,
+  strings,
 } from '@/features/desktop/preferences'
 import { type AppId, type WindowId } from '@/features/desktop/registry'
 import { Shell } from '@/features/desktop/shell'
@@ -100,6 +101,14 @@ function Desktop() {
           return <TV open={open} hidden={launch} />
         case 'mines':
           return <Mines />
+        case 'monitor':
+          return (
+            <iframe
+              className="size-full"
+              title={strings.fieldMonitor}
+              src="./monitor.html"
+            />
+          )
         case 'play':
           return (
             <iframe

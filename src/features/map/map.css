@@ -6,3 +6,14 @@
 @theme {
   --font-mono: 'IBM Plex Mono', monospace;
 }
+
+/* MapLibre generates the attribution details without a className slot. */
+@layer components {
+  .maplibregl-ctrl-attrib.maplibregl-compact {
+    @apply mr-2 mb-2 rounded-lg border border-black/10 bg-white text-neutral-500 shadow-sm;
+  }
+  .maplibregl-ctrl-attrib.maplibregl-compact-show
+    .maplibregl-ctrl-attrib-button {
+    @apply bg-transparent;
+  }
+}

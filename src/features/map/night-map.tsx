@@ -1,7 +1,13 @@
 import { Map, type MapRef } from '@notion-kit/map'
 import { LngLat, setWorkerUrl } from 'maplibre-gl'
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { type Ref, useImperativeHandle, useLayoutEffect, useState } from 'react'
+import {
+  type ReactNode,
+  type Ref,
+  useImperativeHandle,
+  useLayoutEffect,
+  useState,
+} from 'react'
 
 import '@/features/map/map.css'
 import { nightStyle, taipei } from '@/features/map/night'
@@ -12,8 +18,12 @@ const styles = { dark: nightStyle }
 export function NightMap({
   ref,
   shot,
+  children,
+  restrictToTaiwan = true,
 }: {
   ref?: Ref<MapRef>
+  children?: ReactNode
+  restrictToTaiwan?: boolean
   shot?: typeof taipei
 }) {
   const [map, setMap] = useState<MapRef | null>(null)
@@ -42,19 +52,23 @@ export function NightMap({
       ref={setMap}
       theme="dark"
       styles={styles}
-      {...(shot ?? taipei)}
-      maxTileCacheSize={shot ? 256 : undefined}
+      {...(shot ? { ...shot, maxTileCacheSize: 256, fadeDuration: 0 } : taipei)}
       interactive={!shot}
-      fadeDuration={shot ? 0 : undefined}
       minZoom={5}
-      transformCameraUpdate={({ center }) => ({
-        center: new LngLat(
-          Math.min(122.3, Math.max(118, center.lng)),
-          Math.min(26.5, Math.max(21.6, center.lat)),
-        ),
-      })}
+      transformCameraUpdate={
+        !restrictToTaiwan
+          ? undefined
+          : ({ center }) => ({
+              center: new LngLat(
+                Math.min(122.3, Math.max(118, center.lng)),
+                Math.min(26.5, Math.max(21.6, center.lat)),
+              ),
+            })
+      }
       maxPitch={70}
-      attributionControl={{ compact: false }}
-    />
+      attributionControl={{ compact: !shot }}
+    >
+      {children}
+    </Map>
   )
 }

@@ -176,7 +176,7 @@ test('Dock magnifies artwork without shifting click targets', async ({
   const dock = page.getByRole('toolbar', { name: 'Dock' })
   const icons = dock.locator('img')
   const targets = dock.getByRole('button')
-  await expect(targets).toHaveCount(10)
+  await expect(targets).toHaveCount(11)
   const bounds = await dock.boundingBox()
   if (!bounds) throw new Error('Dock missing')
   const targetBounds = () =>
@@ -261,7 +261,7 @@ test('Finder preserves category and layout when returning from a project', async
   await page.mouse.move(0, 0)
   await page.screenshot({ path: info.outputPath('finder.png') })
   await finder.getByRole('button', { name: 'Film', exact: true }).click()
-  await expect(finder.getByText('Notion Kit')).toHaveCount(0)
+  await expect(finder.getByText('Notion Kit', { exact: true })).toHaveCount(0)
   await finder.getByLabel('List view').click()
   await finder.getByText('Parkour Videos').click()
   await finder.getByLabel('Back to projects').click()
@@ -269,9 +269,9 @@ test('Finder preserves category and layout when returning from a project', async
     'aria-pressed',
     'true',
   )
-  await expect(finder.getByText('Notion Kit')).toHaveCount(0)
+  await expect(finder.getByText('Notion Kit', { exact: true })).toHaveCount(0)
   await finder.getByRole('button', { name: 'All projects' }).click()
-  await expect(finder.getByText('Notion Kit')).toBeVisible()
+  await expect(finder.getByText('Notion Kit', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('finder-list.png') })
 })
 

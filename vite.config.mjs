@@ -20,6 +20,7 @@ export default defineConfig({
       input: [
         fileURLToPath(new URL('./desktop.html', import.meta.url)),
         fileURLToPath(new URL('./map.html', import.meta.url)),
+        fileURLToPath(new URL('./monitor.html', import.meta.url)),
         fileURLToPath(new URL('./table.html', import.meta.url)),
         fileURLToPath(new URL('./index.html', import.meta.url)),
         fileURLToPath(new URL('./models/leo/index.html', import.meta.url)),

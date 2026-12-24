@@ -16,6 +16,7 @@ const sizes: Partial<Record<WindowId, [number, number]>> = {
   browser: [990, 666],
   calendar: [760, 452],
   maps: [800, 480],
+  monitor: [1000, 620],
   play: [1140, 666],
   settings: [740, 562],
   welcome: [516, 360],

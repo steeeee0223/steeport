@@ -5,6 +5,7 @@ export const apps = [
   { id: 'browser', name: strings.browser, icon: './mac/Safari.png' },
   { id: 'notes', name: strings.notes, icon: './mac/Notes.png' },
   { id: 'play', name: strings.playground, icon: './mac/Playground.svg' },
+  { id: 'monitor', name: strings.fieldMonitor, icon: './mac/Radar.svg' },
   { id: 'calendar', name: strings.calendar, icon: './mac/Calendar.svg' },
   { id: 'maps', name: strings.maps, icon: './mac/Maps.svg' },
   { id: 'tv', name: 'TV', icon: './mac/TV.svg' },

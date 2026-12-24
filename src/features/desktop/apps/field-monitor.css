@@ -1,0 +1,6 @@
+@layer theme, base, vendor, components, utilities;
+@import '@notion-kit/ui/style.css' layer(vendor);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@reference 'tailwindcss';
+@source './field-monitor.tsx';
+@source './monitor-overlay.tsx';
