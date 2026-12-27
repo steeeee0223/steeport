@@ -15,6 +15,7 @@ declare module 'virtual:books' {
     chapters: Chapter[]
   }
 
+  export const itineraries: Record<string, BookContent>
   export const gallery: {
     date: string
     src: string

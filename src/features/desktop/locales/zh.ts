@@ -1,6 +1,7 @@
 import type { en } from '@/features/desktop/locales/en'
 
 export const zh: typeof en = {
+  travel: '旅行',
   projects: '專案',
   browser: '瀏覽器',
   notes: '備忘錄',
@@ -12,6 +13,7 @@ export const zh: typeof en = {
   noEntries: '這天沒有開發日誌。',
   entryCount: (count: number) => `${count} 篇日誌`,
   maps: '地圖',
+  overall: '全程總覽',
   savedPlaces: '收藏地點',
   showAll: '顯示全部',
   tokyo: '東京',

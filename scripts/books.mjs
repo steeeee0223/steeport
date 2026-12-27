@@ -11,6 +11,7 @@ const placements = new Map([
   ['window', 'notebook'],
   ['shelf', 'shelf'],
   ['journal', 'journal'],
+  ['itinerary', null],
   ['web', null],
   ['draft', null],
 ])
@@ -95,6 +96,7 @@ function galleryLabels(file, feature, zh) {
 
 function compileBooks() {
   const catalog = {}
+  const itineraries = {}
   const gallery = []
   const books = []
   const images = new Map()
@@ -186,10 +188,22 @@ function compileBooks() {
       intro: markdown.render(body, { file: index, slug, images }),
       chapters,
     }
-    books.push(book)
+    if (placement === 'itinerary') {
+      const routes = chapters.filter(({ id }) => id.endsWith('-route'))
+      if (!routes.length || routes.some(({ date }) => !date))
+        throw new Error(`${index}: each itinerary needs dated routes`)
+      const itinerary = {
+        ...book,
+        title: title + ' ｜ 每日行程',
+        url: book.url + 'itinerary/',
+        chapters: routes,
+      }
+      itineraries[slug] = itinerary
+      books.push(itinerary)
+    } else books.push(book)
     if (slot) catalog[slot] = book
   }
-  return { catalog, books, images, gallery }
+  return { catalog, books, images, gallery, itineraries }
 }
 
 function htmlPage(title, language, content) {
@@ -250,7 +264,7 @@ export function booksPlugin() {
     load(source) {
       if (source !== resolved) return
       compiled ??= compileBooks()
-      return `export const gallery = ${JSON.stringify(compiled.gallery)}; export default ${JSON.stringify(compiled.catalog)}`
+      return `export const itineraries = ${JSON.stringify(compiled.itineraries)}; export const gallery = ${JSON.stringify(compiled.gallery)}; export default ${JSON.stringify(compiled.catalog)}`
     },
     configureServer(server) {
       server.watcher.add(root)

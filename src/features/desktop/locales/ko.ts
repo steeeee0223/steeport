@@ -1,6 +1,7 @@
 import type { en } from '@/features/desktop/locales/en'
 
 export const ko: typeof en = {
+  travel: '여행',
   projects: '프로젝트',
   browser: '브라우저',
   notes: '메모',
@@ -12,6 +13,7 @@ export const ko: typeof en = {
   noEntries: '이날은 작성한 개발 일지가 없습니다.',
   entryCount: (count: number) => `일지 ${count}개`,
   maps: '지도',
+  overall: '전체 경로',
   savedPlaces: '저장한 장소',
   showAll: '모두 보기',
   tokyo: '도쿄',

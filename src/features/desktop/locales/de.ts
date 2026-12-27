@@ -1,6 +1,7 @@
 import type { en } from '@/features/desktop/locales/en'
 
 export const de: typeof en = {
+  travel: 'Reisen',
   projects: 'Projekte',
   browser: 'Browser',
   notes: 'Notizen',
@@ -13,6 +14,7 @@ export const de: typeof en = {
   entryCount: (count: number) =>
     `${count} ${count === 1 ? 'Eintrag' : 'Einträge'}`,
   maps: 'Karten',
+  overall: 'Gesamtübersicht',
   savedPlaces: 'Gespeicherte Orte',
   showAll: 'Alle anzeigen',
   tokyo: 'Tokio',

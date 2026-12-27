@@ -1,4 +1,5 @@
 export const en = {
+  travel: 'Travel',
   projects: 'Projects',
   browser: 'Browser',
   notes: 'Notes',
@@ -11,6 +12,7 @@ export const en = {
   entryCount: (count: number) =>
     `${count} ${count === 1 ? 'entry' : 'entries'}`,
   maps: 'Maps',
+  overall: 'Overall',
   savedPlaces: 'Saved places',
   showAll: 'Show all',
   tokyo: 'Tokyo',

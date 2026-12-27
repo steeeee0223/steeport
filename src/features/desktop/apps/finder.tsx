@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { gallery } from 'virtual:books'
 
+import { Travel } from '@/features/desktop/apps/travel'
 import { type Film as Movie } from '@/features/desktop/apps/tv'
 import { cn } from '@/features/desktop/cupertino/utils'
 import { language, strings } from '@/features/desktop/preferences'
@@ -27,6 +28,13 @@ import { type OpenApp } from '@/features/desktop/registry'
 const projects = [
   ...portfolio,
   {
+    id: 'travel',
+    cover: './mac/travel.svg',
+    name: 'Travel',
+    type: strings.travel,
+    summary: '京都・大阪 · 西班牙 · 奧地利・匈牙利',
+  },
+  {
     id: 'tv',
     cover: './films/steeport-tv-cover.jpg',
     name: 'Steeport TV',
@@ -40,7 +48,7 @@ const photos = gallery.map((item) => ({
   name: item.labels[language.id].title,
   caption: item.labels[language.id].caption,
 }))
-type Project = (typeof projects)[number]
+type Project = (typeof projects)[number] & { flag?: string }
 type Photo = (typeof photos)[number]
 type Media = Movie | Photo
 
@@ -157,9 +165,21 @@ function FileItem({
   }
 
   return (
-    <button className={file} onClick={onOpen}>
+    <button className={cn(file)} onClick={onOpen}>
       <span className={thumbnail}>
-        <img alt="" loading={photo ? 'lazy' : undefined} src={src} />
+        {'id' in item && item.flag ? (
+          <span className="grid size-full place-items-center bg-sky-50 text-4xl">
+            {item.flag}
+          </span>
+        ) : (
+          <img alt="" loading={photo ? 'lazy' : undefined} src={src} />
+        )}
+        {'id' in item &&
+          destinations.some((destination) => destination.id === item.id) && (
+            <span className="absolute bottom-2 left-2 rounded bg-white/90 p-1 text-blue-600">
+              <Folder />
+            </span>
+          )}
         {video && (
           <span className="absolute grid size-[38px] place-items-center rounded-full bg-black/60 text-white">
             <Play fill="currentColor" />
@@ -174,13 +194,53 @@ function FileItem({
   )
 }
 
-const collections = new Map<string, Media[]>([
+const destinations: Project[] = [
+  {
+    id: 'kyoto-osaka',
+    name: '京都・大阪',
+    summary: '2025.10.03 – 10.11',
+    flag: '🇯🇵',
+    cover: './mac/travel.svg',
+    type: strings.travel,
+  },
+  {
+    id: 'spain',
+    flag: '🇪🇸',
+    name: '西班牙',
+    summary: '2025.01',
+    cover: './mac/travel.svg',
+    type: strings.travel,
+  },
+  {
+    id: 'austria-hungary',
+    flag: '🇦🇹 🇭🇺',
+    name: '奧地利・匈牙利',
+    summary: '2026.03 – 04',
+    cover: './mac/travel.svg',
+    type: strings.travel,
+  },
+]
+const documents: Project[] = [
+  {
+    id: 'itinerary',
+    name: 'Itinerary',
+    summary: '每日行程',
+    type: strings.travel,
+    cover: './mac/travel.svg',
+  },
+]
+const collections = new Map<string, (Media | Project)[]>([
+  ['travel', destinations],
+  ['kyoto-osaka', documents],
+  ['spain', documents],
+  ['austria-hungary', documents],
   ['films', films],
   ['tv', tvFilms],
   ['steeport', photos],
 ])
 const all = strings.allProjects
 const projectTypes = new Set(projects.map((p) => p.type))
+projectTypes.delete(strings.travel)
 const categories = [
   { name: all, Icon: Folder },
   ...Array.from(projectTypes, (name) => ({
@@ -198,7 +258,7 @@ export function Finder({
 }) {
   const [category, setCategory] = useState(all)
   const [list, setList] = useState(false)
-  const [selected, setSelected] = useState('')
+  const [path, setPath] = useState<Project[]>([])
   const [preview, setPreview] = useState<Photo>()
   const controls =
     'flex items-center gap-2 rounded-[7px] px-2.5 py-1.5 hover:bg-[#e8f2ff] focus-visible:bg-[#e8f2ff] aria-pressed:bg-[#dce3eb] aria-pressed:font-semibold'
@@ -209,12 +269,12 @@ export function Finder({
       : 'grid-cols-[repeat(auto-fill,minmax(min(190px,100%),1fr))] @max-[575px]:grid-cols-[repeat(auto-fill,minmax(min(150px,100%),1fr))]',
   )
   const items = projects.filter((p) => category === all || category === p.type)
-  const current = items.find((p) => p.id === selected)
+  const current = path.at(-1)
   const entries = current ? collections.get(current.id) : items
   const categoryTitle = category === all ? strings.sideProjects : category
   const itemCount = strings.itemCount(items.length)
   return (
-    <div className="finder flex h-full bg-mac-window text-[13px] leading-normal text-mac-label @max-[575px]:flex-col [&_svg]:size-4 [&_svg]:shrink-0">
+    <div className="finder flex h-full bg-mac-window text-[13px] leading-normal text-mac-label @max-[575px]:flex-col [&_svg:not(article_svg)]:size-4 [&_svg:not(article_svg)]:shrink-0">
       <div className="flex w-[164px] shrink-0 flex-col overflow-auto border-r border-mac-separator bg-[#eff2f5] px-2 py-2.5 @max-[575px]:w-full @max-[575px]:flex-row @max-[575px]:p-1.5 @max-[575px]:text-xs @max-[575px]:whitespace-nowrap [&_strong]:mx-2 [&_strong]:mt-3 [&_strong]:mb-1.5 [&_strong]:text-[11px] [&_strong]:text-[#73777e] @max-[575px]:[&_strong]:hidden [&_svg]:text-[#1682eb]">
         <strong>{strings.favorites}</strong>
         {categories.map(({ name, Icon }) => (
@@ -224,7 +284,7 @@ export function Finder({
             aria-pressed={category === name}
             onClick={() => {
               setCategory(name)
-              setSelected('')
+              setPath([])
             }}
           >
             <Icon />
@@ -253,7 +313,7 @@ export function Finder({
             <button
               className={controls}
               aria-label={strings.backToProjects}
-              onClick={() => setSelected('')}
+              onClick={() => setPath(path.slice(0, -1))}
             >
               <ChevronLeft />
             </button>
@@ -280,7 +340,10 @@ export function Finder({
             </>
           )}
         </div>
-        <div className="flex-1 overflow-auto" key={selected + category}>
+        <div
+          className="flex-1 overflow-auto"
+          key={(current?.id ?? '') + category}
+        >
           {entries ? (
             <div className={files}>
               {entries.map((item) => (
@@ -289,21 +352,25 @@ export function Finder({
                   item={item}
                   list={list}
                   onOpen={() => {
-                    if ('id' in item) setSelected(item.id)
+                    if ('id' in item) setPath([...path, item])
                     else if ('file' in item) playFilm(item)
                     else setPreview(item)
                   }}
                 />
               ))}
             </div>
+          ) : current?.id === 'itinerary' ? (
+            <Travel destination={path.at(-2)?.id} />
           ) : (
             current && <Story open={open} project={current} />
           )}
         </div>
         <div className="flex items-center gap-2 border-t border-mac-separator bg-[#fafafa] px-4 py-1.5 text-xs text-[#676b73] [&_svg]:text-[#1682eb]">
           <Folder />
-          {category}
-          {current ? ' / ' + current.name : ' · ' + itemCount}
+          <span className="truncate">
+            {[category, ...path.map((item) => item.name)].join(' / ')}
+            {!current && ' · ' + itemCount}
+          </span>
         </div>
       </div>
       {preview && (
