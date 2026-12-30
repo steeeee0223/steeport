@@ -548,7 +548,7 @@ test('mobile settings and gallery support touch and Chinese captions', async ({
     ).toBeVisible()
     await expect(dialog.getByRole('link')).toHaveAttribute(
       'href',
-      '/books/steeport-devlog/#11-leo',
+      '/blog/steeport-devlog/#11-leo',
     )
     await page.screenshot({ path: info.outputPath('mobile-leo.png') })
     await page.getByLabel('關閉預覽').tap()

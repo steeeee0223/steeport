@@ -2,7 +2,7 @@ import { type Page, expect } from '@playwright/test'
 import { createHash } from 'node:crypto'
 
 export const journalTitle = 'Steeport 開發日誌'
-export const journalUrl = '/books/steeport-devlog/'
+export const journalUrl = '/blog/steeport-devlog/'
 export const leoTitle = '雷歐'
 
 export const settingsButton = (page: Page) =>

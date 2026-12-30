@@ -1,0 +1,73 @@
+@import 'tailwindcss' source(none);
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@source '../../../scripts/blog.mjs';
+@source '../leo/cat-model.ts';
+@theme {
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+/* Markdown-it generates these elements inside the standalone article. */
+@layer components {
+  .markdown :is(h2, h3, h4, h5, h6)[id] {
+    @apply mt-8 mb-4 scroll-mt-28 font-semibold text-slate-100 lg:scroll-mt-20;
+  }
+  .markdown h2[id] {
+    @apply text-2xl;
+  }
+  .markdown h3 {
+    @apply text-xl;
+  }
+  .markdown p {
+    @apply my-4;
+  }
+  .markdown a {
+    @apply text-blue-300 underline decoration-blue-400/40 underline-offset-4 hover:text-cyan-200;
+  }
+  .markdown :is(ul, ol) {
+    @apply my-3 pl-6 marker:text-blue-300;
+  }
+  .markdown ul {
+    @apply list-disc;
+  }
+  .markdown ol {
+    @apply list-decimal;
+  }
+  .markdown li {
+    @apply my-1;
+  }
+  .markdown figure {
+    @apply my-6;
+  }
+  .markdown img {
+    @apply mx-auto max-h-[43rem] rounded border border-white/10;
+  }
+  .markdown figcaption {
+    @apply mt-2 text-sm leading-6 text-slate-400;
+  }
+  .markdown pre {
+    @apply my-5 overflow-x-auto rounded border border-white/10 bg-black/25 p-4 text-sm;
+  }
+  .markdown blockquote {
+    @apply border-l-2 border-blue-400 pl-4 text-slate-400;
+  }
+  .markdown :not(pre) > code {
+    @apply rounded bg-blue-400/10 px-1 text-blue-200;
+  }
+  /* Leo's paired Markdown links show the reference and depth map side by side. */
+  .markdown ul:has(> li > a:first-child + a > img) {
+    @apply grid list-none grid-cols-2 gap-3 pl-0 sm:grid-cols-3;
+  }
+  .markdown li:has(> a:first-child + a > img) {
+    @apply grid grid-cols-2 text-xs leading-5 text-slate-400;
+    a img {
+      @apply aspect-square size-full object-cover;
+    }
+    br {
+      @apply hidden;
+    }
+    em {
+      @apply col-span-2 mt-1 not-italic;
+    }
+  }
+}

@@ -44,6 +44,8 @@ async function showModel(viewer: HTMLElement, viewport: HTMLElement) {
     graphics.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     graphics.toneMapping = ACESFilmicToneMapping
     const canvas = graphics.domElement
+    canvas.className =
+      'absolute inset-0 size-full cursor-grab active:cursor-grabbing'
     canvas.tabIndex = 0
     canvas.setAttribute('aria-label', label)
     canvas.setAttribute('aria-describedby', help.id)

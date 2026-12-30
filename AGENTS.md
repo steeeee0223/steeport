@@ -6,7 +6,7 @@
 
 - 匯入或重新匯出專案內的模組時，**一律使用 path alias**，包括同一資料夾內的模組和動態 `import()`。不要使用 `./` 或 `../` 開頭的相對路徑。
 - `@/` 對應 `src/`，例如 `@/features/settings/settings`。`@scene/` 對應 `scene/`，例如 `@scene/layout.json`。
-- 測試工具使用 `@tests/`，例如 `@tests/cafe-fixtures`。Node.js 腳本使用 `#scripts/`，例如 `#scripts/books.mjs`。
+- 測試工具使用 `@tests/`，例如 `@tests/cafe-fixtures`。Node.js 腳本使用 `#scripts/`，例如 `#scripts/blog.mjs`。
 
 ## 樣式
 

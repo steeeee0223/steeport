@@ -1,4 +1,4 @@
-import catalog from 'virtual:books'
+import catalog from 'virtual:blog'
 
 import { type Book } from '@/features/cafe/props'
 

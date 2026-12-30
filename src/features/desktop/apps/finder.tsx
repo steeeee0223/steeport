@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { gallery } from 'virtual:books'
+import { gallery } from 'virtual:blog'
 
 import { Travel } from '@/features/desktop/apps/travel'
 import { type Film as Movie } from '@/features/desktop/apps/tv'

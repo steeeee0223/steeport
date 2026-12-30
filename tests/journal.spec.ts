@@ -29,7 +29,7 @@ test('a shared chapter loads without JavaScript on a narrow screen', async ({
       chapter.getByRole('heading', { name: '窗外的街有多深' }),
     ).toBeVisible()
     await expect(chapter.getByRole('img')).toBeVisible()
-    await page.getByRole('link', { name: 'Books' }).click()
+    await page.getByRole('link', { name: 'Blog' }).click()
     await expect(
       page.getByRole('link', { name: journalTitle }),
     ).toHaveAttribute('href', journalUrl)

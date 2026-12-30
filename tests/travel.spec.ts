@@ -69,8 +69,8 @@ test('Projects pairs each travel entry with its local route map', async ({
 })
 
 test('Kyoto itinerary has a standalone page', async ({ page }) => {
-  await page.goto('/books/kyoto-osaka/itinerary/')
-  await expect(page).toHaveURL(/kyoto-osaka\/itinerary\/$/)
+  await page.goto('/blog/kyoto-osaka/')
+  await expect(page).toHaveURL(/kyoto-osaka\/$/)
   await expect(page.locator('section')).toHaveCount(9)
   await expect(page.locator('img[src*="route-"]')).toHaveCount(9)
   await checkDays(page, 9)
@@ -109,7 +109,7 @@ for (const [title, slug, count, last] of [
   ['西班牙', 'spain', 13, '2025-02-01'],
   ['奧地利・匈牙利', 'austria-hungary', 10, '2026-04-05'],
 ] as const) {
-  test(`${title} has an itinerary only in Projects, Maps and Books`, async ({
+  test(`${title} has an itinerary only in Projects, Maps and Blog`, async ({
     page,
   }) => {
     await page.goto('/desktop.html')
@@ -134,7 +134,7 @@ for (const [title, slug, count, last] of [
     )
     await maps.getByRole('button', { name: 'Overall' }).click()
     await expect(maps.locator('.maplibregl-marker').first()).toBeVisible()
-    await page.goto(`/books/${slug}/itinerary/`)
+    await page.goto(`/blog/${slug}/`)
     await checkDays(page, count)
     await expect(page.locator('section img')).toHaveCount(count)
     await expect(page.locator('main')).not.toContainText('日誌')

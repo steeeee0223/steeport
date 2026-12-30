@@ -4,13 +4,14 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-import { booksPlugin } from '#scripts/books.mjs'
+import { blogPlugin } from '#scripts/blog.mjs'
 
 const reactFeatures = /\/src\/features\/(desktop|settings)\/.*\.tsx?$/
 export default defineConfig({
+  appType: 'mpa',
   resolve: { tsconfigPaths: true },
   plugins: [
-    booksPlugin(),
+    blogPlugin(),
     react({ include: reactFeatures }),
     babel({ include: reactFeatures, presets: [reactCompilerPreset()] }),
     tailwindcss(),
@@ -18,15 +19,18 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: [
+        fileURLToPath(
+          new URL('./src/features/blog/reading.ts', import.meta.url),
+        ),
+        fileURLToPath(
+          new URL('./src/features/blog/reading.css', import.meta.url),
+        ),
+        fileURLToPath(new URL('./blog/index.html', import.meta.url)),
         fileURLToPath(new URL('./desktop.html', import.meta.url)),
         fileURLToPath(new URL('./map.html', import.meta.url)),
         fileURLToPath(new URL('./monitor.html', import.meta.url)),
         fileURLToPath(new URL('./table.html', import.meta.url)),
         fileURLToPath(new URL('./index.html', import.meta.url)),
-        fileURLToPath(new URL('./models/leo/index.html', import.meta.url)),
-        fileURLToPath(
-          new URL('./models/cat-archives/index.html', import.meta.url),
-        ),
       ],
     },
   },

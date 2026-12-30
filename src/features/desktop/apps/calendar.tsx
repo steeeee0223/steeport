@@ -7,14 +7,14 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { useState } from 'react'
-import books from 'virtual:books'
+import catalog from 'virtual:blog'
 
 import { language, strings } from '@/features/desktop/preferences'
 
 const monthButton =
   'grid h-8 min-w-8 place-items-center rounded-full hover:bg-black/5'
 
-const journal = books.notebook
+const journal = catalog.notebook
 function indexJournal() {
   const byDay = new Map<string, { title: string; href: string }[]>()
   let latest: Date | undefined

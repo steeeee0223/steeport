@@ -1,6 +1,7 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source '../features/settings';
+@source inline('mr-1 inline-block align-middle');
 
 :root {
   color-scheme: light;
@@ -61,12 +62,6 @@ button:disabled {
   font-size: 29px;
   font-weight: bold;
   letter-spacing: -1.6px;
-}
-.brand-icon {
-  color: var(--green);
-  font: 20px var(--mono);
-  margin-right: 5px;
-  vertical-align: 2px;
 }
 .brand-dot,
 h1 span {

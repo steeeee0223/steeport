@@ -23,7 +23,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { itineraries } from 'virtual:books'
+import { itineraries } from 'virtual:blog'
 
 import { cn } from '@/features/desktop/cupertino/utils'
 import { strings } from '@/features/desktop/preferences'
@@ -131,9 +131,7 @@ interface RouteSelection {
 }
 
 function tripDates({ trip, date }: RouteSelection) {
-  return date
-    ? [date]
-    : trip.days.flatMap((day) => (day.date ? [day.date] : []))
+  return date ? [date] : trip.days.map((day) => day.date)
 }
 
 function routeBounds(dates: string[]) {

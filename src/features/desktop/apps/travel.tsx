@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
-import { itineraries } from 'virtual:books'
+import { itineraries } from 'virtual:blog'
 
 const TravelMap = lazy(() =>
   import('@/features/desktop/apps/maps').then(({ TravelMap }) => ({

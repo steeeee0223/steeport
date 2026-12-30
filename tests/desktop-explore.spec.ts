@@ -4,7 +4,6 @@ import { journalUrl, openCafe } from '@tests/cafe-fixtures'
 
 test.use({ reducedMotion: 'reduce', timezoneId: 'America/Los_Angeles' })
 
-// Keep repeated zoom/drag tests independent of public tile servers.
 async function stubTiles(page: Page) {
   const requests: string[] = []
   await page.route('https://tile.openstreetmap.org/**', (route) => {
@@ -224,4 +223,32 @@ test('Maps keeps film controls available without WebGL', async ({ page }) => {
     'src',
     './films/film-0523.mp4',
   )
+})
+
+test('Opening credits stay above radar until the engineering wipe', async ({
+  page,
+}) => {
+  await page.goto('/map.html?film=opening')
+  const time = page.getByRole('slider', { name: '運鏡時間' })
+  await expect(time).toBeEnabled({ timeout: 20000 })
+  const overlay = page.locator('main > canvas')
+  await overlay.evaluate((canvas) => {
+    canvas.style.pointerEvents = 'auto'
+  })
+  const credits = page.locator('.maplibregl-ctrl-attrib-button')
+  await expect(credits).toBeVisible()
+  for (const seconds of [23.9, 24]) {
+    await time.fill(String(seconds))
+    await expect
+      .poll(() =>
+        credits.evaluate((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect()
+          const top = document.elementFromPoint(x + width / 2, y + height / 2)
+          if (button.contains(top)) return 'credits'
+          if (top?.matches('main > canvas')) return 'wipe'
+          return top?.tagName
+        }),
+      )
+      .toBe(seconds === 24 ? 'wipe' : 'credits')
+  }
 })
