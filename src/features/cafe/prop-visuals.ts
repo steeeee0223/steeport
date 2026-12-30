@@ -8,7 +8,8 @@ import {
 } from 'three'
 
 import { type Cafe, layout } from '@/features/cafe/cafe'
-import { type PropId, placed } from '@/features/cafe/props'
+import { coffeeVisuals } from '@/features/cafe/coffee'
+import { type PropId, heldDrink, placed } from '@/features/cafe/props'
 import { position } from '@/features/cafe/visitor'
 import {
   type BookPose,
@@ -75,6 +76,8 @@ export function propVisuals(node: (name: string) => Object3D) {
   const door = node('EntryDoor')
   const placedItems = new Object3D()
   carried.parent?.add(placedItems)
+  const mug = node('CoffeeMug')
+  const coffee = coffeeVisuals(mug, node('CoffeeSurface'), carried, placedItems)
   const cupInHand = carriedCup.position.clone()
   const atlasInHand = carriedAtlas.position.clone()
   const shelfExit = new Vector3(0, 0, -0.27)
@@ -132,6 +135,7 @@ export function propVisuals(node: (name: string) => Object3D) {
     door,
     lamp: node('Banquette_floor_lamp'),
     cup: carriedCup,
+    coffee: mug,
     atlas: carriedAtlas,
   }
 
@@ -172,7 +176,7 @@ export function propVisuals(node: (name: string) => Object3D) {
     const seated = cafe.visitor.kind === 'seated'
     const distance = pixel ? 0.26 : 0.45
     carried.visible =
-      props.shelfBook.kind === 'carried' || props.water.kind === 'carried'
+      props.shelfBook.kind === 'carried' || Boolean(heldDrink(props))
     carried.position.set(
       p.x - Math.sin(yaw) * distance,
       avatar?.carry ?? (seated ? 0.91 : 1.28),
@@ -368,10 +372,24 @@ export function propVisuals(node: (name: string) => Object3D) {
       }
     }
 
-    return moving
+    const eye = seated
+      ? layout.seat.eye
+      : layout.stand.eye - (cafe.crouched ? 0.72 : 0)
+    const coffeeMoving = coffee.update(
+      props.coffee,
+      now,
+      reduce,
+      avatar?.sip,
+      eye,
+      pitch,
+      rightGrip,
+    )
+    if (pixel && props.coffee.kind === 'carried') holdingCup = true
+    return moving || coffeeMoving
   }
 
   return {
+    tilt: coffee.tilt,
     targets,
     carriedJournal,
     carried,
@@ -386,8 +404,9 @@ export function propVisuals(node: (name: string) => Object3D) {
         start: now + pourDuration * 0.9,
       }
     },
-    sip: (now: number) => {
-      sipStart = now
+    sip: (now: number, isCoffee: boolean) => {
+      if (isCoffee) coffee.sip(now)
+      else sipStart = now
     },
     leftGrip: () => (holdingBook ? leftGrip : undefined),
     rightGrip: () => (holdingCup ? rightGrip : undefined),

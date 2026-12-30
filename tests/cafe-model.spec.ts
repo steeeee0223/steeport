@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { Vector3 } from 'three'
 
 import {
   annexEdge,
@@ -22,8 +23,19 @@ import {
   layout,
   walk,
 } from '@/features/cafe/cafe'
+import { positionHeldMug } from '@/features/cafe/coffee'
 import { inReach } from '@/features/cafe/props'
 import { initialLeo, leoRoutine } from '@/features/leo/leo'
+
+test('the held mug clears the window desk throughout the seated pitch range', () => {
+  const mug = new Vector3()
+  const { coffee } = initialCafe.props
+  if (coffee.kind !== 'placed') throw new Error('Expected the mug on the desk')
+  for (let step = -123; step <= 123; step++) {
+    positionHeldMug(mug, step / 100, layout.seat.eye)
+    expect(mug.y).toBeGreaterThan(coffee.spot.y)
+  }
+})
 
 test('the two camera modes share the table collisions and both side aisles', () => {
   for (const view of ['first-person', 'pixel'] satisfies Cafe['view'][]) {

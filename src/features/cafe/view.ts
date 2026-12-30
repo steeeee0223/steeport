@@ -1,5 +1,6 @@
 import {
   ACESFilmicToneMapping,
+  Box3,
   BufferGeometry,
   CircleGeometry,
   Color,
@@ -17,6 +18,7 @@ import {
   PMREMGenerator,
   PerspectiveCamera,
   Plane,
+  Ray,
   Raycaster,
   SRGBColorSpace,
   Scene,
@@ -53,6 +55,7 @@ import {
   type PropId,
   canReachSurface,
   inReach,
+  isPlaceable,
   petHand,
   placed,
   propIds,
@@ -150,6 +153,11 @@ export async function loadView(
   }
   if (exterior) street.add(exterior.scene)
   street.add(ginkgos.scene)
+  const trees = ginkgos.scene.children.map((tree) => ({
+    tree,
+    bounds: new Box3().setFromObject(tree).expandByScalar(0.32),
+  }))
+  const toPixelCamera = new Ray()
   node('Rear_floor_plant').add(palm.scene)
   node('Table_plant').add(rhyzome.scene)
 
@@ -417,6 +425,7 @@ export async function loadView(
     water: [0, 0.12, 0],
     cat: [0, 0.19, 0],
     lamp: [0, 0, 0],
+    coffee: [0, 0.075, 0],
     cup: [0, 0.085, 0],
     atlas: [0, 0.055, 0],
   }
@@ -475,12 +484,11 @@ export async function loadView(
     if (id === 'door') {
       targets.door.localToWorld(sightPoint.set(0.5, 1.38, 0))
     } else {
-      const spot =
-        id === 'cup' || id === 'atlas'
-          ? placed(cafe.props, id)
-          : id === 'cat'
-            ? cafe.leo
-            : layout.props[id]
+      const spot = isPlaceable(id)
+        ? placed(cafe.props, id)
+        : id === 'cat'
+          ? cafe.leo
+          : layout.props[id]
       if (!spot) return
       const [dx, dy, dz] = sightOffsets[id]
       sightPoint.set(spot.x + dx, spot.y + dy, spot.z + dz)
@@ -768,6 +776,7 @@ export async function loadView(
           }
         : null,
     )
+    if (retro) avatar.nod(props.tilt())
     const armsMoving =
       retro && avatar.arms(props.leftGrip(), props.rightGrip(), dt, reduce, pet)
     for (const [index, chair] of chairs) {
@@ -880,6 +889,17 @@ export async function loadView(
       first.updateProjectionMatrix()
       activeCamera = first
     }
+    if (retro) {
+      toPixelCamera.origin.set(p.x, 1, p.z)
+      pixel.getWorldDirection(toPixelCamera.direction).negate()
+    }
+    let treeVisibilityChanged = false
+    for (const { tree, bounds } of trees) {
+      const visible =
+        !retro || !!buildPreview || !toPixelCamera.intersectsBox(bounds)
+      if (tree.visible !== visible) treeVisibilityChanged = true
+      tree.visible = visible
+    }
     const annexState = annex.draw(cafe, buildPreview, !retro, dt, reduce)
     const wallShadowChanged = cutaways.update(retro ? { x, z } : undefined, p)
     if (annexState.changed) {
@@ -912,6 +932,7 @@ export async function loadView(
       annexState.changed ||
       annexState.doorChanged ||
       wallShadowChanged ||
+      treeVisibilityChanged ||
       shadowPose !== nextShadowPose ||
       (!retro && propsMoving)
     shadowPose = nextShadowPose
@@ -929,11 +950,15 @@ export async function loadView(
     // geometry has stayed put.
     const catIsNearby = Math.hypot(cafe.leo.x - p.x, cafe.leo.z - p.z) < 2.8
     const sightGeometryMoving = propsMoving || (catIsNearby && cat.moving)
+    const coffee = placed(cafe.props, 'coffee')
     const cup = placed(cafe.props, 'cup')
     const book = placed(cafe.props, 'atlas')
     const nextSightPose = [
       furniturePose,
       cafe.props.water.kind,
+      coffee?.x,
+      coffee?.y,
+      coffee?.z,
       cup?.x,
       cup?.y,
       cup?.z,
@@ -972,7 +997,17 @@ export async function loadView(
         crouchBlend !== targetCrouch ||
         laptopBlend !== targetLaptop ||
         televisionBlend !== targetTelevision,
-      wakeAt: Math.min(cat.wakeAt, wind.wakeAt),
+      wakeAt: Math.min(
+        cat.wakeAt,
+        wind.wakeAt,
+        !reduce &&
+          !retro &&
+          !cafe.screenFocus &&
+          cafe.props.coffee.level !== 'empty' &&
+          (!coffee || Math.hypot(p.x - coffee.x, p.z - coffee.z) < 1.6)
+          ? now + 65
+          : Infinity,
+      ),
     }
   }
 
@@ -1161,7 +1196,7 @@ export async function loadView(
 
   function findPlacement(cafe: Cafe, item: Placeable, event?: PointerEvent) {
     const halfX = item === 'cup' ? 0.058 : 0.086
-    const halfZ = item === 'cup' ? 0.058 : 0.124
+    const halfZ = item === 'atlas' ? 0.124 : 0.058
     const offsets = event
       ? [aim(event)]
       : [

@@ -413,6 +413,9 @@ export function visitorVisuals(node: (name: string) => Object3D) {
     arms,
     heading: () => root.rotation.y,
     carryHeight: () => root.position.y + hips.position.y + 0.16,
+    nod: (amount: number) => {
+      head.rotation.x += 0.14 * amount
+    },
     sipHeight: () => torso.localToWorld(anchor.set(0, 1.18, -0.18)).y,
   }
 }

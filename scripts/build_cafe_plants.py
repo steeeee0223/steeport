@@ -68,17 +68,33 @@ def export_model(name, max_texture_size):
     parts.clear()
 
 
+trees = []
+for name in ("Window ginkgo", "Gate ginkgo", "Street ginkgo"):
+    group = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(group)
+    trees.append(group)
+    parts.append(group)
+
 main_tree = import_meshes(next(models.glob("ginkgo_-*.glb")))
 for obj in main_tree:
+    obj.parent = trees[0]
     foliage = "Yellow" in obj.material_slots[0].name
     reduce_mesh(obj, 0.18 if foliage else 0.045)
     place(obj, "Ginkgo canopy" if foliage else "Window ginkgo branches",
-          (-3.91, 5.18, 0), (0.72, 0.63, 0.84))
+          (-3.91, 5.18, 0), (0.88, 0.52, 1.36))
 
 for obj in import_meshes(models / "ginkgo_tree_autumnfall.glb"):
     foliage = "Leaves" in obj.name
     if foliage:
         clip_leaf_alpha(obj.active_material, 0.45)
+        # Layer autumn leaf clusters inside the sparse window tree. Keep the
+        # crown clear of the glass and below the existing 8.4 m leader.
+        crown = obj.copy()
+        crown.data = obj.data.copy()
+        bpy.context.collection.objects.link(crown)
+        crown.parent = trees[0]
+        place(crown, "Ginkgo canopy", (-4.04, 5.18, 0.32),
+              (0.041, 0.027, 0.086), 0.3)
     else:
         reduce_mesh(obj, 0.18)
     other = obj.copy()
@@ -86,8 +102,9 @@ for obj in import_meshes(models / "ginkgo_tree_autumnfall.glb"):
     bpy.context.collection.objects.link(other)
     for tree, pos, scale, turn in [(obj, (0.96, 8.70, 0), 0.041, 0.3),
                                    (other, (8.29, 8.73, 0), 0.045, 2.1)]:
+        tree.parent = trees[1] if tree == obj else trees[2]
         place(tree, "Ginkgo canopy" if foliage else "Autumn ginkgo trunk", pos,
-              (scale * 0.81, scale * 0.81, scale), turn)
+              (scale * 1.22, scale * 1.22, scale * 2.25), turn)
 
 export_model("ginkgos.glbbr", 768)
 

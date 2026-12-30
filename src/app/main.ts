@@ -57,6 +57,7 @@ import {
   type PropId,
   bookPage,
   doorLabel,
+  heldDrink,
   inReach,
   label,
   lampLabel,
@@ -217,6 +218,7 @@ const cupState = element('cup-state', HTMLElement)
 const sipButton = element('sip', HTMLButtonElement)
 const atlasButton = element('read-atlas', HTMLButtonElement)
 const placeButtons = {
+  coffee: element('place-coffee', HTMLButtonElement),
   cup: element('place-cup', HTMLButtonElement),
   atlas: element('place-atlas', HTMLButtonElement),
 }
@@ -810,7 +812,8 @@ async function start() {
     const exploring = !focused && placing === undefined
     const availableProps = new Set(exploring ? propIds.filter(canUseProp) : [])
     const nearbyFixtures = exploring ? view.nearbyAnnex(cafe) : []
-    const { water, shelfBook } = cafe.props
+    const { shelfBook, coffee } = cafe.props
+    const drink = heldDrink(cafe.props)
     const shelfLabel =
       shelfBook.kind === 'shelved'
         ? t('book')
@@ -900,7 +903,7 @@ async function start() {
       prompts.show(action.button)
     }
     const carriesBook = exploring && shelfBook.kind === 'carried'
-    const carriesCup = exploring && water.kind === 'carried'
+    const carriesCup = exploring && drink !== undefined
     prompts.show(
       atlasButton,
       carriesBook ? 'KeyR' : undefined,
@@ -911,10 +914,18 @@ async function start() {
       carriesBook ? 'KeyB' : undefined,
       carriesBook ? t('Put down {}', shelfLabel) : undefined,
     )
-    prompts.show(placeButtons.cup, carriesCup ? 'KeyG' : undefined)
+    prompts.show(
+      placeButtons.cup,
+      carriesCup && drink !== coffee ? 'KeyG' : undefined,
+    )
+    prompts.show(
+      placeButtons.coffee,
+      carriesCup && drink === coffee ? 'KeyG' : undefined,
+    )
     prompts.show(
       sipButton,
-      carriesCup && water.level !== 'empty' ? 'KeyH' : undefined,
+      carriesCup && drink.level !== 'empty' ? 'KeyH' : undefined,
+      drink === coffee ? 'Sip coffee' : 'Sip water',
     )
     const safeAvailable = exploring && canUseSafe()
     prompts.show(
@@ -938,12 +949,12 @@ async function start() {
     )
     prompts.show(confirmPlacement, placing ? 'KeyF' : undefined)
     prompts.show(cancelPlacement, placing ? 'Escape' : undefined)
-    cupState.hidden = focused || water.kind !== 'carried'
+    cupState.hidden = focused || !drink
     writeLabel(
       cupState,
-      water.kind === 'carried' && water.level === 'full'
+      drink?.level === 'full'
         ? 'Full cup'
-        : water.kind === 'carried' && water.level === 'half'
+        : drink?.level === 'half'
           ? 'Half-full cup'
           : 'Empty cup',
     )
@@ -1099,16 +1110,15 @@ async function start() {
     const result = sip(cafe.props)
     if (result) {
       report(result)
-      view.sip(performance.now())
+      view.sip(performance.now(), cafe.props.coffee.kind === 'carried')
     }
-    if (
-      cafe.props.water.kind === 'carried' &&
-      cafe.props.water.level === 'empty'
-    )
-      placeButtons.cup.focus()
+    if (heldDrink(cafe.props)?.level === 'empty')
+      placeButtons[
+        cafe.props.coffee.kind === 'carried' ? 'coffee' : 'cup'
+      ].focus()
     requestDraw()
   })
-  for (const item of ['cup', 'atlas'] as const) {
+  for (const item of ['cup', 'coffee', 'atlas'] as const) {
     prompts.add(placeButtons[item], () => {
       placing = item
       report('')

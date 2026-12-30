@@ -11,17 +11,18 @@ interface Placement {
   y: number
   z: number
 }
-export type Placeable = 'cup' | 'atlas'
+export type Placeable = 'cup' | 'coffee' | 'atlas'
 type CarriedOrPlaced = { kind: 'carried' } | { kind: 'placed'; spot: Placement }
+
+type Drink = CarriedOrPlaced & { level: 'full' | 'half' | 'empty' }
 
 export interface Props {
   laptopOpen: boolean
   notebook: 'closed' | number
   shelfBook:
     { kind: 'shelved' } | (CarriedOrPlaced & { book: ShelfSlot; page: number })
-  water:
-    | { kind: 'on-bar' }
-    | (CarriedOrPlaced & { level: 'full' | 'half' | 'empty' })
+  water: { kind: 'on-bar' } | Drink
+  coffee: Drink
   doorOpen: boolean
   lampOn: boolean
   pluggedIn: boolean
@@ -41,6 +42,11 @@ export function initialProps(): Props {
     notebook: 'closed',
     shelfBook: { kind: 'shelved' },
     water: { kind: 'on-bar' },
+    coffee: {
+      kind: 'placed',
+      level: 'full',
+      spot: { x: -2.08, y: 0.8, z: -3.19 },
+    },
     doorOpen: false,
     lampOn: true,
     pluggedIn: false,
@@ -61,11 +67,26 @@ export const propIds: PropId[] = [
   'door',
   'lamp',
   'cup',
+  'coffee',
   'atlas',
 ]
 
+export function heldDrink(props: Props) {
+  if (props.coffee.kind === 'carried') return props.coffee
+  if (props.water.kind === 'carried') return props.water
+}
+
+export function isPlaceable(id: PropId): id is Placeable {
+  return id === 'cup' || id === 'coffee' || id === 'atlas'
+}
+
 export function placed(props: Props, item: Placeable) {
-  const state = item === 'cup' ? props.water : props.shelfBook
+  const state =
+    item === 'cup'
+      ? props.water
+      : item === 'coffee'
+        ? props.coffee
+        : props.shelfBook
   return state.kind === 'placed' ? state.spot : undefined
 }
 
@@ -79,15 +100,29 @@ export function canReachSurface(cafe: PropContext, spot: Placement) {
 }
 
 export function petHand(props: Props): -1 | 1 | undefined {
-  if (props.water.kind !== 'carried') return 1
+  if (!heldDrink(props)) return 1
   if (props.shelfBook.kind === 'carried' || props.reading === 'notebook')
     return undefined
   return -1
 }
 
+function drinkAvailable({ water, coffee }: Props, id: PropId) {
+  switch (id) {
+    case 'water':
+      return water.kind !== 'placed' && coffee.kind !== 'carried'
+    case 'cup':
+      return coffee.kind !== 'carried'
+    case 'coffee':
+      return water.kind !== 'carried'
+    default:
+      return true
+  }
+}
+
 export function inReach(cafe: PropContext, id: PropId) {
   const { visitor } = cafe
-  if (id === 'cup' || id === 'atlas') {
+  if (!drinkAvailable(cafe.props, id)) return false
+  if (isPlaceable(id)) {
     const spot = placed(cafe.props, id)
     return spot !== undefined && canReachSurface(cafe, spot)
   }
@@ -99,7 +134,6 @@ export function inReach(cafe: PropContext, id: PropId) {
       Math.hypot(visitor.x - cafe.leo.x, visitor.z - cafe.leo.z) < reach
     )
   }
-  if (id === 'water' && cafe.props.water.kind === 'placed') return false
   if (id === 'shelf' || id === 'journal') {
     const held = cafe.props.shelfBook
     if (held.kind === 'placed' || (held.kind === 'carried' && held.book !== id))
@@ -142,6 +176,8 @@ export function label(state: Props, id: PropId, bookName: string) {
       return doorLabel(state.doorOpen)
     case 'lamp':
       return lampLabel(state.lampOn)
+    case 'coffee':
+      return 'Pick up coffee mug'
     case 'cup':
       return 'Pick up cup'
     case 'atlas':
@@ -191,6 +227,9 @@ export function useProp(cafe: PropContext, id: Exclude<PropId, 'television'>) {
     case 'lamp':
       state.lampOn = !state.lampOn
       return lampMessage(state.lampOn)
+    case 'coffee':
+      state.coffee = { kind: 'carried', level: state.coffee.level }
+      return 'You picked up the coffee mug.'
     case 'cup':
       if (state.water.kind !== 'placed') return
       state.water = { kind: 'carried', level: state.water.level }
@@ -221,6 +260,10 @@ export function lampMessage(on: boolean) {
 export function putDown(cafe: PropContext, item: Placeable, spot: Placement) {
   if (!canReachSurface(cafe, spot)) return
   const { props } = cafe
+  if (item === 'coffee' && props.coffee.kind === 'carried') {
+    props.coffee = { kind: 'placed', spot, level: props.coffee.level }
+    return 'You put down the coffee mug.'
+  }
   if (item === 'cup' && props.water.kind === 'carried') {
     props.water = { kind: 'placed', spot, level: props.water.level }
     return 'You put down the cup.'
@@ -253,14 +296,14 @@ export function turnPage(state: Props, direction: -1 | 1, pageCount: number) {
 }
 
 export function sip(state: Props) {
-  const water = state.water
-  if (water.kind !== 'carried') return
-  if (water.level === 'full') {
-    water.level = 'half'
+  const drink = heldDrink(state)
+  if (!drink || drink.level === 'empty') return
+  if (drink.level === 'full') {
+    drink.level = 'half'
     return 'You took a sip. The cup is half full.'
   }
-  if (water.level === 'half') {
-    water.level = 'empty'
-    return 'You finished the water.'
-  }
+  drink.level = 'empty'
+  return drink === state.coffee
+    ? 'You finished the coffee.'
+    : 'You finished the water.'
 }

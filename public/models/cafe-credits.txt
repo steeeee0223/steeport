@@ -8,7 +8,7 @@ Reduced mesh density and fitted to the window-side planting position.
 Ginkgo Tree Autumn/Fall, by PuzzledPapaya
 https://sketchfab.com/3d-models/ginkgo-tree-autumnfall-b3313ffda86a46a8b16a83de1bdb155a
 CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
-Scaled and oriented for the two far sidewalk planting positions.
+Scaled for the opposite sidewalk and layered leaf clusters into the window-side crown.
 
 Rhyzome Plant, by Blizzy (https://sketchfab.com/jeffbas)
 https://sketchfab.com/3d-models/rhyzome-plant-7191a1b935ac452987866573713e4da5
@@ -35,3 +35,8 @@ USB-C Charging Cable (Type-C – Type-C), by alessandroparca
 https://sketchfab.com/3d-models/usb-c-charging-cable-type-c-type-c-39cb1374a9c24cfa815f8efe86a14f61
 CC BY — https://creativecommons.org/licenses/by/4.0/
 Fitted the USB-C connectors and rerouted the cord for two desk poses.
+
+Coffee Cup by MEDOMAI (CC BY 4.0)
+https://sketchfab.com/3d-models/coffee-cup-87fc1f649a434120b0d420f2eec45edc
+https://creativecommons.org/licenses/by/4.0/
+Isolated the mesh, adjusted scale and orientation, replaced the glaze and added coffee.

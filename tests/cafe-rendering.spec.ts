@@ -219,6 +219,24 @@ test.describe('pixel visitor animation', () => {
     await page.keyboard.up('Space')
   })
 
+  test('lifts the coffee mug in both views', async ({ page }, info) => {
+    await page.getByRole('button', { name: 'Pick up coffee mug' }).click()
+    await page.clock.runFor(400)
+    const held = await pose(page, info.outputPath('coffee-held.png'))
+    await page.keyboard.press('KeyH')
+    await page.clock.runFor(460)
+    expect(await pose(page, info.outputPath('coffee-sip.png'))).not.toBe(held)
+    await page.clock.runFor(600)
+    await switchViewByKey(page, true)
+    await page.keyboard.press('KeyZ')
+    await page.clock.runFor(350)
+    const pixel = await pose(page, info.outputPath('pixel-held.png'))
+    await page.keyboard.press('KeyH')
+    await page.clock.runFor(460)
+    expect(await pose(page, info.outputPath('pixel-sip.png'))).not.toBe(pixel)
+    await expect(page.locator('#cup-state')).toHaveText('Empty cup')
+  })
+
   test('shows the cup lift, sip and book pickup', async ({ page }, info) => {
     async function go(key: string, duration: number) {
       await page.keyboard.down(key)

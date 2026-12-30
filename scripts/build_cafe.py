@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 
@@ -928,16 +928,6 @@ for x in (-0.101, 0.102):
     for i in range(5):
         box("Ruled ink", x, 0.0105, -0.068 + i * 0.028, 0.127 - 0.01 * (i % 3),
             0.0005, 0.0015, page_edges, left_pages if x < 0 else notebook)
-mug = empty("Window mug", -2.08, 0.80, -3.19)
-mug.scale = (1.32, 1.32, 1.32)
-cup("Window mug ceramic", mug)
-cylinder("Window coffee", -2.08, 0.914, -3.19, 0.060, 0.003, oak_edge, sides=40)
-bpy.ops.mesh.primitive_torus_add(
-    major_segments=20, minor_segments=8, location=coords(-2.152, 0.86, -3.19),
-    rotation=(math.pi / 2, 0, 0), major_radius=0.040, minor_radius=0.010,
-)
-finish(bpy.context.object, "Mug handle", sand, None)
-
 laptop = props["laptop"]
 computer = empty("Laptop", laptop["x"], laptop["y"], laptop["z"])
 hinge = empty("LaptopHinge", 0, 0.004, 0, computer)
@@ -1311,6 +1301,20 @@ bake_room_bounce(OUTPUT / "room-irradiance.png", sun, (
     bpy.data.objects["CableLoose"], bpy.data.objects["CablePlugged"],
     bpy.data.objects["ShelfAtlas"],
 ))
+# MEDOMAI's mug has its rim at local -Y and its handle toward -X/-Z.
+# Keep it outside the static light bake so it can leave the desk.
+mug = empty("CoffeeMug", -2.08, 0.80, -3.19)
+with bpy.data.libraries.load(str(ROOT / "models/sketch-fab/coffee-cup.blend")) as (_, assets):
+    assets.objects = ["Coffee.CUP.low"]
+ceramic = assets.objects[0]
+SCENE.collection.objects.link(ceramic)
+ceramic.matrix_world = Matrix.Identity(4)
+ceramic.data.transform(Matrix.Translation((0, 0, 0.0584)) @ Matrix.Scale(0.1, 4)
+                       @ Matrix.Rotation(2.07, 4, 'Z') @ Matrix.Rotation(-math.pi / 2, 4, 'X'))
+finish(ceramic, "CoffeeCeramic", material("Oat glaze", "f0dfbf", 0.25), mug)
+cylinder("CoffeeSurface", 0, 0.096, 0, 0.041, 0.002,
+         material("Dark roast", "54250f", 0.18), mug, sides=48)
+
 replacements = add_replacements(ROOT / "public/models")
 SCENE.camera = studies["window-seat"]
 SCENE.render.filepath = "//../public/studies/window-seat.jpg"

@@ -505,3 +505,61 @@ test('laptop keeps the wallpaper and gallery when returning to the café', async
   await expect(desktop.getByText('Floor plan', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('laptop-gallery.png') })
 })
+
+test('drinks coffee at the window and keeps the level across placement and views', async ({
+  page,
+}, info) => {
+  await openCafe(page)
+  const mug = page.getByRole('button', { name: 'Pick up coffee mug' })
+  await expect(mug).toBeVisible()
+  await page.screenshot({ path: info.outputPath('window.png') })
+  await mug.click()
+  await expect(page.locator('#cup-state')).toHaveText('Full cup')
+  await page.keyboard.press('KeyH')
+  await expect(page.locator('#cup-state')).toHaveText('Half-full cup')
+  await page.keyboard.press('KeyG')
+  await page.keyboard.press('KeyF')
+  await expect(mug).toBeVisible()
+  await mug.click()
+  await expect(page.locator('#cup-state')).toHaveText('Half-full cup')
+  await switchViewByKey(page, true)
+  await page.getByRole('button', { name: 'Sip coffee' }).click()
+  await expect(page.locator('#cup-state')).toHaveText('Empty cup')
+  await expect(page.locator('#sip')).toBeHidden()
+  await expect(page.locator('#place-coffee')).toBeVisible()
+})
+
+test.describe('coffee on a narrow touchscreen', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('picks up and drinks coffee by touch', async ({ page }, info) => {
+    await openCafe(page)
+    await page.getByRole('button', { name: 'Pick up coffee mug' }).tap()
+    await page.getByRole('button', { name: 'Sip coffee' }).tap()
+    await expect(page.locator('#cup-state')).toHaveText('Half-full cup')
+    await page.screenshot({ path: info.outputPath('touch-coffee.png') })
+  })
+})
+
+test('looks down at the held mug over the window desk', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1300, height: 824 })
+  await openCafe(page)
+  await page.getByRole('button', { name: 'Pick up coffee mug' }).click()
+  const sip = page.getByRole('button', { name: 'Sip coffee' })
+  await sip.click()
+  await expect(page.locator('#cup-state')).toHaveText('Half-full cup')
+  await sip.click()
+  await expect(sip).toBeHidden()
+  await page.mouse.move(650, 412)
+  await page.mouse.down()
+  await page.mouse.move(665, 488, { steps: 5 })
+  await page.mouse.up()
+  await page.screenshot({ path: info.outputPath('looking-down.png') })
+  await page.mouse.down()
+  await page.mouse.move(665, 630, { steps: 5 })
+  await page.mouse.up()
+  await page.screenshot({ path: info.outputPath('lowest-angle.png') })
+  await expect(page.locator('#cup-state')).toHaveText('Empty cup')
+})

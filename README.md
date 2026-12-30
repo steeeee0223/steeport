@@ -51,7 +51,7 @@ If the scene fails to load, the homepage shows a still of the café. From there 
 | **T**                                    | Move closer to the laptop screen after opening the laptop.                                                         |
 | **R**                                    | Read the book you're holding.                                                                                      |
 | **←** or **→**                           | Turn pages while reading.                                                                                          |
-| **H**                                    | Sip from the cup after filling it at the bar.                                                                      |
+| **H**                                    | Sip coffee from the window desk or water from the bar.                                                             |
 | **G**                                    | Choose where to set down the cup.                                                                                  |
 | **B**                                    | Choose where to set down the book.                                                                                 |
 | **Esc**                                  | Close the current dialog, leave a screen close-up, cancel placement, or exit Build mode.                           |
