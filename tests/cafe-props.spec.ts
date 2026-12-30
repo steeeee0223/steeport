@@ -131,7 +131,7 @@ test('handles the window props by direct click, keyboard and toolbar', async ({
   await reader.getByRole('button', { name: 'Previous page' }).click()
   const sharePage = await page.context().newPage()
   await sharePage.goto(journalUrl)
-  const sections = sharePage.locator('article > section')
+  const sections = sharePage.locator('article section[id]')
   const chapterCount = await sections.count()
   expect(chapterCount).toBeGreaterThan(3)
   for (let index = 0; index < chapterCount; index++) {

@@ -71,7 +71,7 @@ function MapToolbar({ onShowAll }: { onShowAll: () => void }) {
       <MapControls position="top-left">
         <MapControlGroup className="w-auto p-0.5">
           <Button
-            variant="hint"
+            variant="ghost"
             size="xs"
             className="text-[#164f92]"
             onClick={onShowAll}
@@ -83,8 +83,8 @@ function MapToolbar({ onShowAll }: { onShowAll: () => void }) {
       </MapControls>
       <MapControls>
         <MapControlGroup>
-          <MapZoomIn className="text-icon" />
-          <MapZoomOut className="text-icon" />
+          <MapZoomIn />
+          <MapZoomOut />
         </MapControlGroup>
       </MapControls>
     </>

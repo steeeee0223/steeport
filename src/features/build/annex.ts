@@ -1,3 +1,4 @@
+import { t } from '@/features/cafe/messages'
 import { type Point } from '@/features/cafe/visitor'
 
 import layout from '@scene/layout.json' with { type: 'json' }
@@ -551,7 +552,7 @@ function applyBuild(
         ...annex,
         furniture: annex.furniture.filter((placed) => placed !== item),
       },
-      message: furnitureTypes[item.kind].label + ' removed.',
+      message: t('{} removed.', t(furnitureTypes[item.kind].label)),
     }
   }
   if (tool === 'room') {
@@ -661,7 +662,11 @@ function placeFurniture(
           ? 'The bookshelf needs a complete row of four floor tiles.'
           : columns * rows === 1
             ? 'Place a floor tile here first.'
-            : `${furnitureTypes[item.kind].label} needs ${columns} × ${rows} floor tiles.`,
+            : t(
+                '{} needs {} floor tiles.',
+                t(furnitureTypes[item.kind].label),
+                `${columns} × ${rows}`,
+              ),
     }
   if (tiles.includes(annexEntry)) return { message: 'Keep the doorway clear.' }
   const open = new Set(annex.floor)
@@ -698,8 +703,10 @@ function placeFurniture(
           )
         : [...annex.furniture, item],
     },
-    message:
-      furnitureTypes[item.kind].label + (replacing ? ' rotated.' : ' placed.'),
+    message: t(
+      replacing ? '{} rotated.' : '{} placed.',
+      t(furnitureTypes[item.kind].label),
+    ),
   }
 }
 

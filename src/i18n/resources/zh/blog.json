@@ -1,0 +1,12 @@
+{
+  "categories": {
+    "Videos": "影片",
+    "Journal": "日誌",
+    "Devlog": "開發日誌",
+    "Models": "模型"
+  },
+  "all": "全部",
+  "searchLabel": "搜尋",
+  "noResults": "找不到符合的內容",
+  "onThisPage": "本頁目錄"
+}

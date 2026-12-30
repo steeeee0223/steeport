@@ -132,7 +132,7 @@ test('lists fixed keyboard controls in the settings dialog and restores focus', 
   await page.keyboard.press('KeyC')
   await settingsButton(page).click()
   const menu = page.getByRole('menu', { name: 'Café settings' })
-  await expect(menu.locator('[role^=menuitem] > svg')).toHaveCount(4)
+  await expect(menu.locator('[role^=menuitem] > svg')).toHaveCount(5)
   await expect(menu.locator('[role^=menuitem] > kbd')).toHaveText(['M', 'V'])
   await expect(menu.locator('#music')).toHaveAttribute('aria-keyshortcuts', 'M')
   await expect(pixelButton(page)).toHaveAttribute('aria-keyshortcuts', 'V')
@@ -456,4 +456,19 @@ test('switches the original café floor lamp off and back on', async ({
   expect(
     await frameHash(page, info.outputPath('original-lamp-lit-again.png')),
   ).toBe(lit)
+})
+
+test('the café wordmark opens the Blog without leaving the scene', async ({
+  page,
+}) => {
+  await openCafe(page)
+  const link = page.getByRole('link', { name: 'Steeport.' })
+  const tip = page.getByRole('tooltip', { name: 'Browse blog' })
+  await expect(tip).toBeHidden()
+  await link.hover()
+  await expect(tip).toBeVisible()
+  const popup = page.waitForEvent('popup')
+  await link.click()
+  await expect(await popup).toHaveURL(/\/blog\/$/)
+  await expect(page).toHaveURL('/')
 })

@@ -1,5 +1,3 @@
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import '@fontsource/ibm-plex-mono/latin-600.css'
 import type { MapRef } from '@notion-kit/map'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'

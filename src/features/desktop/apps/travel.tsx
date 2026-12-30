@@ -24,7 +24,7 @@ export function Travel({ destination }: { destination?: string }) {
         <p className="text-[10px] font-semibold tracking-[.18em] text-[#993f26]">
           {days[0]?.date} — {days.at(-1)?.date}
         </p>
-        <h1 className="mt-1 font-serif text-2xl font-bold">{trip.title}</h1>
+        <h1 className="mt-1 text-2xl font-bold">{trip.title}</h1>
       </header>
       <nav
         aria-label="選擇日期"

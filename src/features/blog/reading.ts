@@ -1,16 +1,12 @@
 import { language } from '@/features/desktop/preferences'
+import { blog } from '@/i18n/resources/blog'
 
 const contents = document.querySelector<HTMLDetailsElement>('aside details')
 if (contents instanceof HTMLDetailsElement) {
   const desktop = matchMedia('(min-width: 64rem)')
-  const labels = {
-    en: 'On this page',
-    zh: '本頁目錄',
-    de: 'Auf dieser Seite',
-    ko: '목차',
-  }
   const summary = contents.querySelector('summary')!
-  contents.querySelector('#toc-title')!.textContent = labels[language.id]
+  contents.querySelector('#toc-title')!.textContent =
+    blog[language.id].onThisPage
   const links = Array.from(
     contents.querySelectorAll<HTMLAnchorElement>('nav a'),
   )

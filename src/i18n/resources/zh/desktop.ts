@@ -1,4 +1,4 @@
-import type { en } from '@/features/desktop/locales/en'
+import type { en } from '@/i18n/resources/en/desktop'
 
 export const zh: typeof en = {
   travel: '旅行',

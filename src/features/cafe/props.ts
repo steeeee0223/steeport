@@ -1,3 +1,4 @@
+import { t } from '@/features/cafe/messages'
 import { type Visitor, position } from '@/features/cafe/visitor'
 
 import layout from '@scene/layout.json' with { type: 'json' }
@@ -122,13 +123,14 @@ export function label(state: Props, id: PropId, bookName: string) {
     case 'television':
       return 'Watch film'
     case 'notebook':
-      return 'Read ' + bookName
+      return t('Read {}', bookName)
     case 'charger':
       return state.pluggedIn ? 'Unplug charger' : 'Plug in charger'
     case 'shelf':
     case 'journal':
-      return (
-        (state.shelfBook.kind === 'carried' ? 'Return ' : 'Take ') + bookName
+      return t(
+        state.shelfBook.kind === 'carried' ? 'Return {}' : 'Take {}',
+        bookName,
       )
     case 'water':
       return state.water.kind === 'carried' && state.water.level === 'full'
@@ -143,7 +145,7 @@ export function label(state: Props, id: PropId, bookName: string) {
     case 'cup':
       return 'Pick up cup'
     case 'atlas':
-      return 'Pick up ' + bookName
+      return t('Pick up {}', bookName)
   }
 }
 

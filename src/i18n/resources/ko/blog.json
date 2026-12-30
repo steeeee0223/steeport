@@ -1,0 +1,12 @@
+{
+  "categories": {
+    "Videos": "동영상",
+    "Journal": "일지",
+    "Devlog": "개발 일지",
+    "Models": "모델"
+  },
+  "all": "전체",
+  "searchLabel": "검색",
+  "noResults": "검색 결과 없음",
+  "onThisPage": "목차"
+}

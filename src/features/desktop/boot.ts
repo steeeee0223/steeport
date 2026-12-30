@@ -1,5 +1,11 @@
-import { consumeRestart, strings } from '@/features/desktop/preferences'
+import {
+  consumeRestart,
+  restartDesktop,
+  strings,
+} from '@/features/desktop/preferences'
+import { watchLanguage } from '@/shared/language'
 
+watchLanguage(restartDesktop)
 const restarting = consumeRestart()
 document.getElementById('boot-message')!.textContent = restarting
   ? strings.restarting

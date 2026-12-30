@@ -267,7 +267,7 @@ export function workshopVisuals(
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.fillStyle = '#33313b'
     context.fillRect(0, 0, canvas.width, 62)
-    context.font = '27px ui-monospace, Menlo, monospace'
+    context.font = '27px "IBM Plex Mono", monospace'
     context.textBaseline = 'top'
     context.fillStyle = '#e6e6ec'
     context.fillText(title, 25, 16)

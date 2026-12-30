@@ -28,7 +28,7 @@ export function notebookCover(cover: Object3D) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const lines = /^(\S+)\s+(.+)$/u.exec(book.title)?.slice(1) ?? [book.title]
-  ctx.font = '600 94px system-ui, sans-serif'
+  ctx.font = '600 94px "IBM Plex Mono", monospace'
   for (const [index, line] of lines.entries()) {
     const y = canvas.height / 2 + (index - (lines.length - 1) / 2) * 92
     ctx.fillText(line, canvas.width / 2, y, canvas.width - 50)

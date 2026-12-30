@@ -14,16 +14,22 @@
   <body class="immersive">
     <main class="shell">
       <header class="masthead">
-        <div class="wordmark">
-          <img
-            src="/favicon.svg"
-            width="26"
-            height="26"
-            alt=""
-            class="mr-1 inline-block align-middle"
-          />
-          Steeport<span class="brand-dot">.</span>
-        </div>
+        <a
+          href="/blog/"
+          target="_blank"
+          rel="noopener"
+          aria-describedby="blog-tip"
+          class="wordmark peer pointer-events-auto flex items-center gap-2 text-inherit no-underline"
+        >
+          <img src="/favicon.svg" width="26" height="26" alt="" />
+          <span>Steeport<span class="brand-dot">.</span></span>
+        </a>
+        <span
+          id="blog-tip"
+          role="tooltip"
+          class="absolute top-full left-0 mt-2 hidden rounded-md bg-[#27221bfa] px-3 py-2 text-xs font-semibold text-[#fff3de] shadow-md peer-hover:block peer-focus-visible:block"
+          >Browse blog</span
+        >
       </header>
 
       <section class="heading" aria-labelledby="title">
@@ -75,7 +81,7 @@
           </div>
           <div
             id="build-camera"
-            class="build-slots build-camera"
+            class="build-slots build-camera rounded-lg"
             role="group"
             aria-label="Build camera"
             hidden
@@ -145,7 +151,7 @@
           <p id="build-feedback" role="status"></p>
           <div
             id="furniture-rotation"
-            class="build-slots furniture-rotation"
+            class="build-slots furniture-rotation rounded-lg"
             role="group"
             aria-label="Furniture rotation"
             hidden
@@ -170,7 +176,7 @@
               <i data-lucide="rotate-cw" aria-hidden="true"></i>
             </button>
           </div>
-          <div class="build-toolbar">
+          <div class="build-toolbar rounded-lg">
             <div
               id="build-tools"
               class="build-catalog"
@@ -249,7 +255,7 @@
           </div>
           <div
             id="actions"
-            class="actions action-toolbar"
+            class="actions action-toolbar rounded-xl"
             aria-label="Available actions"
             role="group"
           >
@@ -293,7 +299,7 @@
 
       <dialog
         id="controls-dialog"
-        class="controls-dialog"
+        class="controls-dialog rounded-xl"
         aria-labelledby="controls-title"
       >
         <header>

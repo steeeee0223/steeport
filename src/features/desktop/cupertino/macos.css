@@ -16,13 +16,6 @@
 /* .light: a part of a dark page that stays light, like a design shown in the light appearance. */
 :root,
 .light {
-  /* Fonts. SF Pro is not redistributable; the system stack resolves to it on Apple devices. */
-  --font-macos:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro',
-    'Helvetica Neue', 'Segoe UI', Inter, system-ui, sans-serif;
-  --font-macos-mono:
-    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
   /* Accents */
   --mac-blue: #0088ff;
   --mac-red: #ff383c;
@@ -354,9 +347,6 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-macos);
-  --font-mono: var(--font-macos-mono);
-
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);

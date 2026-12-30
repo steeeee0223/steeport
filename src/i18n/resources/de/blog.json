@@ -1,0 +1,12 @@
+{
+  "categories": {
+    "Videos": "Videos",
+    "Journal": "Tagebuch",
+    "Devlog": "Entwicklung",
+    "Models": "Modelle"
+  },
+  "all": "Alle",
+  "searchLabel": "Suchen",
+  "noResults": "Keine Ergebnisse",
+  "onThisPage": "Auf dieser Seite"
+}

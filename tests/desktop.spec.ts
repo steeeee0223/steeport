@@ -493,11 +493,9 @@ test('Steeport gallery opens each original image and matching journal chapter', 
       await journal.goto(href)
       const section = journal.locator('section:target')
       await expect(section).toBeInViewport()
-      await expect(section.locator('time')).toHaveText(
-        (await photo.locator('.file-info span').innerText()).replaceAll(
-          '-',
-          '.',
-        ),
+      await expect(section.locator('time')).toHaveAttribute(
+        'datetime',
+        await photo.locator('.file-info span').innerText(),
       )
       await expect(dialog.getByRole('img')).toHaveAttribute(
         'src',

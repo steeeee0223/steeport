@@ -1,11 +1,21 @@
 @import 'tailwindcss/theme.css' layer(theme);
+@import '#styles/typography.css';
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source '../features/settings';
-@source inline('mr-1 inline-block align-middle');
+@source '../app/control-prompts.ts';
+@source '../../index.html';
+
+/* Match Notion Kit 1.4 without loading its global reset in the café. */
+@theme {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+}
 
 :root {
   color-scheme: light;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--mono);
   color: #292b22;
   background: #f2eadd;
   font-synthesis: none;
@@ -14,7 +24,7 @@
   --line: #d4c7b3;
   --green: #34483c;
   --orange: #a5563b;
-  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --mono: var(--font-mono);
 }
 
 :root,
@@ -95,9 +105,7 @@ h1 span {
 }
 h1 {
   margin: 0;
-  font:
-    400 clamp(2.55rem, 5vw, 4.7rem)/0.98 Georgia,
-    serif;
+  font: 400 clamp(2.55rem, 5vw, 4.7rem)/0.98 var(--mono);
   letter-spacing: -0.058em;
 }
 .room-card {
@@ -264,7 +272,6 @@ h1 {
   gap: 2px;
   padding: 4px;
   border: 1px solid #fff1da3b;
-  border-radius: 10px;
   background: #27221bf0;
   box-shadow: 0 5px 20px #1b130b33;
   pointer-events: auto;
@@ -296,7 +303,6 @@ h1 {
   width: min(100%, 36rem);
   padding: 5px;
   border: 1px solid #fff1da4d;
-  border-radius: 9px;
   background: #27221bf5;
   box-shadow: 0 4px 20px #1b130b40;
   pointer-events: auto;
@@ -321,7 +327,6 @@ h1 {
   align-items: center;
   padding: 3px;
   border: 1px solid #fff1da4d;
-  border-radius: 7px;
   background: #27221bf5;
   color: #fff0d8;
   pointer-events: auto;
@@ -351,7 +356,6 @@ h1 {
   transform: translateX(-50%);
   padding: 4px;
   border: 1px solid #fff1da4d;
-  border-radius: 9px;
   background: #27221bf5;
   box-shadow: 0 4px 20px #1b130b40;
 }
@@ -383,9 +387,7 @@ h1 {
   grid-template-rows: 1fr auto;
   padding: 3px;
   text-align: center;
-  font:
-    600 10px/1.1 system-ui,
-    sans-serif;
+  font: 600 10px/1.1 var(--mono);
 }
 .build-controls [data-build-category] {
   display: flex;
@@ -393,9 +395,7 @@ h1 {
   gap: 5px;
   width: auto;
   padding-inline: clamp(4px, 2vw, 9px);
-  font:
-    600 12px/1 system-ui,
-    sans-serif;
+  font: 600 12px/1 var(--mono);
 }
 .build-toolbar button:enabled:hover,
 .build-camera button:enabled:hover {
@@ -450,7 +450,6 @@ h1 {
   min-height: 44px;
   padding: 0 9px;
   border: 1px solid transparent;
-  border-radius: 6px;
   background: transparent;
   color: #fff3de;
   font-size: 13px;
@@ -479,7 +478,6 @@ h1 {
   padding: 0 4px;
   border: 1px solid #fff2df52;
   border-bottom: 2px solid #fff2df60;
-  border-radius: 4px;
   background: #fff7e51c;
   color: #fff0d5;
   font: 600 11px/1 var(--mono);
@@ -505,7 +503,6 @@ h1 {
   padding: 0 clamp(14px, 4vw, 22px) 10px;
   overflow: auto;
   border: 1px solid #e7c79b4d;
-  border-radius: 12px;
   background: #2a241d;
   color: #fff3de;
   box-shadow: 0 16px 48px #17100a8c;

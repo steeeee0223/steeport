@@ -27,7 +27,9 @@ For deployment, serve `dist/` as the site root so the blog and model URLs resolv
 
 ## Visit the café and studio
 
-Open **Settings** at the top right to see the controls or switch camera views. Choose **Build mode** to work on the plot beside the café. Attach a room or lay floor tiles, then add walls, doors, and furniture. The browser saves each accepted edit. Choose **Done** to leave Build mode and walk into the room.
+Open **Settings** at the top right to see the controls or switch camera views. Choose **Language** to switch between English, Traditional Chinese, Korean, and German. The café and laptop share this preference across visits.
+
+Choose **Build mode** to work on the plot beside the café. Attach a room or lay floor tiles, then add walls, doors, and furniture. The browser saves each accepted edit. Choose **Done** to leave Build mode and walk into the room.
 
 Leave through the front door and follow the pavement past the café window to studio **08**. Select **Enter door code** and follow the staff note on the keypad. Inside, select **Use workstation** to open the practice terminal. Use the movement keys to roll either studio chair while seated. To open the safe, approach the repair bench from the aisle. [Traditional Chinese controls guide](docs/scene-interaction.md)
 

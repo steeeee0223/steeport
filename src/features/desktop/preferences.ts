@@ -1,36 +1,26 @@
-import { de } from '@/features/desktop/locales/de'
-import { en } from '@/features/desktop/locales/en'
-import { ko } from '@/features/desktop/locales/ko'
-import { zh } from '@/features/desktop/locales/zh'
+import { desktop } from '@/i18n/resources/desktop'
+import {
+  type Language,
+  preferredLanguage,
+  saveLanguage,
+} from '@/shared/language'
 
-export const languages = [
-  { id: 'en', name: 'English', lang: 'en', locale: 'en-US', strings: en },
-  { id: 'zh', name: '繁體中文', lang: 'zh-Hant', locale: 'zh-TW', strings: zh },
-  { id: 'ko', name: '한국어', lang: 'ko', locale: 'ko-KR', strings: ko },
-  { id: 'de', name: 'Deutsch', lang: 'de', locale: 'de-DE', strings: de },
-] as const
+export { languages } from '@/shared/language'
 
-type Language = (typeof languages)[number]
-const languageKey = 'mac.lang'
 const restartKey = 'mac.restart'
-const saved = localStorage.getItem(languageKey)
-const browser = new Intl.Locale(navigator.language)
-export const language =
-  languages.find(({ id }) => id === saved) ??
-  languages.find(
-    ({ id }) =>
-      id === browser.language &&
-      (id !== 'zh' || browser.maximize().script === 'Hant'),
-  ) ??
-  languages[0]
-export const { strings } = language
+export const language = preferredLanguage()
+export const strings = desktop[language.id]
 document.documentElement.lang = language.lang
 
-export function switchLanguage(next: Language) {
+export function restartDesktop(next: Language) {
   if (next === language) return
-  localStorage.setItem(languageKey, next.id)
   sessionStorage.setItem(restartKey, '1')
   location.reload()
+}
+
+export function switchLanguage(next: Language) {
+  saveLanguage(next)
+  restartDesktop(next)
 }
 
 export function consumeRestart() {

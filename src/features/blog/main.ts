@@ -1,29 +1,12 @@
 import { language, strings } from '@/features/desktop/preferences'
+import { blog } from '@/i18n/resources/blog'
 
-const copy = {
-  en: ['Videos', 'Journal', 'Devlog', 'All', 'Search', 'No results'],
-  zh: ['影片', '日誌', '開發日誌', '全部', '搜尋', '找不到符合的內容'],
-  de: [
-    'Videos',
-    'Tagebuch',
-    'Entwicklung',
-    'Alle',
-    'Suchen',
-    'Keine Ergebnisse',
-  ],
-  ko: ['동영상', '일지', '개발 일지', '전체', '검색', '검색 결과 없음'],
-} as const
-const [Videos, Journal, Devlog, all, searchLabel, noResults] = copy[language.id]
+const { categories, all, searchLabel, noResults } = blog[language.id]
 const labels = new Map(
   Object.entries({
-    Models: { en: 'Models', zh: '模型', ko: '모델', de: 'Modelle' }[
-      language.id
-    ],
+    ...categories,
     Projects: strings.projects,
     Travel: strings.travel,
-    Videos,
-    Journal,
-    Devlog,
   }),
 )
 for (const heading of document.querySelectorAll<HTMLElement>(

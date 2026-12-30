@@ -25,6 +25,8 @@ import {
   createIcons,
 } from 'lucide'
 
+import { write, writeLabel } from '@/features/cafe/messages'
+
 const Desk: IconNode = [['path', { d: 'M2 8h20M4 8v12m16-12v12M4 12h16' }]]
 
 export function controlPrompts() {
@@ -57,21 +59,21 @@ export function controlPrompts() {
   })
   const parts = new Map<
     HTMLButtonElement,
-    { keycap: HTMLElement; label: HTMLSpanElement }
+    { keycap: HTMLElement; label: HTMLSpanElement; source: string }
   >()
   const active = new Map<string, HTMLButtonElement>()
 
   function add(button: HTMLButtonElement, run: () => void) {
     button.addEventListener('click', run)
     const keycap = document.createElement('kbd')
-    keycap.className = 'action-key'
+    keycap.className = 'action-key rounded-sm'
     keycap.setAttribute('aria-hidden', 'true')
     const label = document.createElement('span')
     if (button.childElementCount) label.append(...button.childNodes)
     else label.textContent = button.textContent?.trim() ?? ''
     button.replaceChildren(keycap, label)
-    button.classList.add('action-prompt')
-    parts.set(button, { keycap, label })
+    button.classList.add('action-prompt', 'rounded-md')
+    parts.set(button, { keycap, label, source: label.textContent })
   }
 
   function show(button: HTMLButtonElement, code?: string, text?: string) {
@@ -82,9 +84,8 @@ export function controlPrompts() {
     if (!code) return
     const key = code.replace(/^(Key|Digit)/, '')
     const keycap = key === 'Escape' ? 'Esc' : key
-    if (prompt.keycap.textContent !== keycap) prompt.keycap.textContent = keycap
-    if (text !== undefined && prompt.label.textContent !== text)
-      prompt.label.textContent = text
+    write(prompt.keycap, keycap)
+    writeLabel(prompt.label, text ?? prompt.source)
     if (button.getAttribute('aria-keyshortcuts') !== key)
       button.setAttribute('aria-keyshortcuts', key)
     active.set(code, button)

@@ -301,7 +301,7 @@ export function workshopRoom(hasModeledProps: boolean) {
   const keypadLabels = paintedMaterial(192, 244, (context) => {
     context.textAlign = 'center'
     context.textBaseline = 'middle'
-    context.font = '600 28px monospace'
+    context.font = '600 28px "IBM Plex Mono", monospace'
     for (const [index, key] of [...'123456789*0#'].entries()) {
       const column = index % 3
       const row = Math.floor(index / 3)
@@ -333,7 +333,7 @@ export function workshopRoom(hasModeledProps: boolean) {
     context.strokeStyle = '#777668'
     context.strokeRect(5, 5, 182, 102)
     context.fillStyle = '#c7bfa9'
-    context.font = '63px monospace'
+    context.font = '63px "IBM Plex Mono", monospace'
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     context.fillText('08', 96, 60)
@@ -413,7 +413,7 @@ export function workshopRoom(hasModeledProps: boolean) {
   const keyboard = paintedMaterial(512, 224, (context) => {
     context.fillStyle = '#383835'
     context.fillRect(0, 0, 512, 224)
-    context.font = '13px monospace'
+    context.font = '13px "IBM Plex Mono", monospace'
     for (const [row, keys] of [
       '1234567890-=',
       'QWERTYUIOP[]',

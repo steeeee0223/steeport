@@ -1,5 +1,6 @@
 @layer theme, base, vendor, components, utilities;
 @import 'tailwindcss' source(none);
+@import '#styles/typography.css';
 @import '@notion-kit/ui/style.css' layer(vendor);
 @import '@notion-kit/map/style.css' layer(vendor);
 @import '../map/attribution.css';
@@ -10,7 +11,7 @@
 @source '../../../desktop.html';
 
 @theme {
-  --font-desktop: 'IBM Plex Mono', monospace;
+  --font-desktop: var(--font-mono);
 }
 
 @layer base {

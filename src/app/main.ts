@@ -44,6 +44,14 @@ import {
 } from '@/features/cafe/cafe'
 import { cafeMusic } from '@/features/cafe/cafe-music'
 import {
+  bindCafeLabels,
+  cafeLanguage,
+  setCafeLanguage,
+  t,
+  write,
+  writeLabel,
+} from '@/features/cafe/messages'
+import {
   type Book,
   type Placeable,
   type PropId,
@@ -69,6 +77,12 @@ import {
   workshopDoorCode,
 } from '@/features/workshop/workshop-layout'
 import '@/features/workshop/workshop.css'
+import {
+  type Language,
+  preferredLanguage,
+  saveLanguage,
+  watchLanguage,
+} from '@/shared/language'
 import '@/styles/style.css'
 
 function element<T extends HTMLElement>(
@@ -224,16 +238,15 @@ const nextPage = element('next-page', HTMLButtonElement)
 const shareBook = element('share-book', HTMLAnchorElement)
 const closeBook = element('close-book', HTMLButtonElement)
 const cafe = initialCafe
+const refreshLabels = bindCafeLabels()
+setCafeLanguage(preferredLanguage())
+refreshLabels()
 
 let failed = false
 let dispose: (() => void) | undefined
 let bookOpener: HTMLElement | undefined
 let pageTurn: { animation: Animation; direction: -1 | 1 } | undefined
 let updateReadingScene: ((direction?: -1 | 1) => void) | undefined
-
-function write(element: HTMLElement, value: string) {
-  if (element.textContent !== value) element.textContent = value
-}
 
 function showFallback() {
   failed = true
@@ -248,10 +261,10 @@ function showFallback() {
   dispose?.()
   settingsContainer.hidden = true
   viewport.querySelector('canvas')?.remove()
-  viewLabel.textContent = '01 / SCENE PREVIEW'
-  locationText.textContent = 'Window seat'
+  viewLabel.textContent = t('01 / SCENE PREVIEW')
+  locationText.textContent = t('Window seat')
   sceneNotice.hidden = fallbackActions.hidden = false
-  message.textContent = 'The interactive room is unavailable.'
+  message.textContent = t('The interactive room is unavailable.')
   feedback.textContent = ''
 }
 
@@ -507,14 +520,49 @@ async function start() {
   const buildHistory: Annex[] = []
   const sceneLabel = view.canvas.getAttribute('aria-label') ?? 'Café view'
 
+  function updateCameraLabel() {
+    view.canvas.setAttribute(
+      'aria-label',
+      t(
+        building
+          ? 'Build plot. Use arrow keys to select a tile, R to pick an edge, then press Enter.'
+          : sceneLabel,
+      ),
+    )
+  }
+  updateCameraLabel()
+
   function report(value: string) {
-    write(feedback, value)
+    writeLabel(feedback, value)
     window.clearTimeout(feedbackTimer)
     if (value)
-      feedbackTimer = window.setTimeout(() => write(feedback, ''), 2400)
+      feedbackTimer = window.setTimeout(() => writeLabel(feedback, ''), 2400)
+  }
+
+  function changeLanguage(next: Language) {
+    if (next === cafeLanguage || failed) return
+    setCafeLanguage(next)
+    refreshLabels()
+    updateZoomLabel()
+    report('')
+    syncControls()
+    syncBuilder()
+    if (keypadStatus.textContent)
+      keypadStatus.textContent = t('Access denied. Try again.')
+    if (building)
+      writeLabel(
+        buildFeedback,
+        building.pan ? 'Drag to move the camera.' : buildHint(building.tool),
+      )
+    updateCameraLabel()
+    requestDraw()
   }
 
   const settings = mountSettings(settingsContainer, {
+    selectLanguage(next) {
+      saveLanguage(next)
+      changeLanguage(next)
+    },
     toggleSound,
     toggleView,
     showControls,
@@ -709,7 +757,7 @@ async function start() {
   keypad.addEventListener('submit', (event) => {
     event.preventDefault()
     if (keypadCode.value !== workshopDoorCode) {
-      keypadStatus.textContent = 'Access denied. Try again.'
+      keypadStatus.textContent = t('Access denied. Try again.')
       keypadCode.value = ''
       if (!touch.matches) keypadCode.focus()
       return
@@ -733,7 +781,12 @@ async function start() {
   function syncControls() {
     const watching = cafe.screenFocus?.kind === 'television'
     const pixel = cafe.view === 'pixel'
-    settings.update({ watching, building: Boolean(building), pixel })
+    settings.update({
+      language: cafeLanguage,
+      watching,
+      building: Boolean(building),
+      pixel,
+    })
     prompts.reset()
     const focused = cafe.screenFocus !== undefined
     const walking = cafe.visitor.kind === 'walking'
@@ -745,11 +798,11 @@ async function start() {
     crouchButton.setAttribute('aria-pressed', String(Boolean(cafe.crouched)))
     crouchButton.setAttribute(
       'aria-label',
-      cafe.crouched ? 'Stand upright' : 'Crouch',
+      t(cafe.crouched ? 'Stand upright' : 'Crouch'),
     )
     if (building) {
-      write(viewLabel, '03 / BUILD MODE')
-      write(locationText, 'Reading room')
+      writeLabel(viewLabel, '03 / BUILD MODE')
+      writeLabel(locationText, 'Reading room')
       return
     }
     const seated = cafe.visitor.kind === 'seated'
@@ -760,8 +813,8 @@ async function start() {
     const { water, shelfBook } = cafe.props
     const shelfLabel =
       shelfBook.kind === 'shelved'
-        ? 'book'
-        : (books[shelfBook.book]?.label ?? 'book')
+        ? t('book')
+        : (books[shelfBook.book]?.label ?? t('book'))
     touchPad.hidden = !touch.matches || (seated && !canRollChair()) || focused
 
     prompts.show(
@@ -792,21 +845,24 @@ async function start() {
     )
     prompts.show(nextFilmButton, watching ? 'KeyN' : undefined)
     viewport.classList.toggle('placing', placing !== undefined)
-    write(viewLabel, pixel ? '02 / PIXEL ROOM' : '01 / FIRST PERSON')
-    write(locationText, location(cafe.visitor))
+    writeLabel(viewLabel, pixel ? '02 / PIXEL ROOM' : '01 / FIRST PERSON')
+    writeLabel(locationText, location(cafe.visitor))
     const target = view.focused(cafe, availableProps)
     let alternative = 1
     for (const [id, button] of buttons) {
+      if (!availableProps.has(id)) {
+        prompts.show(button)
+        continue
+      }
       const bookName = isBookSlot(id)
         ? books[id]?.label
         : id === 'atlas'
           ? shelfLabel
           : undefined
-      const name = label(cafe.props, id, bookName ?? 'book')
-      const usable = availableProps.has(id)
+      const name = label(cafe.props, id, bookName ?? t('book'))
       const key = id === target ? 'KeyF' : `Digit${alternative}`
-      prompts.show(button, usable ? key : undefined, name)
-      if (usable && id !== target) alternative++
+      prompts.show(button, key, name)
+      if (id !== target) alternative++
     }
     const nearbyObjects = nearbyFixtures.filter(
       ({ fixture }) => fixture.kind !== 'seat',
@@ -848,12 +904,12 @@ async function start() {
     prompts.show(
       atlasButton,
       carriesBook ? 'KeyR' : undefined,
-      'Read ' + shelfLabel,
+      carriesBook ? t('Read {}', shelfLabel) : undefined,
     )
     prompts.show(
       placeButtons.atlas,
       carriesBook ? 'KeyB' : undefined,
-      'Put down ' + shelfLabel,
+      carriesBook ? t('Put down {}', shelfLabel) : undefined,
     )
     prompts.show(placeButtons.cup, carriesCup ? 'KeyG' : undefined)
     prompts.show(
@@ -883,7 +939,7 @@ async function start() {
     prompts.show(confirmPlacement, placing ? 'KeyF' : undefined)
     prompts.show(cancelPlacement, placing ? 'Escape' : undefined)
     cupState.hidden = focused || water.kind !== 'carried'
-    write(
+    writeLabel(
       cupState,
       water.kind === 'carried' && water.level === 'full'
         ? 'Full cup'
@@ -1151,7 +1207,7 @@ async function start() {
       )
     buildCatalog.setAttribute(
       'aria-label',
-      category === 'structure' ? 'Structure tools' : 'Furniture tools',
+      t(category === 'structure' ? 'Structure tools' : 'Furniture tools'),
     )
     for (const [tool, button] of buildTools) {
       button.hidden =
@@ -1260,25 +1316,21 @@ async function start() {
         building.camera = { ...building.camera, center: cellPoint(visitorCell) }
       }
       cafe.view = 'pixel'
-      write(
+      writeLabel(
         buildFeedback,
         cafe.annex.pendingShelves > 0
           ? 'Saved bookshelf to place. Choose a clear row of four floor tiles.'
           : floorHint,
       )
       view.canvas.tabIndex = 0
-      view.canvas.setAttribute(
-        'aria-label',
-        'Build plot. Use arrow keys to select a tile, R to pick an edge, then press Enter.',
-      )
     } else if (building) {
       finishBuildGesture()
       clearBuildTouches()
       cafe.view = building.previousView
       building = undefined
       view.canvas.tabIndex = -1
-      view.canvas.setAttribute('aria-label', sceneLabel)
     }
+    updateCameraLabel()
     buildHud.hidden = buildCameraControls.hidden = !open
     hud.hidden = open
     viewport.classList.toggle('building', open)
@@ -1304,11 +1356,11 @@ async function start() {
     for (const cell of cafe.litAnnexLamps)
       if (furnitureAt(next, cell)?.kind !== 'lamp')
         cafe.litAnnexLamps.delete(cell)
-    write(
+    writeLabel(
       buildFeedback,
       saveAnnex(next)
         ? message
-        : message + ' This browser could not save your changes.',
+        : t(message) + ' ' + t('This browser could not save your changes.'),
     )
     syncBuilder()
     requestDraw()
@@ -1329,7 +1381,7 @@ async function start() {
       prepareBuild(cafe.annex, tool, target, building.turns),
     )
     if (!('annex' in result)) {
-      write(buildFeedback, result.message)
+      writeLabel(buildFeedback, result.message)
       return
     }
     buildHistory.push(cafe.annex)
@@ -1378,22 +1430,33 @@ async function start() {
       view.canvas.releasePointerCapture(gesture.id)
     if (gesture.kind === 'paint') {
       if (gesture.count === 0) {
-        write(buildFeedback, gesture.message)
+        writeLabel(buildFeedback, gesture.message)
       } else {
         buildHistory.push(gesture.before)
         const summary =
           gesture.tool === 'wall'
-            ? ' wall segments placed.'
+            ? '{} wall segments placed.'
             : gesture.tool === 'floor'
-              ? ' floor tiles placed.'
-              : ' floor tiles removed.'
+              ? '{} floor tiles placed.'
+              : '{} floor tiles removed.'
         storeBuild(
           cafe.annex,
-          gesture.count === 1 ? gesture.message : gesture.count + summary,
+          gesture.count === 1 ? gesture.message : t(summary, gesture.count),
         )
       }
     }
     requestDraw()
+  }
+
+  function buildHint(tool: BuildTool) {
+    const label = t(catalog[tool].label)
+    return (
+      toolHints[tool] ??
+      t(
+        'Select floor space for the {}.',
+        cafeLanguage.id === 'en' ? label.toLowerCase() : label,
+      )
+    )
   }
 
   function chooseBuildTool(tool: BuildTool) {
@@ -1402,10 +1465,7 @@ async function start() {
     building.tool = tool
     building.turns = undefined
     building.pan = false
-    const hint =
-      toolHints[tool] ??
-      'Select floor space for the ' + catalog[tool].label.toLowerCase() + '.'
-    write(buildFeedback, hint)
+    writeLabel(buildFeedback, buildHint(tool))
     syncBuilder()
     requestDraw()
   }
@@ -1432,11 +1492,11 @@ async function start() {
     switch (action) {
       case 'pan':
         building.pan = !building.pan
-        write(
+        writeLabel(
           buildFeedback,
           building.pan
             ? 'Drag to move the camera.'
-            : catalog[building.tool].label + ' selected.',
+            : t('{} selected.', t(catalog[building.tool].label)),
         )
         break
       case 'left':
@@ -1481,7 +1541,7 @@ async function start() {
     const previous = buildHistory.at(-1)
     if (!previous) return
     if (!canKeepVisitor(cafe, previous)) {
-      write(
+      writeLabel(
         buildFeedback,
         'Move your visitor clear before undoing this change.',
       )
@@ -1532,13 +1592,17 @@ async function start() {
   orbitRight.addEventListener('click', () => turnCamera(1))
   zoomPixel.addEventListener('click', toggleZoom)
 
+  function updateZoomLabel() {
+    zoomPixel.setAttribute(
+      'aria-label',
+      t(cafe.pixelZoom ? 'Zoom out' : 'Zoom in'),
+    )
+  }
+
   function toggleZoom() {
     cafe.pixelZoom = !cafe.pixelZoom
     zoomPixel.setAttribute('aria-pressed', String(cafe.pixelZoom))
-    zoomPixel.setAttribute(
-      'aria-label',
-      cafe.pixelZoom ? 'Zoom out' : 'Zoom in',
-    )
+    updateZoomLabel()
     requestDraw()
   }
 
@@ -1981,7 +2045,9 @@ async function start() {
       view.turnNotebook(direction, performance.now())
     requestDraw()
   }
+  const stopWatchingLanguage = watchLanguage(changeLanguage)
   dispose = () => {
+    stopWatchingLanguage()
     updateReadingScene = undefined
     cancelAnimationFrame(frame)
     window.clearTimeout(wake)
@@ -1992,6 +2058,7 @@ async function start() {
     reduceMotion.removeEventListener('change', requestDraw)
     view.dispose()
   }
+  changeLanguage(preferredLanguage())
   draw(performance.now())
   view.television.start()
   view.television.setActive(!document.hidden)

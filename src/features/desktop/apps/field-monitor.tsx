@@ -1,6 +1,4 @@
 import { Tabs } from '@base-ui/react/tabs'
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import '@fontsource/ibm-plex-mono/latin-600.css'
 import {
   MapControlGroup,
   MapControls,
@@ -120,8 +118,8 @@ function MonitorMap({
             <MapZoomOut />
             <Separator />
             <Button
-              className="size-6"
-              variant="hint"
+              size="icon-xs"
+              variant="ghost"
               aria-label={s.locateMe}
               title={s.locateMe}
               onClick={locate}
@@ -130,8 +128,8 @@ function MonitorMap({
             </Button>
             <MapViewModeToggle pitch={48} bearing={-25} />
             <Button
-              className="size-6"
-              variant="hint"
+              size="icon-xs"
+              variant="ghost"
               aria-label={s.returnToRadar}
               title={s.returnToRadar}
               onClick={() => {

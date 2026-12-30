@@ -1,4 +1,4 @@
-import type { en } from '@/features/desktop/locales/en'
+import type { en } from '@/i18n/resources/en/desktop'
 
 export const ko: typeof en = {
   travel: '여행',
