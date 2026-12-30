@@ -84,6 +84,8 @@ Use `@/` for modules under `src/` and `@scene/` for scene data. Keep feature-spe
 
 ## Publish a Blog article
 
+Read the production notes for [Making Notion Kit](content/blog/making-notion-kit/index.md) and [Working at Tron Future](content/blog/tron-future/index.md) for storyboards, prompts, and code examples.
+
 Use `category` in the index front matter to group articles on `/blog/`. Choose the same `view` for each article in a category (`list` by default, or `gallery`). Gallery covers use a site-relative `cover` URL. Set `video: tokyo-2026` to embed the corresponding MP4 and use its JPEG poster from `public/films/`. A web article can use just the index body.
 
 Set `city` to a key in the city table in `scripts/blog.mjs` (default `hsinchu`). Coordinates are longitude then latitude. The desktop globe texture uses [Natural Earth](https://www.naturalearthdata.com/) 1:50m land polygons. Use `link` for a direct project destination without an article page, and `tags: [develop]` to label a video.

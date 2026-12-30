@@ -192,3 +192,30 @@ test('Models share the Blog reader and Markdown outline', async ({ page }) => {
   await expect(page.locator('nav [aria-current]')).toContainText('走路')
   await expect(page.locator('h3').nth(1)).toBeInViewport()
 })
+
+for (const film of ['making-notion-kit', 'tron-future']) {
+  test(`${film} pairs the original film with a mobile-readable production diary`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/blog/${film}/`)
+    const article = page.getByRole('article')
+    await expect(article.locator('video')).toHaveAttribute(
+      'src',
+      `/films/${film}.mp4`,
+    )
+    await expect(article.locator('blockquote').first()).toBeVisible()
+    await expect(article.locator('pre code').first()).toBeVisible()
+    const frames = article.locator('img')
+    await expect(frames.first()).toBeVisible()
+    for (const frame of await frames.all()) {
+      await frame.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() => frame.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390)
+  })
+}
