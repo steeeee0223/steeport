@@ -1,4 +1,6 @@
 {
+  "previousVideos": "上一組影片",
+  "nextVideos": "下一組影片",
   "categories": {
     "Videos": "影片",
     "Journal": "日誌",

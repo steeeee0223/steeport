@@ -563,7 +563,7 @@ function sections(articles) {
           const thumbnail = cover
             ? `<div class="aspect-video overflow-hidden rounded-xs bg-slate-800 ring-1 ring-white/10"><img class="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105" loading="lazy" alt="" src="${escape(cover)}"></div>`
             : ''
-          return `<a ${target} class="group flex min-w-0 flex-col gap-2 rounded border border-white/10 bg-[#16191f] p-2 text-[13px] leading-5 transition-colors hover:border-blue-400/60 hover:text-blue-200 focus-visible:outline-blue-300">${thumbnail}${label}
+          return `<a ${target} class="group flex min-w-0 snap-start flex-col gap-2 rounded border border-white/10 bg-[#16191f] p-2 text-[13px] leading-5 transition-colors hover:border-blue-400/60 hover:text-blue-200 focus-visible:outline-blue-300">${thumbnail}${label}
         <span class="mt-auto flex flex-wrap gap-1 text-[10px] text-slate-400">${tags.map((tag) => `<span class="rounded-sm bg-blue-400/10 px-1.5 text-blue-200">#${escape(tag)}</span>`).join('') || escape(location)}</span></a>`
         }
         const date = chapters?.find((chapter) => chapter.date)?.date
@@ -575,8 +575,8 @@ function sections(articles) {
       .join('')
     if (gallery)
       galleries.push(`<section class="relative border-b border-white/10 bg-linear-to-b from-blue-400/5 to-transparent px-4 py-6 lg:px-7">
-      <h2 class="mb-4 flex items-center gap-2 font-semibold"><span data-category="${name}">${name}</span><span data-count aria-hidden="true" class="text-xs font-normal text-slate-500">${items.length}</span></h2>
-      <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">${cards}</div></section>`)
+      <div class="mb-3 flex items-center justify-between"><h2 class="flex items-center gap-2 font-semibold"><span data-category="${name}">${name}</span><span data-count aria-hidden="true" class="text-xs font-normal text-slate-500">${items.length}</span></h2><div data-controls class="flex gap-1"></div></div>
+      <div data-carousel class="grid auto-cols-[min(85%,14rem)] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 motion-safe:scroll-smooth [scrollbar-width:thin]">${cards}</div></section>`)
     else
       lists.push(
         `<section data-list="${name}"><h2 data-category="${name}" class="px-3 pt-3 text-xs text-blue-300 sm:sr-only">${name}</h2>${cards}</section>`,

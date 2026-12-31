@@ -132,6 +132,7 @@ export const ko: typeof en = {
   retry: '다시 시도',
   filmDescription: '버튼 하나에서 시작해 정렬과 검색이 가능한 표를 만들기까지.',
   allFilms: '모든 영상',
+  lionicDescription: 'URL이 허용 목록 확인과 웹사이트 분류를 거치는 과정.',
   tronDescription: '드론을 실시간으로 추적하는 3D 지도 만들기.',
   filmFailed: '영상을 불러올 수 없습니다.',
   beginner: '초급',

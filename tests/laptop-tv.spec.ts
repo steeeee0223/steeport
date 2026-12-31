@@ -128,6 +128,7 @@ test('Projects lists TV films separately and TV also plays the parkour films', a
   for (const [title, file] of [
     ['Making Notion Kit', 'making-notion-kit'],
     ['Working at Tron Future', 'tron-future'],
+    ['Working at Lionic', 'lionic'],
   ] as const) {
     await page.getByRole('button', { name: new RegExp(title) }).click()
     const video = page.locator('.tv video')
@@ -152,3 +153,33 @@ test('Projects lists TV films separately and TV also plays the parkour films', a
     await page.getByRole('button', { name: 'All films' }).click()
   }
 })
+
+for (const entry of ['TV', 'Projects']) {
+  test(`Lionic supports replay and return from ${entry}`, async ({ page }) => {
+    await page.goto('/desktop.html')
+    const tv = page.locator('.tv')
+    const play = tv.getByRole('button', { name: /Lionic.*Play/ })
+    if (entry === 'Projects') {
+      await page.getByText('Explore →').click()
+      await page.getByText('Steeport TV', { exact: true }).click()
+      await page.getByRole('button', { name: /Working at Lionic/ }).click()
+    } else {
+      await page.getByRole('button', { name: 'TV', exact: true }).click()
+      await play.click()
+    }
+
+    const video = tv.locator('video')
+    await expect(video).toHaveJSProperty('duration', 47)
+    await expect(video).toHaveJSProperty('paused', false)
+    await video.evaluate((v) => {
+      const player = v as HTMLVideoElement
+      player.currentTime = player.duration - 0.3
+    })
+    const replay = tv.getByRole('button', { name: /Lionic.*Replay/ })
+    await expect(replay).toBeFocused()
+    await replay.click()
+    await expect(video).toHaveJSProperty('paused', false)
+    await tv.getByRole('button', { name: 'All films' }).click()
+    await expect(play).toBeFocused()
+  })
+}

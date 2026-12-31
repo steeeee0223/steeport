@@ -1,4 +1,6 @@
 {
+  "previousVideos": "이전 동영상",
+  "nextVideos": "다음 동영상",
   "categories": {
     "Videos": "동영상",
     "Journal": "일지",

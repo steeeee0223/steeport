@@ -193,7 +193,7 @@ test('Models share the Blog reader and Markdown outline', async ({ page }) => {
   await expect(page.locator('h3').nth(1)).toBeInViewport()
 })
 
-for (const film of ['making-notion-kit', 'tron-future']) {
+for (const film of ['making-notion-kit', 'tron-future', 'lionic']) {
   test(`${film} pairs the original film with a mobile-readable production diary`, async ({
     page,
   }) => {
@@ -217,5 +217,37 @@ for (const film of ['making-notion-kit', 'tron-future']) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390)
+  })
+}
+
+for (const width of [390, 1440]) {
+  test(`video carousel stays on one line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/blog/')
+    const cards = page.locator('[data-carousel] a')
+    await expect(cards.first()).toBeVisible()
+    const tops = await cards.evaluateAll((links) =>
+      links.map((link) => link.getBoundingClientRect().top),
+    )
+    expect(new Set(tops).size).toBe(1)
+    const buttons = page.locator('[data-controls] button')
+    await expect(buttons.first()).toBeDisabled()
+    await expect(buttons.last()).toBeEnabled()
+    const remaining = () =>
+      page
+        .locator('[data-carousel]')
+        .evaluate((row) => row.scrollWidth - row.clientWidth - row.scrollLeft)
+    let distance = await remaining()
+    while (distance > 1) {
+      await buttons.last().click()
+      await expect.poll(remaining).toBeLessThan(distance)
+      distance = await remaining()
+    }
+    await expect(cards.last()).toBeInViewport({ ratio: 0.99 })
+    await expect(buttons.last()).toBeDisabled()
+    await buttons.first().click()
+    await expect(buttons.last()).toBeEnabled()
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
   })
 }

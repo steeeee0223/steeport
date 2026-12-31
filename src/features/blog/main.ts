@@ -1,7 +1,8 @@
 import { language, strings } from '@/features/desktop/preferences'
 import { blog } from '@/i18n/resources/blog'
 
-const { categories, all, searchLabel, noResults } = blog[language.id]
+const { categories, all, searchLabel, noResults, previousVideos, nextVideos } =
+  blog[language.id]
 const labels = new Map(
   Object.entries({
     ...categories,
@@ -24,6 +25,34 @@ const empty = document.querySelector<HTMLElement>('#empty')!
 const sections = document.querySelectorAll<HTMLElement>('main section')
 const lists = document.querySelectorAll<HTMLElement>('[data-list]')
 const index = document.querySelector<HTMLElement>('#index')!
+for (const row of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+  const controls = row.closest('section')!.querySelector('[data-controls]')!
+  function addButton(label: string, arrow: string, direction: number) {
+    const button = document.createElement('button')
+    button.className =
+      'size-9 cursor-pointer rounded border border-white/10 text-lg hover:bg-white/10 disabled:cursor-default disabled:opacity-30'
+    button.setAttribute('aria-label', label)
+    button.textContent = arrow
+    button.onclick = () => row.scrollBy({ left: direction * row.clientWidth })
+    controls.append(button)
+    return button
+  }
+  const previous = addButton(previousVideos, '←', -1)
+  const next = addButton(nextVideos, '→', 1)
+  function update() {
+    const { scrollLeft, clientWidth, scrollWidth } = row
+    const atStart = scrollLeft <= 1
+    const atEnd = scrollLeft + clientWidth >= scrollWidth - 1
+    if (previous.disabled !== atStart) previous.disabled = atStart
+    if (next.disabled !== atEnd) next.disabled = atEnd
+  }
+  row.addEventListener('scroll', update)
+  const observer = new ResizeObserver(update)
+  observer.observe(row)
+  for (const card of row.children) observer.observe(card)
+  update()
+}
+
 let category = ''
 function filter() {
   const query = search.value.trim().toLowerCase()

@@ -17,6 +17,12 @@ export const tvFilms = [
     duration: '1:06',
     description: strings.tronDescription,
   },
+  {
+    file: 'lionic',
+    name: 'Working at Lionic',
+    duration: '0:47',
+    description: strings.lionicDescription,
+  },
 ]
 
 export const films = [

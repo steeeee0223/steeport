@@ -134,6 +134,7 @@ export const de: typeof en = {
   retry: 'Erneut versuchen',
   filmDescription: 'Vom ersten Button zur fertigen Tabellenansicht.',
   allFilms: 'Alle Filme',
+  lionicDescription: 'Der Weg einer URL durch die Website-Klassifizierung.',
   tronDescription: 'Eine Live-Karte zur Drohnenverfolgung entwickeln.',
   filmFailed: 'Der Film konnte nicht geladen werden.',
   beginner: 'Anfänger',

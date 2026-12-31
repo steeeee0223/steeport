@@ -129,6 +129,7 @@ export const zh: typeof en = {
   retry: '重試',
   filmDescription: '從一顆按鈕，到能排序、搜尋的資料庫表格。',
   allFilms: '所有影片',
+  lionicDescription: '跟著網址走過白名單比對、分類與封鎖名單輸出。',
   tronDescription: '打造即時追蹤無人機群的 3D 地圖。',
   filmFailed: '影片載入失敗。',
   beginner: '初級',

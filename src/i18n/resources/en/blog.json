@@ -1,4 +1,6 @@
 {
+  "previousVideos": "Previous videos",
+  "nextVideos": "Next videos",
   "categories": {
     "Videos": "Videos",
     "Journal": "Journal",
