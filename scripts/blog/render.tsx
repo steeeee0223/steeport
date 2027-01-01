@@ -68,7 +68,7 @@ function sections(articles: Entry[]): Catalog {
     const cards = items.map((item) => {
       if (item.view !== items[0]!.view)
         throw new Error('Inconsistent view for ' + category)
-      const { title, link, city, language, cover, tags } = item
+      const { title, date, city, language, cover, tags } = item
 
       return {
         title,
@@ -77,15 +77,10 @@ function sections(articles: Entry[]): Catalog {
         language,
         cover,
         tags,
-        detail:
-          link !== undefined
-            ? link === '/'
-              ? 'steeport'
-              : 'github.com'
-            : (item.chapters.find((chapter) => chapter.date)?.date ??
-              cities[city][0].split(',')[0]!),
+        date,
       }
     })
+    if (gallery) cards.sort((a, b) => b.date.localeCompare(a.date))
     result.push({ category, gallery, items: cards })
   }
   return { home: cities.hsinchu, groups: result }

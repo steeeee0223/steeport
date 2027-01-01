@@ -69,15 +69,17 @@ test('project rows link directly and video tags are visible', async ({
 }) => {
   await page.goto('/blog/')
   const projects = page
-    .locator('section')
+    .locator('#index a')
     .filter({ has: page.locator('[data-category="Projects"]') })
   await expect(projects.locator('img')).toHaveCount(0)
-  await expect(
-    projects.getByRole('link', { name: 'Notion Kit' }),
-  ).toHaveAttribute('href', 'https://github.com/steeeee0223/notion-kit')
-  await expect(
-    projects.getByRole('link', { name: 'Steeport' }),
-  ).toHaveAttribute('href', '/')
+  await expect(projects.filter({ hasText: 'Notion Kit' })).toHaveAttribute(
+    'href',
+    'https://github.com/steeeee0223/notion-kit',
+  )
+  await expect(projects.filter({ hasText: 'Steeport' })).toHaveAttribute(
+    'href',
+    '/',
+  )
   await expect(page.locator('h1')).toHaveCSS('font-family', /IBM Plex Mono/)
   await expect(
     page.locator('a[href="/blog/making-notion-kit/"]'),
@@ -280,4 +282,25 @@ test('desktop scrolls only article rows and mobile scrolls the document', async 
   await page.mouse.move(180, 500)
   await page.mouse.wheel(0, 500)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+})
+
+test('Blog lists articles and videos newest first', async ({ page }) => {
+  await page.goto('/blog/')
+  for (const selector of ['#index', '[data-carousel]']) {
+    const links = page.locator(selector + ' a')
+    await expect(links.first()).toBeVisible()
+    const dates = await links.locator('time').allTextContents()
+    expect(dates).toHaveLength(await links.count())
+    for (const date of dates) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(dates).toEqual([...dates].sort().reverse())
+  }
+  await expect(
+    page.locator('a[href="/blog/steeport-devlog/"] time'),
+  ).toHaveText('2026-12-18')
+  await page.locator('#filters button[value="Travel"]').click()
+  await expect(page.locator('#index time')).toHaveText([
+    '2026-04-05',
+    '2025-10-11',
+    '2025-02-01',
+  ])
 })

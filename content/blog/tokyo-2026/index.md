@@ -1,5 +1,6 @@
 ---
 title: 'Tokyo 2026'
+date: 2026-03-01
 category: Videos
 video: tokyo-2026
 city: tokyo

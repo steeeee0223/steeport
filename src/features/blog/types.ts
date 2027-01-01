@@ -37,7 +37,7 @@ export interface Item {
   language: string
   cover?: string
   tags: string[]
-  detail: string
+  date: string
 }
 export interface Group {
   category: string

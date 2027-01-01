@@ -1,5 +1,6 @@
 ---
 title: 'Working at Lionic'
+date: 2024-05-08
 category: Videos
 video: lionic
 view: gallery
@@ -117,9 +118,7 @@ V6 讓 URL 73 留在分類器，等頁面掃描完、顯示 `PARKED`，才沿著
 ```js
 const reference = 'amazon'
 const candidate = 'am\u0430zon'
-const mismatch = [...reference].findIndex(
-  (char, i) => candidate[i] !== char,
-)
+const mismatch = [...reference].findIndex((char, i) => candidate[i] !== char)
 ```
 
 回傳值是 2，從零開始數，剛好停在第三格。這時候才把 `U+0061` 和 `U+0430` 放到字母下方，讓觀眾核對。這幾行程式只控制動畫停在哪裡。混用字母是值得進一步檢查的線索，影片另外用分類器顯示這筆示例的判定結果，再把結果寫進 MongoDB。

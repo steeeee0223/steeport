@@ -26,6 +26,7 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 type Section = Chapter & { headings: Outline }
 type Listing = Omit<ReturnType<typeof listingMetadata>, 'link'> & {
+  date: string
   title: string
   language: string
 }
@@ -116,8 +117,17 @@ export function compileBlog() {
       meta,
       placement,
     )
+    const latest = chapters
+      .map((c) => c.date)
+      .filter(Boolean)
+      .sort()
+      .at(-1)
+    const date = placement === 'itinerary' ? latest : (meta.date ?? latest)
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+      throw new Error(index + ': expected a YYYY-MM-DD listing date')
     if (link !== undefined) {
       articles.push({
+        date,
         title,
         language,
         category,
@@ -145,6 +155,7 @@ export function compileBlog() {
       images,
     })
     const article = {
+      date,
       noindex: meta.noindex === true,
       category,
       tags,

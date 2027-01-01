@@ -155,22 +155,25 @@ function Card({
                 </span>
               ))
             : city}
+          <time className="ml-auto" dateTime={item.date}>
+            {item.date}
+          </time>
         </span>
       ) : (
         <>
           <span
-            className="ml-auto hidden shrink-0 rounded-sm border border-teal-300/10 bg-teal-300/5 px-1.5 text-[10px] text-teal-200/80 sm:inline"
+            className="ml-auto shrink-0 rounded-sm border border-teal-300/10 bg-teal-300/5 px-1.5 text-[10px] text-teal-200/80"
             aria-hidden="true"
             data-category={category}
           >
             {label}
           </span>
-          <span
-            aria-hidden="true"
-            className="ml-auto w-24 shrink-0 text-right text-[11px] text-slate-400 sm:ml-0"
+          <time
+            dateTime={item.date}
+            className="w-24 shrink-0 text-right text-[11px] text-slate-400"
           >
-            {item.detail}
-          </span>
+            {item.date}
+          </time>
         </>
       )}
     </a>
@@ -196,9 +199,7 @@ function filterCatalog(
         item.title,
         item.city[0],
         label,
-        group.gallery
-          ? item.tags.map((tag) => '#' + tag).join(' ')
-          : item.detail,
+        group.gallery ? item.tags.map((tag) => '#' + tag).join(' ') : item.date,
       ]
         .join(' ')
         .toLowerCase()
@@ -211,7 +212,10 @@ function filterCatalog(
   const visible = lists.filter(
     (g) => g.items.length && (!filter || filter === g.category),
   )
-  return { videos, lists, visible }
+  const rows = visible
+    .flatMap((group) => group.items.map((item) => ({ group, item })))
+    .sort((a, b) => b.item.date.localeCompare(a.item.date))
+  return { videos, lists, rows }
 }
 
 export function Home({
@@ -226,7 +230,7 @@ export function Home({
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
   const search = useRef<HTMLInputElement>(null)
-  const list = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLElement>(null)
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (
@@ -246,12 +250,7 @@ export function Home({
   useEffect(() => {
     list.current?.scrollTo(0, 0)
   }, [query, filter])
-  const { videos, lists, visible } = filterCatalog(
-    catalog,
-    labels,
-    query,
-    filter,
-  )
+  const { videos, lists, rows } = filterCatalog(catalog, labels, query, filter)
   function cards(group: LabeledGroup) {
     return group.items.map((item) => (
       <Card key={item.href} item={item} group={group} visit={visit} />
@@ -339,25 +338,22 @@ export function Home({
                   ),
                 )}
               </div>
-              <div
+              <section
                 ref={list}
                 className="relative min-w-0 md:overflow-y-auto md:overscroll-contain lg:py-3"
               >
-                {visible.map((g) => (
-                  <section key={g.category} data-list={g.category}>
-                    <h2
-                      data-category={g.category}
-                      className="px-3 pt-3 text-xs text-blue-300 sm:sr-only"
-                    >
-                      {g.label}
-                    </h2>
-                    {cards(g)}
-                  </section>
+                {rows.map(({ group, item }) => (
+                  <Card
+                    key={item.href}
+                    item={item}
+                    group={group}
+                    visit={visit}
+                  />
                 ))}
-              </div>
+              </section>
             </div>
           )}
-          {!videos.length && !visible.length && (
+          {!videos.length && !rows.length && (
             <p id="empty" role="status" className="p-6 text-slate-400">
               {labels.noResults}
             </p>

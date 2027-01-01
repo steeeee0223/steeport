@@ -1,5 +1,6 @@
 ---
 title: 'Working at Tron Future'
+date: 2026-02-02
 category: Videos
 video: tron-future
 view: gallery

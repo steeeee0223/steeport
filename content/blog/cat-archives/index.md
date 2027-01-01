@@ -1,5 +1,6 @@
 ---
 title: Leo 模型開發記錄
+date: 2026-12-30
 category: Models
 noindex: true
 ---

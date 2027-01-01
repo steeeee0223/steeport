@@ -1,6 +1,7 @@
 ---
 title: 雷歐
 language: zh-Hant
+date: 2026-12-30
 category: Journal
 placement: shelf
 ---

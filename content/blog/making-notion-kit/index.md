@@ -1,5 +1,6 @@
 ---
 title: 'Making Notion Kit'
+date: 2026-12-18
 category: Videos
 video: making-notion-kit
 view: gallery
