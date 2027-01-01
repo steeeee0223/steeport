@@ -138,7 +138,8 @@
   "revealHint": "旗數符合時，點一下或同時按左右鍵即可翻開周圍未插旗的格子",
   "closeApp": "關閉 {name}",
   "starting": "正在啟動…",
-  "restarting": "正在重新啟動 MacBook…",
+  "homeScreen": "主畫面",
+  "restarting": "正在重新啟動 {device}…",
   "loading": "載入中 · {name}",
   "itemCount": {
     "one": "{count} 個項目",

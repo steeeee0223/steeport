@@ -138,7 +138,8 @@
   "revealHint": "Wenn die Anzahl der Flaggen stimmt, öffne die Nachbarfelder mit einem Klick oder drücke beide Maustasten gleichzeitig.",
   "closeApp": "{name} schließen",
   "starting": "Wird gestartet…",
-  "restarting": "MacBook wird neu gestartet…",
+  "homeScreen": "Home-Bildschirm",
+  "restarting": "{device} wird neu gestartet…",
   "loading": "{name} wird geladen",
   "itemCount": {
     "one": "{count} Objekt",

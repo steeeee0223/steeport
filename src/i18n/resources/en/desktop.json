@@ -138,7 +138,8 @@
   "revealHint": "Click or press both mouse buttons to open neighbors when flags match",
   "closeApp": "Close {name}",
   "starting": "Starting up…",
-  "restarting": "Restarting your MacBook…",
+  "homeScreen": "Home",
+  "restarting": "Restarting your {device}…",
   "loading": "Loading {name}",
   "itemCount": {
     "one": "{count} item",

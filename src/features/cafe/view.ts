@@ -64,6 +64,7 @@ import { type Point, position } from '@/features/cafe/visitor'
 import { visitorVisuals } from '@/features/cafe/visitor-visuals'
 import { wallCutaways } from '@/features/cafe/wall-cutaways'
 import { windowBreeze } from '@/features/cafe/window-breeze'
+import { tabletMode } from '@/features/desktop/device'
 import { laptopScreen } from '@/features/desktop/laptop-screen'
 import { leoVisuals } from '@/features/leo/leo-visuals'
 import { notebookCover } from '@/features/reader/notebook-cover'
@@ -92,6 +93,7 @@ export async function loadView(
     ginkgos,
     palm,
     rhyzome,
+    ipad,
     macbook,
     charger,
   ] = await Promise.all([
@@ -109,6 +111,7 @@ export async function loadView(
     loadModel(loader, base + 'models/ginkgos.glbbr'),
     loadModel(loader, base + 'models/palm.glbbr'),
     loadModel(loader, base + 'models/rhyzome.glbbr'),
+    loadModel(loader, base + 'models/ipad.glbbr'),
     loadModel(loader, base + 'models/macbook.glbbr'),
     loadModel(loader, base + 'models/charger.glbbr'),
   ])
@@ -173,7 +176,13 @@ export async function loadView(
   const baseMesh = macbook.scene.getObjectByName('MacBookBase')
   const lid = macbook.scene.getObjectByName('MacBookLid')
   if (!baseMesh || !lid) throw new Error('Missing MacBook base or lid')
-  node('Laptop').add(baseMesh)
+  const laptop = node('Laptop')
+  laptop.add(baseMesh, ipad.scene)
+  const selectDevice = (tablet: boolean) => {
+    ipad.scene.visible = tablet
+    baseMesh.visible = hinge.visible = !tablet
+    screen.setDevice(tablet, ipad.scene, hinge)
+  }
   baseMesh.position.y = -0.021
   hinge.position.y = baseMesh.position.y + 0.012
   hinge.position.z += 0.00272
@@ -681,6 +690,9 @@ export async function loadView(
     const height = viewport.clientHeight
     if (!width || !height) return { moving: false, wakeAt: Infinity }
 
+    const tablet = tabletMode.matches
+    selectDevice(tablet)
+    screen.mesh.visible = !tablet || cafe.props.laptopOpen
     const density = retro
       ? Math.min(0.86, 560 / width)
       : Math.min(devicePixelRatio, 1.65)
@@ -819,9 +831,11 @@ export async function loadView(
       if (laptopBlend > 0) {
         const { width: displayWidth, height: displayHeight } =
           screen.mesh.geometry.parameters
+        // Keep the iPad status bar and Home gesture clear of the café HUD.
+        const verticalFit = tablet ? Math.max(0.45, 1 - 136 / height) : 0.81
         const distance =
           Math.max(
-            displayHeight / 0.81,
+            displayHeight / verticalFit,
             displayWidth / (width / height) / 0.91,
           ) /
           (2 * Math.tan(MathUtils.degToRad(laptopFov / 2)))
@@ -912,6 +926,7 @@ export async function loadView(
     lamps.draw(p)
 
     const furniturePose = [
+      tablet,
       props.doorAngle(),
       cafe.props.laptopOpen,
       props.notebookShadowPose(),
@@ -942,7 +957,7 @@ export async function loadView(
       activeCamera,
       width,
       height,
-      hinge.rotation.x !== 0,
+      tablet ? cafe.props.laptopOpen : hinge.rotation.x !== 0,
       !!targetLaptop,
     )
 

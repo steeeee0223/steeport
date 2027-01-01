@@ -40,3 +40,10 @@ Coffee Cup by MEDOMAI (CC BY 4.0)
 https://sketchfab.com/3d-models/coffee-cup-87fc1f649a434120b0d420f2eec45edc
 https://creativecommons.org/licenses/by/4.0/
 Isolated the mesh, adjusted scale and orientation, replaced the glaze and added coffee.
+
+Ipad pro 13in silver m4, by polyman (https://sketchfab.com/Polyman_3D)
+https://sketchfab.com/3d-models/ipad-pro-13in-silver-m4-8a113340443e49d3b905ab9f0b45efd6
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Scaled and positioned the original model for the café charging cable.
+Replaced the display wallpaper with the interactive screen. Reduced texture
+resolution and packed indices, normals and tangents for web delivery.

@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -15,6 +16,7 @@ import { Mines } from '@/features/desktop/apps/mines'
 import { Notes, Welcome } from '@/features/desktop/apps/notes'
 import { Settings } from '@/features/desktop/apps/settings'
 import { type Film, TV } from '@/features/desktop/apps/tv'
+import { isTablet, tabletMode } from '@/features/desktop/device'
 import { Launchpad } from '@/features/desktop/launchpad'
 import {
   saveWallpaper,
@@ -34,16 +36,24 @@ function exit() {
   else parent.postMessage('leave-desktop', location.origin)
 }
 
+function subscribeDevice(update: () => void) {
+  tabletMode.addEventListener('change', update)
+  return () => tabletMode.removeEventListener('change', update)
+}
+
 function Desktop() {
+  const tablet = useSyncExternalStore(subscribeDevice, isTablet)
   const host = useRef<HTMLDivElement>(null)
   const windows = useRef<Windows>(new Map())
   const docs = useRef<(() => void) | null>(null)
-  const [running, setRunning] = useState<WindowId[]>(() => [
-    shouldSkipWelcome() ? 'projects' : 'welcome',
-  ])
+  const [running, setRunning] = useState<WindowId[]>(() =>
+    tablet ? [] : [shouldSkipWelcome() ? 'projects' : 'welcome'],
+  )
   const [playback, setPlayback] = useState<{ film: Film; id: number }>()
   const [active, setActive] = useState<WindowId>()
   const [launch, setLaunch] = useState(false)
+  const tabletApp = tablet && !launch ? active : undefined
+  const home = tablet && !tabletApp
   const [wallpaper, setWallpaper] = useState(savedWallpaper)
 
   useEffect(() => {
@@ -72,6 +82,7 @@ function Desktop() {
       box.restore()
     }
     box.focus()
+    setActive(id)
   }, [])
   const close = useCallback((id: WindowId) => {
     if (id === 'tv') setPlayback(undefined)
@@ -107,7 +118,7 @@ function Desktop() {
               key={playback?.id}
               initialFilm={playback?.film}
               open={open}
-              hidden={launch}
+              hidden={launch || (tablet && tabletApp !== 'tv')}
             />
           )
         case 'mines':
@@ -157,6 +168,7 @@ function Desktop() {
         key={id}
         id={id}
         host={host}
+        tabletHidden={tablet && tabletApp !== id}
         windows={windows}
         focus={setActive}
         close={() => close(id)}
@@ -164,7 +176,7 @@ function Desktop() {
         {content(id)}
       </AppWindow>
     ))
-  }, [running, open, close, launch, wallpaper, playback])
+  }, [running, open, close, launch, wallpaper, playback, tablet, tabletApp])
 
   function focused() {
     return active && windows.current.get(active)
@@ -175,6 +187,9 @@ function Desktop() {
       className="h-dvh bg-cover bg-center bg-no-repeat data-[wallpaper=coffee]:bg-[url('/mac/coffee.svg')] data-[wallpaper=leo]:bg-[url('/mac/leo.svg')] portrait:data-[wallpaper=coffee]:bg-[position:24%_center]"
     >
       <Shell
+        tablet={tablet}
+        home={home}
+        goHome={() => setActive(undefined)}
         active={active}
         running={running}
         launch={launch}
@@ -190,9 +205,16 @@ function Desktop() {
           else box?.maximize()
         }}
       />
-      <div ref={host} className="isolate inert:invisible" inert={launch} />
+      <div
+        ref={host}
+        data-tablet={tablet || undefined}
+        className="isolate inert:invisible"
+        inert={launch && !tablet}
+      />
       {appWindows}
-      {launch && <Launchpad open={open} close={() => setLaunch(false)} />}
+      {!tablet && launch && (
+        <Launchpad open={open} close={() => setLaunch(false)} />
+      )}
     </div>
   )
 }

@@ -70,6 +70,7 @@ import {
   useProp,
 } from '@/features/cafe/props'
 import { type Point, type Seat, position } from '@/features/cafe/visitor'
+import { tabletMode } from '@/features/desktop/device'
 import { books, isBookSlot } from '@/features/reader/books'
 import '@/features/reader/reader.css'
 import { mountSettings } from '@/features/settings/settings'
@@ -836,7 +837,11 @@ async function start() {
         : cafe.props.laptopOpen && availableProps.has('laptop')
           ? 'KeyT'
           : undefined,
-      readingLaptop ? 'Back to the café' : 'Look at laptop',
+      readingLaptop
+        ? 'Back to the café'
+        : tabletMode.matches
+          ? 'Use iPad'
+          : 'Look at laptop',
     )
 
     televisionControls.hidden = !watching
@@ -862,7 +867,12 @@ async function start() {
         : id === 'atlas'
           ? shelfLabel
           : undefined
-      const name = label(cafe.props, id, bookName ?? t('book'))
+      const name =
+        id === 'laptop' && tabletMode.matches
+          ? cafe.props.laptopOpen
+            ? 'Sleep iPad'
+            : 'Wake iPad'
+          : label(cafe.props, id, bookName ?? t('book'))
       const key = id === target ? 'KeyF' : `Digit${alternative}`
       prompts.show(button, key, name)
       if (id !== target) alternative++
@@ -1067,7 +1077,15 @@ async function start() {
     const result = useProp(cafe, id)
     if (result) {
       placing = undefined
-      report(result)
+      if (id === 'laptop' && tabletMode.matches) {
+        report('')
+        if (cafe.props.laptopOpen) toggleLaptopFocus()
+      } else
+        report(
+          tabletMode.matches && id === 'charger' && cafe.props.pluggedIn
+            ? 'The iPad is charging.'
+            : result,
+        )
       if (id === 'water' || id === 'cat') view.animate(id, performance.now())
     }
     if (cafe.props.reading) openSceneReader(opener)
@@ -1183,6 +1201,7 @@ async function start() {
     if (cafe.screenFocus?.kind === 'laptop') return leaveScreen()
     if (cafe.screenFocus || !cafe.props.laptopOpen || !canUseProp('laptop'))
       return
+    if (tabletMode.matches) report('')
     focusScreen({ kind: 'laptop' })
     syncControls()
     requestDraw()
@@ -1579,6 +1598,7 @@ async function start() {
       cafe.screenFocus?.kind === 'laptop' &&
       target !== view.canvas &&
       target !== view.desktop &&
+      !buttons.get('laptop')?.contains(target) &&
       !laptopFocusButton.contains(target)
     )
       leaveScreen()

@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   NoBlending,
+  type Object3D,
   PlaneGeometry,
 } from 'three'
 
@@ -19,8 +20,11 @@ export function laptopScreen(viewport: HTMLElement) {
     blending: NoBlending,
   })
   const mesh = new Mesh(new PlaneGeometry(0.353, 0.235 * 1.0177), material)
-  mesh.rotation.x = Math.PI / 2
-  mesh.position.set(0, -0.001, 0.13434)
+  function setMacDisplayPose() {
+    mesh.rotation.x = Math.PI / 2
+    mesh.position.set(0, -0.001, 0.13434)
+  }
+  setMacDisplayPose()
   const frame = document.createElement('iframe')
   frame.id = 'desktop'
   frame.title = 'MacBook'
@@ -30,14 +34,19 @@ export function laptopScreen(viewport: HTMLElement) {
   const transform = new Matrix4()
   const pixels = new Matrix4()
   const local = new Matrix4()
-  const { width: w, height: h } = mesh.geometry.parameters
+  const macDisplay = mesh.geometry
+  const ipadDisplay = new PlaneGeometry(0.351, 0.262)
+  let tablet = false
   function resize(width: number, height: number) {
-    const cols = Math.min(
-      1200,
-      Math.max(660, Math.round(Math.min(width, (height * w) / h) * 0.85)),
-    )
+    const { width: w, height: h } = mesh.geometry.parameters
+    const cols = tablet
+      ? 640
+      : Math.min(
+          1200,
+          Math.max(660, Math.round(Math.min(width, (height * w) / h) * 0.85)),
+        )
     const rows = Math.round((cols * h) / w)
-    if (frame.width !== String(cols)) {
+    if (frame.width !== String(cols) || frame.height !== String(rows)) {
       frame.width = String(cols)
       frame.height = String(rows)
     }
@@ -109,6 +118,20 @@ export function laptopScreen(viewport: HTMLElement) {
   return {
     mesh,
     frame,
+    setDevice(next: boolean, ipad: Object3D, hinge: Object3D) {
+      if (tablet === next) return
+      tablet = next
+      frame.title = tablet ? 'iPad' : 'MacBook'
+      mesh.geometry = tablet ? ipadDisplay : macDisplay
+      if (tablet) {
+        ipad.add(mesh)
+        mesh.rotation.x = -Math.PI / 6
+        mesh.position.set(-0.0325, 0.1326, 0.0308)
+      } else {
+        hinge.add(mesh)
+        setMacDisplayPose()
+      }
+    },
     setPower(value: boolean) {
       if (pluggedIn === value) return
       pluggedIn = value
@@ -118,7 +141,8 @@ export function laptopScreen(viewport: HTMLElement) {
     dispose() {
       window.removeEventListener('message', onMessage)
       frame.remove()
-      mesh.geometry.dispose()
+      macDisplay.dispose()
+      ipadDisplay.dispose()
       material.dispose()
     },
   }

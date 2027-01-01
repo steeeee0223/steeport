@@ -31,6 +31,7 @@ export type Windows = Map<WindowId, WinBox>
 
 interface Props {
   id: WindowId
+  tabletHidden: boolean
   windows: RefObject<Windows>
   host: RefObject<HTMLDivElement | null>
   focus: (id?: WindowId) => void
@@ -40,6 +41,7 @@ interface Props {
 
 export function AppWindow({
   id,
+  tabletHidden,
   windows,
   host,
   focus,
@@ -145,6 +147,11 @@ export function AppWindow({
       box.close(true)
     }
   }, [app, id, host, windows])
+
+  useLayoutEffect(() => {
+    const box = windows.current.get(id)
+    if (box) box.dom.inert = tabletHidden
+  }, [id, windows, tabletHidden])
 
   if (!app || !body) return null
   const loading = (

@@ -187,16 +187,27 @@ function currentTime() {
   })
 }
 
-function Clock() {
+function Clock({ tablet = false }: { tablet?: boolean }) {
   const [time, setTime] = useState(currentTime)
   useEffect(() => {
     const timer = setInterval(() => setTime(currentTime()), 10000)
     return () => clearInterval(timer)
   }, [])
-  return <time className="hidden px-2 min-[740px]:block">{time}</time>
+  return (
+    <time
+      className={
+        tablet ? 'px-3 font-semibold' : 'hidden px-2 min-[740px]:block'
+      }
+    >
+      {time}
+    </time>
+  )
 }
 
 interface ShellProps {
+  tablet: boolean
+  home: boolean
+  goHome: () => void
   active?: AppId
   running: readonly AppId[]
   open: OpenApp
@@ -206,7 +217,103 @@ interface ShellProps {
   exit: () => void
   launch: boolean
 }
-export function Shell({
+function HomeIndicator({ goHome }: { goHome: () => void }) {
+  const start = useRef<number | undefined>(undefined)
+  return (
+    <button
+      aria-label={strings.homeScreen}
+      className="fixed inset-x-0 bottom-0 z-30 flex h-[26px] w-full touch-none items-center justify-center bg-black/80"
+      onClick={goHome}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId)
+        start.current = event.clientY
+      }}
+      onPointerMove={(event) => {
+        if (start.current !== undefined && start.current - event.clientY > 22) {
+          start.current = undefined
+          goHome()
+        }
+      }}
+      onLostPointerCapture={() => {
+        start.current = undefined
+      }}
+    >
+      <span className="h-1.5 w-32 rounded-full bg-white" />
+    </button>
+  )
+}
+
+function TabletShell({ home, goHome, running, open, exit }: ShellProps) {
+  return (
+    <>
+      <header className="relative z-10 bg-slate-950/70 backdrop-blur-lg">
+        <Menubar>
+          <Clock tablet />
+          <MenubarExtras>
+            <LanguageMenu />
+            <MenubarExtra onClick={exit} aria-label={strings.backToCafe}>
+              <LogOut aria-hidden />
+            </MenubarExtra>
+            <DeviceStatus />
+          </MenubarExtras>
+        </Menubar>
+      </header>
+      {home ? (
+        <>
+          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-[6px]" />
+          <main className="absolute inset-x-6 top-[10%] bottom-[20%] grid grid-cols-4 place-items-center text-white">
+            {apps.map(
+              ({ id, name, icon }) =>
+                id !== 'launch' && (
+                  <button
+                    key={id}
+                    onClick={() => open(id)}
+                    className="flex w-full flex-col items-center gap-1 text-[15px] font-semibold text-shadow-[0_1px_4px_#000] active:scale-95"
+                  >
+                    <img
+                      src={icon}
+                      alt=""
+                      className="size-[14vh]"
+                      draggable={false}
+                    />
+                    <span className="max-w-full truncate">{name}</span>
+                  </button>
+                ),
+            )}
+          </main>
+          <nav className="fixed bottom-2 left-1/2 flex -translate-x-1/2 gap-5 rounded-[24px] border border-white/30 bg-white/25 px-5 py-2 shadow-lg backdrop-blur-xl">
+            {apps.map(
+              ({ id, name, icon }) =>
+                ['projects', 'browser', 'notes', 'tv', 'settings'].includes(
+                  id,
+                ) && (
+                  <button
+                    key={id}
+                    onClick={() => open(id)}
+                    aria-label={name}
+                    className="relative size-16 active:scale-95"
+                  >
+                    <img src={icon} alt="" draggable={false} />
+                    {running.includes(id) && (
+                      <span className="absolute -bottom-1 left-1/2 size-1 rounded-full bg-white" />
+                    )}
+                  </button>
+                ),
+            )}
+          </nav>
+        </>
+      ) : (
+        <HomeIndicator goHome={goHome} />
+      )}
+    </>
+  )
+}
+
+export function Shell(props: ShellProps) {
+  return props.tablet ? <TabletShell {...props} /> : <MacShell {...props} />
+}
+
+function MacShell({
   active,
   running,
   open,

@@ -1,3 +1,4 @@
+import { isTablet } from '@/features/desktop/device'
 import {
   consumeRestart,
   restartDesktop,
@@ -8,7 +9,7 @@ import { watchLanguage } from '@/shared/language'
 watchLanguage(restartDesktop)
 const restarting = consumeRestart()
 document.getElementById('boot-message')!.textContent = restarting
-  ? strings.restarting
+  ? strings.restarting.replace('{device}', isTablet() ? 'iPad' : 'MacBook')
   : strings.starting
 
 const desktop = import('@/features/desktop/main')

@@ -23,6 +23,17 @@
 
 /* WinBox supplies the frame markup outside the React tree. */
 @layer components {
+  [data-tablet] .winbox {
+    @apply inset-x-0! top-[30px]! h-[calc(100dvh-56px)]! w-full! rounded-none shadow-none inert:invisible;
+  }
+  [data-tablet] .wb-header,
+  /* WinBox inserts the resize handles after the window body. */
+  [data-tablet] .wb-body ~ div {
+    @apply hidden;
+  }
+  [data-tablet] .wb-body {
+    @apply top-0!;
+  }
   .winbox {
     @apply overflow-hidden rounded-mac-window bg-mac-window text-mac-label shadow-mac-window-inactive transition-none;
   }
