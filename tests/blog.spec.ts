@@ -251,3 +251,33 @@ for (const width of [390, 1440]) {
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
   })
 }
+
+test('desktop scrolls only article rows and mobile scrolls the document', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 650 })
+  await page.goto('/blog/')
+  await expect(page.locator('#coordinates')).toContainText('24.8138')
+  const fixed = page.locator('header,aside,[data-carousel],#filters button')
+  const positions = () =>
+    fixed.evaluateAll((nodes) =>
+      nodes.map((el) => el.getBoundingClientRect().top),
+    )
+  const before = await positions()
+  const firstArticle = page.locator('#index a').first()
+  await firstArticle.hover()
+  const articleTop = () =>
+    firstArticle.evaluate((el) => el.getBoundingClientRect().top)
+  const initialTop = await articleTop()
+  await page.mouse.wheel(0, 500)
+  await expect.poll(articleTop).toBeLessThan(initialTop)
+  expect(await positions()).toEqual(before)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+    650,
+  )
+  await page.setViewportSize({ width: 390, height: 650 })
+  await expect(page.locator('aside')).toBeHidden()
+  await page.mouse.move(180, 500)
+  await page.mouse.wheel(0, 500)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+})

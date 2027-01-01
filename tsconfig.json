@@ -1,13 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "ES2024.Collection", "DOM", "DOM.Iterable"],
     "module": "Preserve",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "isolatedModules": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["geojson", "node", "vite/client"],
     "paths": {
@@ -16,5 +17,5 @@
       "@tests/*": ["./tests/*"]
     }
   },
-  "include": ["src", "tests", "playwright.config.ts"]
+  "include": ["src", "scripts/blog", "tests", "playwright.config.ts"]
 }

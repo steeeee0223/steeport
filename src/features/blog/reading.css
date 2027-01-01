@@ -1,6 +1,9 @@
 @import 'tailwindcss' source(none);
 @import '#styles/typography.css';
-@source '../../../scripts/blog.mjs';
+@source './article.tsx';
+@source './shared.tsx';
+@source './contents.tsx';
+@source '../../../scripts/blog';
 @source '../leo/cat-model.ts';
 
 /* Markdown-it generates these elements inside the standalone article. */

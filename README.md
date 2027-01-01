@@ -79,7 +79,7 @@ Use `@/` for modules under `src/` and `@scene/` for scene data. Keep feature-spe
 | `src/features/build/annex.ts`, `src/features/build/annex-visuals.ts`                                                       | Validate, save, and render the Build mode plot.                                                                          |
 | `src/features/workshop/workshop.ts`, `src/features/workshop/workshop-demo.ts`, `src/features/workshop/workshop-visuals.ts` | Present the terminal, simulate its responses in the browser, and render the studio.                                      |
 | `scene/`, `scripts/`, `public/`                                                                                            | Store the Blender sources, build scripts, and assets served to the browser.                                              |
-| `content/blog/`, `scripts/blog.mjs`                                                                                        | Compile Markdown for the in-scene reader and standalone HTML.                                                            |
+| `content/blog/`, `scripts/blog/`                                                                                           | Compile Markdown for the in-scene reader and standalone HTML.                                                            |
 | `tests/`                                                                                                                   | Test scene controls, guides, article pages, and fallbacks with Playwright.                                               |
 
 ## Publish a Blog article
@@ -88,7 +88,7 @@ Read the production notes for [Making Notion Kit](content/blog/making-notion-kit
 
 Use `category` in the index front matter to group articles on `/blog/`. Choose the same `view` for each article in a category (`list` by default, or `gallery`). Gallery covers use a site-relative `cover` URL. Set `video: tokyo-2026` to embed the corresponding MP4 and use its JPEG poster from `public/films/`. A web article can use just the index body.
 
-Set `city` to a key in the city table in `scripts/blog.mjs` (default `hsinchu`). Coordinates are longitude then latitude. The desktop globe texture uses [Natural Earth](https://www.naturalearthdata.com/) 1:50m land polygons. Use `link` for a direct project destination without an article page, and `tags: [develop]` to label a video.
+Set `city` to a key in the city table in `scripts/blog/metadata.ts` (default `hsinchu`). Coordinates are longitude then latitude. The desktop globe texture uses [Natural Earth](https://www.naturalearthdata.com/) 1:50m land polygons. Use `link` for a direct project destination without an article page, and `tags: [develop]` to label a video.
 
 ### Automatic table of contents
 

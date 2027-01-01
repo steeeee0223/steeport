@@ -20,7 +20,7 @@
           "@trivago/prettier-plugin-sort-imports",
           "prettier-plugin-tailwindcss"
         ],
-        "tailwindStylesheet": "./src/styles/style.css"
+        "tailwindStylesheet": "./src/app/cafe.css"
       }
     },
     {

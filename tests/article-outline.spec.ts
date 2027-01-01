@@ -2,7 +2,7 @@ import { test } from '@playwright/test'
 import MarkdownIt from 'markdown-it'
 import assert from 'node:assert/strict'
 
-import { articleOutline, renderPart } from '#scripts/article-outline.mjs'
+import { articleOutline, renderPart } from '#scripts/blog/outline.ts'
 
 test('Markdown headings and chapters share stable, unique TOC anchors', () => {
   const md = new MarkdownIt()
@@ -33,5 +33,5 @@ test('Markdown headings and chapters share stable, unique TOC anchors', () => {
     ],
   )
   assert.match(chapter.html, /<h3 id="01-start--安裝-api">安裝 API<\/h3>/)
-  assert.equal(outline.at(-1).label, 'Links')
+  assert.equal(outline.at(-1)?.label, 'Links')
 })

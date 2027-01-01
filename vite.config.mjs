@@ -4,9 +4,9 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-import { blogPlugin } from '#scripts/blog.mjs'
+import { blogPlugin } from '#scripts/blog/plugin.ts'
 
-const reactFeatures = /\/src\/features\/(desktop|settings)\/.*\.tsx?$/
+const reactFeatures = /\/src\/features\/(desktop|settings|blog)\/.*\.tsx?$/
 export default defineConfig({
   appType: 'mpa',
   resolve: { tsconfigPaths: true },
@@ -20,7 +20,7 @@ export default defineConfig({
     rolldownOptions: {
       input: [
         fileURLToPath(
-          new URL('./src/features/blog/reading.ts', import.meta.url),
+          new URL('./src/features/blog/reading.tsx', import.meta.url),
         ),
         fileURLToPath(
           new URL('./src/features/blog/reading.css', import.meta.url),

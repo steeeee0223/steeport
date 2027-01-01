@@ -2,7 +2,7 @@
 @import '#styles/typography.css';
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source '../features/settings';
-@source '../app/control-prompts.ts';
+@source './control-prompts.ts';
 @source '../../index.html';
 
 /* Match Notion Kit 1.4 without loading its global reset in the café. */

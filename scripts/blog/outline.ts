@@ -1,12 +1,23 @@
-export function renderPart(markdown, source, env, chapterId) {
-  const headings = []
-  const ids = new Set()
+import type { Env, MarkdownIt } from 'markdown-it'
+
+import type { Outline } from '@/features/blog/types'
+
+export function renderPart(
+  markdown: MarkdownIt,
+  source: string,
+  env: Env,
+  chapterId?: string,
+) {
+  const headings: Outline = []
+  const ids = new Set<string>()
   const tokens = markdown.parse(source, env)
   for (const [index, token] of tokens.entries()) {
     if (token.type !== 'heading_open' || token.level !== 0) continue
-    const inline = tokens[index + 1]
-    const label = inline.children
-      .filter((child) => ['text', 'code_inline', 'image'].includes(child.type))
+    const inline = tokens[index + 1]!
+    const label = inline
+      .children!.filter((child) =>
+        ['text', 'code_inline', 'image'].includes(child.type),
+      )
       .map((child) => child.content)
       .join('')
       .trim()
@@ -25,7 +36,7 @@ export function renderPart(markdown, source, env, chapterId) {
       6,
       Math.max(2, Number(token.tag.slice(1))) + (chapterId ? 1 : 0),
     )
-    token.tag = tokens[index + 2].tag = 'h' + level
+    token.tag = tokens[index + 2]!.tag = 'h' + level
     token.attrSet('id', id)
     headings.push({ id, label, level })
   }
@@ -35,11 +46,14 @@ export function renderPart(markdown, source, env, chapterId) {
   }
 }
 
-export function articleOutline(article) {
+export function articleOutline(article: {
+  headings: Outline
+  chapters: { id: string; title?: string; headings: Outline }[]
+}) {
   return [
     ...article.headings,
     ...article.chapters.flatMap(({ id, title, headings }) => [
-      { id, label: title || id, level: 2 },
+      { id, label: title ?? id, level: 2 },
       ...headings,
     ]),
   ]

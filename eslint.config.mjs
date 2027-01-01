@@ -17,7 +17,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['{src,tests}/**/*.{ts,tsx}', 'vite.config.mjs', 'scripts/**/*.mjs'],
+    files: [
+      '{src,tests}/**/*.{ts,tsx}',
+      'vite.config.mjs',
+      'scripts/**/*.{mjs,ts,tsx}',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -42,7 +46,7 @@ export default tseslint.config(
   },
   {
     files: ['src/features/settings/**/*.tsx'],
-    settings: { 'better-tailwindcss': { entryPoint: 'src/styles/style.css' } },
+    settings: { 'better-tailwindcss': { entryPoint: 'src/app/cafe.css' } },
   },
   {
     files: ['src/features/desktop/apps/playground.tsx'],

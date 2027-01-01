@@ -3,4 +3,4 @@
 @import '#styles/typography.css';
 @source './';
 @source '../../../blog/index.html';
-@source '../../../scripts/blog.mjs';
+@source '../../../scripts/blog';

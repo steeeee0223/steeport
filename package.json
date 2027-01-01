@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#blog/*": "./src/features/blog/*.tsx",
+    "#i18n/*": "./src/i18n/resources/*",
     "#scripts/*": "./scripts/*",
     "#styles/*": "./src/styles/*"
   },

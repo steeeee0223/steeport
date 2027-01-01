@@ -1,3 +1,4 @@
+import '@/app/cafe.css'
 import { controlPrompts } from '@/app/control-prompts'
 import {
   type Annex,
@@ -84,7 +85,6 @@ import {
   saveLanguage,
   watchLanguage,
 } from '@/shared/language'
-import '@/styles/style.css'
 
 function element<T extends HTMLElement>(
   id: string,
